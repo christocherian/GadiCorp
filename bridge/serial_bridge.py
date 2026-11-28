@@ -848,6 +848,13 @@ class Bridge:
 
     # ------------------------------------------------------------------ lifecycle
     async def run(self) -> None:
+        # Python 3.8/3.9 bind asyncio.Event/Lock to the loop current at creation, and __init__ runs before
+        # asyncio.run(): create them again under the running loop (3.10+ binds lazily; same behaviour there)
+        self._down_evt, self._up_evt, self._write_lock = asyncio.Event(), asyncio.Event(), asyncio.Lock()
+        if self._down:
+            self._down_evt.set()
+        if self._up:
+            self._up_evt.set()
         cfg = self.cfg
         self.log.write("BR", f"HANDOVER bridge {BRIDGE_VERSION} ({CONTRACT_VERSION}) python "
                              f"{sys.version.split()[0]}; {dep_versions()}")

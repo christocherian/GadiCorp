@@ -1,10 +1,10 @@
-# Morning report for Christo (Sat 28 Nov 2026, final update ~06:30)
+# Morning report for Christo (Sat 28 Nov 2026, final update ~07:00)
 
 ## The short version
 - **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, the pitch, and a second board target for Velxio. I re-ran all of it myself after the last change (Sat 28 Nov 06:10–06:24, numbers below).
 - **Nothing has run on real hardware yet.** No E84 build, no flash, no Velxio run. Your 10:00 Live Lab slot is the first time the board code meets the board, so expect build errors, and treat each error as a result (copy the text, take the fallback, keep the time boxes).
 - **New since 03:20:** the Velxio sketch now **compiles on Velxio's own cloud compiler** (0 errors, 0 warnings), a rule gap (R11) is fixed in both policy cores, `pitch/` is rewritten to v1.2 and passes, Antigravity's QA fixes are applied, and an independent review of all of tonight's changes confirmed 41 findings, all applied. A last read-only check (06:00) walked your 10:00 runbook against the kit and found 12 real problems, incl. one blocker: `build_target.ps1` would have died on the first compiler warning under Windows PowerShell 5.1. All are fixed and tested. The lab kit was re-packed afterwards, so **its hash is new** (below).
-- **Git:** branch `main`, 3 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
+- **Git:** branch `main`, 4 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
 
 ## What was built overnight
 | Part | What it does now |
@@ -42,6 +42,7 @@
    - **Offline lab PC:** the kit now carries pyserial 3.5 (pure Python) next to probe.py and the bridge, so no `pip install` is needed. The bridge's `--probe` no longer crashes when `websockets` is missing.
    - **apply_overlay.ps1** accepts a CRLF checkout of the stock project ("stock v1.1.2 (CRLF checkout)"). Its "Next:" hint no longer suggests a keyless build.
    - **slot2.md** sets `$K`/`$HO` and reads the room key without echoing it.
+   - **Bridge on an old Python (found by a last review of that commit, 06:30):** the full bridge (the `--local` fallback, Slot 2) would have crashed at start on Python 3.8/3.9 ("attached to a different loop"), because its asyncio events were made before the loop existed. Fixed; tested with an emulated 3.9 asyncio (before: crash; after: runs). `--probe` was never affected.
    - **Web:** the Staff **Restore** button only works while the board is CHECKING (a mis-click elsewhere put a red error banner on every phone). The drawer no longer closes when a text selection is dragged out of it. The active tab stays visible in Windows high-contrast mode.
 
 ## Real test results (runs I watched, Sat 28 Nov 06:10–06:24, on the final tree)
@@ -49,17 +50,17 @@
 |---|---|
 | `pytest soundkey` | **71 passed** |
 | `pytest sim` | **94 passed** (+1 since 03:20: R10 release without a desk baseline; the R11 test gained a sub-case) |
-| `pytest backend` | **159 passed** (+1: the Velxio badge link survives bound/unbound) |
-| `pytest bridge` | **49 passed** |
+| `pytest backend` | **159 passed** (+1: the Velxio badge link survives bound/unbound; again 06:48–06:55) |
+| `pytest bridge` | **49 passed** (again after the 3.8/3.9 fix, 06:48–06:55) |
 | `pytest esp32_velxio\tests` | **16 passed** |
 | `pytest pitch` | **152 passed, 1 warning** (the warning lists the 21 `[[RESULT]]`/`[[MEASURED]]` slots you fill after the lab slots; on purpose). Was 5 failed at 03:20. |
 | `node web\tests\check_web.mjs` | **43 passed, 0 failed** |
 | `firmware\host\build.ps1` (C core on the PC) | **HOST BUILD + TESTS PASS**: the sim's 94 tests on the C core passed, Sound Key C path 58 passed, pure-C 21/21, 19 door cards, 96/96 board-source stub compiles, 2014 malformed lines rejected, TCP probes PASS, vendor files intact, no room key in the tree. Full log: `firmware\reports\native-tests.log` |
-| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 177.4 s (06:14–06:17)** |
-| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179.5 s (06:17–06:20)** |
+| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 169.2 s (06:49–06:52)** (also 06:14 before the bridge fix) |
+| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179.3 s (06:52–06:55)** (also 06:17 before the bridge fix) |
 | `esp32_velxio\tools\sync_core.py --check` | **no drift** (the Velxio copy of the C core matches the current firmware source; only the `soundkey/` include path is rewritten for the flat sketch folder) |
 | Slot-1 laptop self-check `labtest.py score labtest_10x.wav` | **10/10 decoded, 0 garbled, GO** (05:32) |
-| Lab kit | re-packed Sat 06:22: **`810d97a07a53f077b49cb0b531e0e4e7c590f9d87c5d031f7a8a7c076cb3b293`**, matches the `.sha256` file and `Get-FileHash`. 183 entries: 126 are byte-identical to the tree, 56 are the vendored pyserial 3.5 files (identical to `.venv`), and `READ_FIRST.txt` is generated by `package_lab.py`. Nothing secret is inside. |
+| Lab kit | re-packed Sat 06:56: **`256fc9d83fc11e077c90018037edab21ad795d2d7d2b8c6a587920424395abe8`**, matches the `.sha256` file and `Get-FileHash`. 183 entries: 126 are byte-identical to the tree, 56 are the vendored pyserial 3.5 files (identical to `.venv`), and `READ_FIRST.txt` is generated by `package_lab.py`. Nothing secret is inside. |
 | Route A on a fresh extract of the official v1.1.2 example, using the **kit's own** `apply_overlay.ps1` | dry run "stock v1.1.2" → apply "OVERLAY OK: 4 vendor files replaced, 28 files added", every hash verified → dry run again "already HANDOVER". The same on a CRLF copy of the stock project: "stock v1.1.2 (CRLF checkout)" → OVERLAY OK |
 | The kit's `build_target.ps1` in Windows PowerShell 5.1 with a fake `make` | a stderr warning: the build goes on to `done:`; a failing make: "Target build failed (exit 2)" with the error in the log; `-Program` with OpenOCD on stderr: logged, `done:` |
 | The kit's `probe.py` on a Python **without** pyserial | `COM99 is busy or missing` (it loads the vendored pyserial; no pip) |
@@ -81,7 +82,7 @@ Earlier in the night: the README quick start, run exactly as written, gave `web\
 
 ## Your 10:00 slot (full runbook: `hardware_checks/slot1.md`; keep it open)
 **Before 10:00, on the laptop (~10 min):**
-1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`810d97a07a53f077b49cb0b531e0e4e7c590f9d87c5d031f7a8a7c076cb3b293`** (re-packed Sat 06:22; the older hashes `f60a08f8…` and `eea3e4b6…` are obsolete).
+1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`256fc9d83fc11e077c90018037edab21ad795d2d7d2b8c6a587920424395abe8`** (re-packed Sat 06:56; the older hashes `f60a08f8…`, `eea3e4b6…` and `810d97a0…` are obsolete).
 2. Have ready: the webcam scene (empty desk + a bright umbrella), OBS with locked exposure, and the WAVs in `hardware_checks\slot1_audio\`.
 3. `.venv\Scripts\python soundkey\py\labtest.py score hardware_checks\slot1_audio\labtest_10x.wav` must print `10/10 decoded ... GO` (it did at 05:32).
 
@@ -175,7 +176,7 @@ Where to read more: `README.md` (overview + quick start), `01_plan/OVERNIGHT_LOG
 
 *(Note: appending this night-shift summary left `MORNING_REPORT.md` modified on top of commit `f9d2d8c5`; commit or amend it before pushing `main` to `gadicorp`.)*
 
-### Status of Antigravity's findings (Claude, 06:30)
+### Status of Antigravity's findings (Claude, 07:00)
 - **Fixed:**
   - 1 (inbox overflow; `overflow-wrap` + `min-inline-size`).
   - 2 (all three door-card bugs: dark ink on the selected pill, "Smart Box 1", REC before LIVE). They are in the re-packed kit.
