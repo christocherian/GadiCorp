@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AAU Rooms</title>
+  <link rel="stylesheet" href="./student.css?v=2">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">▣</span> AAU Rooms</div>
+    <div class="who" role="tablist" aria-label="Who is using the app">
+      <button type="button" role="tab" id="who-leon" aria-selected="true">Leon · has a booking</button>
+      <button type="button" role="tab" id="who-mira" aria-selected="false">Mira · needs a room</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card room" aria-labelledby="room-name">
+      <div class="room-head">
+        <div>
+          <h1 id="room-name">Z.2.11b</h1>
+          <p class="muted">Groupwork room · 15 seats · Library, 2nd floor</p>
+        </div>
+        <span class="status" id="room-status" data-color="grey">…</span>
+      </div>
+      <p class="room-line" id="room-line">Connecting to the door…</p>
+    </section>
+
+    <!-- Leon -->
+    <section class="card" id="leon-card" aria-labelledby="leon-title">
+      <h2 id="leon-title">My booking</h2>
+      <div id="my-booking"><p class="muted">No booking yet. Pick a free time below.</p></div>
+      <div class="actions" id="leon-actions" hidden>
+        <button type="button" class="primary big" id="btn-here">🔊 I'm here</button>
+        <button type="button" class="link" id="btn-here-tap">I'm here, but I can't play sound</button>
+      </div>
+      <p class="note" id="leon-note" aria-live="polite"></p>
+    </section>
+
+    <!-- Mira -->
+    <section class="card" id="mira-card" aria-labelledby="mira-title" hidden>
+      <h2 id="mira-title">Borrow this room</h2>
+      <div id="mira-body"><p class="muted">This room is not free to borrow right now.</p></div>
+      <p class="note" id="mira-note" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="cal-title" id="cal-card">
+      <h2 id="cal-title">Today</h2>
+      <ol class="slots" id="slots"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="board-kind">Door: connecting…</span>
+    <span id="camera-kind"></span>
+  </footer>
+  <audio id="chime" preload="none"></audio>
+  <script type="module" src="./student.js?v=2"></script>
+</body>
+</html>

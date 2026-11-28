@@ -206,6 +206,13 @@
     H.app = window.open(`${H.appUrl}?view=booker&velxio=1`, "handover-app");
     status.textContent = H.app ? "app opened: its chimes now go into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
   };
+  // the simple student app (web/student.html), linked the same way
+  const student = document.createElement("button");
+  student.type = "button"; student.textContent = "Open the STUDENT app (linked)";
+  student.onclick = () => {
+    H.app = window.open(`${H.appUrl}student.html?velxio=1`, "handover-student");
+    status.textContent = H.app ? "student app opened: its check-in sound goes into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
+  };
   const wav = document.createElement("input");
   wav.type = "file"; wav.accept = "audio/wav";
   wav.setAttribute("aria-label", "chime WAV (by hand)");
@@ -213,7 +220,7 @@
     H.chime = await ac.decodeAudioData(await wav.files[0].arrayBuffer());
     status.textContent = H.feedChime();
   };
-  panel.append(title, prev, camRow, scenes, link, wav, status);
+  panel.append(title, prev, camRow, scenes, student, link, wav, status);
   document.body.appendChild(panel);
   window.addEventListener("message", async (e) => {
     if (e.origin !== new URL(H.appUrl).origin || !e.data || e.data.type !== "handover-chime") return;

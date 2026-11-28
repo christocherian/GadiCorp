@@ -54,6 +54,13 @@ The last line writes `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Your
 
 Practise the 3 minutes at least twice with a timer, and do one run at home tonight.
 
+## Simple student app (for the "real student" demo)
+`http://127.0.0.1:8000/student.html` is a plain university booking app: room status, **My booking** with one big **I'm here** button, **Borrow 10/20/30 min**, **I've left the room**, the desk warning, and today's calendar with **Book** buttons. A switch at the top changes between **Leon** (has a booking) and **Mira** (needs a room). Open it with the webcam helper's **Open the STUDENT app (linked)** button, so "I'm here" reaches the board. Checked live Sun 00:47–00:50: book view, offered, borrow, Sound Key check-in, wrap-up warning on Mira's phone, desk check, handed back.
+
+The director tools are still in the old app (`/`, gear icon): load scenario, capture baseline, clock ×20, Scene: recorded. You need it once during the pre-flight.
+
+**Demo booking length:** your new real-time schedule makes the demo booking 15 minutes long. That's too short for the "left early → release → green" ending; it worked with the old 14:00–15:00 booking. Make it about 1 hour, or end the demo at "handed back".
+
 ## Live webcam version (your laptop's built-in webcam)
 Use `esp32_velxio\tools\velxio_webcam_helpers.js` **instead of** `velxio_page_helpers.js`. Paste only one helper per page.
 - **What it does:** your webcam becomes the board's camera, cropped to the 4:3 picture the board expects. The panel shows a preview with the 3 desk zones drawn on it.

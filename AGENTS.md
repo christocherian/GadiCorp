@@ -69,6 +69,11 @@ node web\tests\check_web.mjs                                   # 45 passed
   - Ask before deleting files or pushing big changes.
 - **Never do these on the team's behalf:** create accounts, enter passwords, approve GitHub/OAuth prompts. Ask the team first before using outside services, such as edge-tts for the German voice lines.
 
+## 5b. Added Sun 29 Nov ~00:55 (Claude)
+- **`web/student.html` + `student.js` + `student.css`:** a minimal student booking app (Leon/Mira switch, I'm here, Borrow, I've left, desk warning, today's calendar). It uses `api.js` and `i18n.js` read-only. Checked live on Velxio through the whole story.
+- **`esp32_velxio/tools/velxio_webcam_helpers.js`:** live laptop webcam (4:3 crop) with a one-click backup to the prepared pictures, plus an "Open the STUDENT app (linked)" button. Not run with a real webcam yet (Christo's laptop has none).
+- **Tag `tested-velxio-sat28`:** the last fully tested version, from before the teammate's calendar commits.
+
 ## 6. Open items (as of Sat 28 Nov ~14:30)
 0. **The teammate's two new commits:** `8720e21` "Add room calendar booking flow" and `295a47b` "Use realtime demo booking schedule". They touch the backend, web and `velxio_page_helpers.js`.
    - After them, `pytest backend` gives 15 failed / 144 passed. The first failure is `test_pipeline.py::test_hero_scenario_sends_sync_policy`: the hero booking no longer matches the fixed 14:00–15:00 the tests (and `pitch/PITCH_VELXIO.md`) expect. `check_web.mjs` 46 passed, `pytest pitch` 152 passed.
