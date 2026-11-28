@@ -21,6 +21,9 @@ function check(name, cond, detail = "") {
 
 const html = read("index.html");
 const app = read("app.js");
+check("calendar booking inputs allow one-minute precision",
+  /id="calendar-start"[^>]*type="time"[^>]*step="60"/.test(html) &&
+  /id="calendar-end"[^>]*type="time"[^>]*step="60"/.test(html));
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const used = new Set([...app.matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]));
 for (const v of ["booker", "borrower", "corridor", "staff", "inbox"]) { used.add(`tab-${v}`); used.add(`panel-${v}`); }

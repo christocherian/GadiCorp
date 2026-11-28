@@ -137,16 +137,23 @@
   const title = document.createElement("strong");
   title.textContent = "HANDOVER demo inputs (synthetic scenes)";
   const scenes = document.createElement("input");
-  scenes.type = "file"; scenes.multiple = true; scenes.accept = "image/png";
-  scenes.setAttribute("aria-label", "demo scene images (empty, person, umbrella)");
+  // Some browser/file-picker combinations do not allow multi-select here. Keep the
+  // input single-file and retain every image selected across repeated opens.
+  scenes.type = "file"; scenes.multiple = false; scenes.accept = "image/png";
+  scenes.setAttribute("aria-label", "choose one demo scene image at a time (empty, person, umbrella)");
   scenes.onchange = async () => {
-    for (const f of scenes.files) {
-      const im = new Image();
-      im.src = URL.createObjectURL(f);
-      await im.decode();
-      H.imgs[f.name.replace(/\.png$/i, "")] = im;
-    }
-    status.textContent = `scenes: ${Object.keys(H.imgs).join(", ")} - now click Camera on the board`;
+    const f = scenes.files && scenes.files[0];
+    if (!f) return;
+    const im = new Image();
+    im.src = URL.createObjectURL(f);
+    await im.decode();
+    H.imgs[f.name.replace(/\.png$/i, "")] = im;
+    const loaded = Object.keys(H.imgs);
+    const missing = ["empty", "person", "umbrella"].filter((s) => !H.imgs[s]);
+    status.textContent = missing.length
+      ? `loaded: ${loaded.join(", ")}; choose next: ${missing[0]}.`
+      : `scenes ready: ${loaded.join(", ")} - now click Run, Camera and Mic`;
+    scenes.value = "";
   };
   const row = document.createElement("div");
   for (const s of ["empty", "person", "umbrella"]) {
@@ -177,7 +184,7 @@
   feed.onclick = () => { status.textContent = H.feedChime(); };
   const status = document.createElement("span");
   status.setAttribute("aria-live", "polite");
-  status.textContent = "pick the 3 scene PNGs";
+  status.textContent = "choose empty.png, person.png and umbrella.png one at a time";
   panel.append(title, scenes, row, link, wav, feed, status);
   document.body.appendChild(panel);
   window.addEventListener("message", async (e) => {

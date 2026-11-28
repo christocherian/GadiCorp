@@ -8,7 +8,7 @@
   <title>HANDOVER · Z.2.11b</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=1.2.7">
+   <link rel="stylesheet" href="./styles.css?v=1.2.9">
 </head>
 <body>
   <a href="#main-heading" class="skip-link" data-i18n="skipToMain">Zum Hauptinhalt springen</a>
@@ -124,6 +124,7 @@
     <div class="tabs-shell">
       <div class="tablist" role="tablist" aria-label="HANDOVER">
         <button type="button" role="tab" id="tab-booker" aria-controls="panel-booker" aria-selected="true" tabindex="0"><span aria-hidden="true">🔑</span> <span data-i18n="tabBooker">Meine Buchung</span></button>
+        <button type="button" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1"><span aria-hidden="true">📅</span> <span data-i18n="tabCalendar">Calendar</span></button>
         <button type="button" role="tab" id="tab-borrower" aria-controls="panel-borrower" aria-selected="false" tabindex="-1"><span aria-hidden="true">⏱</span> <span data-i18n="tabBorrower">Ausleihen</span></button>
         <button type="button" role="tab" id="tab-corridor" aria-controls="panel-corridor" aria-selected="false" tabindex="-1"><span aria-hidden="true">🧭</span> <span data-i18n="tabCorridor">Flur</span></button>
         <button type="button" role="tab" id="tab-staff" aria-controls="panel-staff" aria-selected="false" tabindex="-1"><span aria-hidden="true">📋</span> <span data-i18n="tabStaff">Staff</span></button>
@@ -181,6 +182,31 @@
                 <button type="button" id="btn-take-over" class="btn-primary btn-lg" data-i18n="btnTakeOver">Ich übernehme den Raum</button>
                 <button type="button" id="btn-extend" class="btn-secondary btn-lg" data-i18n="btnExtend">Ausleihe verlängern</button>
               </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================ CALENDAR ============================ -->
+        <section role="tabpanel" id="panel-calendar" aria-labelledby="tab-calendar" tabindex="0" hidden>
+          <div class="panel-inner">
+            <h2 class="panel-heading" data-i18n="calendarHeading">Room calendar</h2>
+            <p class="role-note" data-i18n="calendarIntro">Book this room, then check in when you arrive.</p>
+            <article class="card">
+              <p class="signpost" id="calendar-current-status">Current status: Checking</p>
+              <ul class="calendar-list" id="calendar-list"></ul>
+            </article>
+            <article class="card">
+              <h3 data-i18n="calendarBookHeading">Book this room</h3>
+              <div class="action-row">
+                <label><span data-i18n="calendarStart">Start</span> <input id="calendar-start" type="time" value="14:00" step="60"></label>
+                <label><span data-i18n="calendarEnd">End</span> <input id="calendar-end" type="time" value="15:00" step="60"></label>
+                <button type="button" id="calendar-create" class="btn-primary" data-i18n="calendarBookButton">Book room</button>
+              </div>
+              <p class="hint-text" id="calendar-message" role="status"></p>
+            </article>
+            <article class="card">
+              <p data-i18n="calendarCheckinHint">When your booking starts, open My booking and click “I'm here”. The room becomes occupied only after the board accepts the check-in.</p>
+              <button type="button" id="calendar-go-booker" class="btn-outline" data-i18n="calendarGoBooker">Open My booking</button>
             </article>
           </div>
         </section>
@@ -492,6 +518,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="./app.js?v=1.2.7"></script>
+   <script type="module" src="./app.js?v=1.2.9"></script>
 </body>
 </html>

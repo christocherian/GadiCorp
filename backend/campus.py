@@ -432,6 +432,20 @@ class Campus:
         return await self.hub.submit(action=action, role=role, params=params, origin=origin, internal=internal,
                                      ctx=ctx)
 
+    async def sync_store_to_board(self, origin: str = "calendar:create"):
+        """Best-effort schedule refresh for calendar changes; periodic sync remains the fallback."""
+        if self.hub.state and self.hub.state.get("state") in SYNC_BUSY_STATES:
+            return None
+        if self.hub._has_open():
+            return None
+        now = self.board_policy_hhmm() or self.clock.now_hhmm() or HERO_POLICY_TIME
+        params, ctx = self.sync_params(policy_time=now, clock_scale=self.clock.scale, at_hhmm=now)
+        try:
+            return await self.submit("sync_policy", "director", params, origin=origin, internal=True, ctx=ctx)
+        except Exception:
+            log.exception("calendar booking could not be synced immediately; periodic sync will retry")
+            return None
+
     async def hero_scenario(self, policy_time: Any = None, clock_scale: Any = None, reset: bool = False):
         from .fixtures import default_fixtures
         from .hub import ApiError
@@ -1233,7 +1247,23 @@ class Campus:
             "sync": self.sync_view(),
             "policy_clock": self.clock.view(),
             "pending_revert": self.pending_revert,
+            "booking_status": self.booking_status(st, cur, nxt, now),
         }
+
+    def booking_status(self, st: dict | None = None, cur=None, nxt=None, now: str | None = None) -> str:
+        """User-facing calendar status without changing the board's wire-level states."""
+        st = st or self.board_state() or {}
+        if st.get("state") == "CHECKING" or st.get("sensor_age_ms") is None:
+            return "CHECKING"
+        if cur is None:
+            return "BOOKED" if nxt is not None else "FREE"
+        now_min = hhmm_to_min(now)
+        start_min = hhmm_to_min(cur.start)
+        if now_min is not None and start_min is not None and now_min < start_min:
+            return "BOOKED"
+        if st.get("claimed") is True or st.get("state") in ("IN_USE", "RETURN_NOTICE", "HANDOVER_CHECK"):
+            return "OCCUPIED"
+        return "UNCLAIMED"
 
     def diagnostics(self) -> dict:
         st = self.board_state() or (self.hub.state if isinstance(self.hub.state, dict) else {}) or {}

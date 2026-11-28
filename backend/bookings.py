@@ -209,6 +209,22 @@ class BookingStore:
         self._audit("external_add", True, e.id, start=start, end=end)
         return e
 
+    def create_booking(self, room: str, start: str, end: str, owner: str, owner_email: str,
+                       lend_ok: bool = True) -> Entry:
+        """Create a user booking after checking the room's active schedule for overlap."""
+        s, e = hhmm_to_min(start), hhmm_to_min(end)
+        if s is None or e is None or s >= e:
+            raise ValueError("start must be before end and both must be HH:MM")
+        for existing in self.active_bookings(room):
+            es, ee = hhmm_to_min(existing.start), hhmm_to_min(existing.end)
+            if es is not None and ee is not None and es < e and s < ee:
+                raise WritebackConflict("overlap", f"booking {existing.id} overlaps {start}-{end}")
+        booking_id = next(self._ids)
+        entry = Entry(booking_id, room, start, end, owner, owner_email, lend_ok)
+        self.entries[booking_id] = entry
+        self._audit("create", True, booking_id, start=start, end=end, owner=owner)
+        return entry
+
     def snapshot(self) -> list[dict]:
         return [copy.deepcopy(e.public()) for e in sorted(self.entries.values(), key=lambda x: (x.room, x.start, x.id))]
 

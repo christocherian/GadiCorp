@@ -24,6 +24,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from . import soundkey_glue as sk
 from .bus import format_sse
+from .bookings import WritebackConflict
 from .config import Settings
 from .hub import ApiError, Hub
 from .mail import mask_email
@@ -59,6 +60,15 @@ class ScenarioBody(BaseModel):
     policy_time: Any = None
     clock_scale: Any = None
     reset: bool = False  # send reset_scenario first (e.g. the owner is protected in OWNER_READY)
+
+
+class BookingBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    room: str | None = None
+    start: str
+    end: str
+    lend_ok: bool = True
+    token: str = ""
 
 
 class InjectKeyBody(BaseModel):
@@ -277,6 +287,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if e.kind == "booking" and e.owner == settings.owner_account]
         return {"account": settings.owner_account,
                 "bookings": [{**e.public(), "keep_until_end": e.keep_until_end} for e in mine]}
+
+    @app.post("/api/bookings", status_code=202)
+    async def create_booking(body: BookingBody, request: HttpRequest):
+        """Create a booking for the instrumented room from the calendar UI."""
+        require_role(body.token, request, "owner")
+        if body.room is not None and body.room != campus.room:
+            raise ApiError(409, "room_not_bookable", "only the connected instrumented room accepts live bookings")
+        try:
+            entry = campus.store.create_booking(campus.room, body.start, body.end,
+                                                settings.owner_account, settings.demo_owner_email,
+                                                body.lend_ok)
+        except ValueError as exc:
+            raise ApiError(400, "bad_booking", str(exc)) from None
+        except WritebackConflict as exc:
+            raise ApiError(409, exc.code, exc.detail) from None
+        campus.publish_bookings()
+        campus._spawn(campus.sync_store_to_board())
+        return {"status": "created", "booking": entry.public()}
 
     @app.post("/api/bookings/{booking_id}/cancel", status_code=202)
     async def cancel_booking(booking_id: int, body: TokenBody, request: HttpRequest):

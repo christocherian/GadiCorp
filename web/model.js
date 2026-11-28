@@ -1,7 +1,7 @@
 // Pure helpers (no DOM): colour derivation (CONTRACTS §11.2), sub-lines, time formatting,
 // Sound Key result mapping (§12.2). Kept DOM-free so tests can import it in Node.
 
-import { COLORS, SUBLINES, DESK_ZONES } from "./i18n.js?v=1.2.7";
+import { COLORS, SUBLINES, DESK_ZONES } from "./i18n.js?v=1.2.9";
 
 export const LOAN_STATES = new Set(["LENT", "RETURN_NOTICE", "HANDOVER_CHECK"]);
 export const COLOR_NAMES = Object.keys(COLORS);
@@ -149,6 +149,8 @@ export function normalizeRoom(r) {
     distance: r.distance || "",
     fixture: Boolean(r.fixture),
     link: r.link || null,
+    booking_status: r.booking_status || null,
+    store_booking: r.store_booking || null,
     st: { ...st, booking: st.booking ?? r.booking ?? null },
   };
 }

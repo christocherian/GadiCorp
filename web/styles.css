@@ -371,6 +371,9 @@ dialog::backdrop { background: rgba(2, 6, 23, 0.78); }
 .telemetry-grid dt { font-size: 0.75rem; color: var(--text-soft); font-family: var(--font-mono); }
 .telemetry-grid dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .director { border-block-start: 1px solid var(--border-muted); padding-block-start: 0.8rem; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.calendar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.calendar-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border-muted); border-radius: 0.5rem; }
 .dir-group { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 .dir-group:disabled { opacity: 0.55; }
 .dir-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

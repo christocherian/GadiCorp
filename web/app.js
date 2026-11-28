@@ -1,21 +1,21 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.7 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.8 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.7";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.7";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.9";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.9";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.7";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.7";
+} from "./model.js?v=1.2.9";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.9";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
 const MOCK = params.get("devmock") === "1";
-const VIEWS = ["booker", "borrower", "corridor", "staff", "inbox"];
+const VIEWS = ["booker", "calendar", "borrower", "corridor", "staff", "inbox"];
 const VIEW_ALIASES = { owner: "booker", guest: "borrower", rooms: "corridor" };
 const STALE_MS = 5000;          // > 4 missed 1 Hz heartbeats
 const ROOMS_FRESH_MS = 60000;   // fixture list older than this = availability not current
@@ -92,6 +92,7 @@ const S = {
   handoverSince: null,
   restoredAt: null,
   inbox: { items: [], selected: null, seen: new Set(), available: null, timer: null },
+  calendar: { bookings: [], myBookings: [], message: "", busy: false, defaultsSet: false },
   found: loadFound(),
   flagForFound: null,
   notices: [],
@@ -285,8 +286,11 @@ function renderDoor() {
   door.dataset.color = color;
   door.dataset.pattern = c.pattern;
   $("door-icon").textContent = c.icon;
-  $("door-word").textContent = c[S.lang];
-  $("door-word-alt").textContent = c[other()];
+  const simpleState = new Set(["CHECKING", "FREE", "BOOKED_HELD", "OFFERED", "OWNER_READY", "IN_USE"]).has(b.state)
+    ? b.booking_status : null;
+  const displayWord = simpleState ? bookingStatusText(simpleState) : c[S.lang];
+  $("door-word").textContent = displayWord;
+  $("door-word-alt").textContent = simpleState ? displayWord : c[other()];
   $("door-word-alt").lang = other();
   $("door-room").textContent = b.room || ROOM;
   // Never claim "real board" for sample data.
@@ -296,7 +300,7 @@ function renderDoor() {
   if (tag) tag.textContent = kindText("tag");
   $("door-sub").textContent = sublineOf(b, S.lang);
 
-  const bk = b.booking;
+  const bk = b.booking || nextOwnedBooking();
   $("m-booking").textContent = bk && bk.start ? `${bk.start}–${bk.end}${b.claimed ? ` · ${t("claimedYes")}` : ""}` : "—";
   const cd = countdownOf(b);
   $("m-remaining").textContent = cd ? `${formatSec(cd.remaining)}${b.lease && b.lease.until ? ` → ${b.lease.until}` : ""}` : "—";
@@ -383,6 +387,12 @@ function renderBooker() {
   const bk = b.booking;
   $("booker-title").textContent = t("yourBooking", { room: ROOM });
   $("booker-detail").textContent = bk && bk.start ? `${bk.start}–${bk.end}${bk.lend_ok === false ? " · lend_ok: off" : ""}` : t("noBooking");
+  if (!b.booking && bk && bk.start) {
+    const now = hhmmToMin(b.policy_time);
+    const start = hhmmToMin(bk.start);
+    const mins = now !== null && start !== null ? Math.max(0, start - now) : null;
+    $("booker-detail").textContent = `${bk.start}-${bk.end} · ${mins === null ? t("bookingUpcoming") : t("bookingStartsIn", { n: mins })}`;
+  }
   const claimed = $("booker-claimed");
   claimed.textContent = b.claimed ? t("claimedYes") : t("claimedNo");
   claimed.dataset.on = String(Boolean(b.claimed));
@@ -392,6 +402,13 @@ function renderBooker() {
   $("release-hint").textContent = inLoan ? t("releaseBlockedLoan")
     : (b.desk && b.desk.status === "no_baseline" ? t("releaseHintNoDesk") : t("releaseHint"));
   renderKeyStatus();
+}
+
+function nextOwnedBooking() {
+  const now = hhmmToMin(S.board.policy_time);
+  return S.calendar.myBookings
+    .filter((entry) => entry.status === "booked" && hhmmToMin(entry.end) !== null && (now === null || hhmmToMin(entry.end) > now))
+    .sort((a, b) => (hhmmToMin(a.start) ?? 1440) - (hhmmToMin(b.start) ?? 1440))[0] || null;
 }
 
 function renderKeyStatus() {
@@ -816,6 +833,7 @@ function renderTelemetry() {
 function renderAll() {
   renderDoor();
   renderBooker();
+  renderCalendar();
   renderBorrower();
   renderControls();
   if (S.view === "corridor") renderCorridor();
@@ -967,6 +985,7 @@ async function refreshRooms() {
       S.link = { ...(live.link || {}), step_free: live.step_free };
       S.policy = (live.policy && live.policy.policy) || null;   // the acked sync_policy's policy params
       S.syncStale = Boolean(live.sync && live.sync.sync_stale);
+      if (live.booking_status) S.board = { ...S.board, booking_status: live.booking_status };
       if (!S.boardSeen && live.state && typeof live.state === "object" && live.link && !live.link.stale) onState(live.state);
     }
   } catch { /* SSE + the next poll will retry */ }
@@ -1045,10 +1064,93 @@ function selectView(name, focus = false) {
   u.searchParams.delete("tab");
   history.replaceState(null, "", u);
   if (name === "corridor") { renderCorridor(); refreshRooms(); }
+  if (name === "calendar") { renderCalendar(); refreshCalendar(); }
   if (name === "staff") { renderStaff(); refreshMetrics(); }
   if (name === "inbox") { renderInbox(); refreshInbox(); }
   clearInterval(S.inbox.timer);
   if (name === "inbox") S.inbox.timer = setInterval(refreshInbox, 4000);
+}
+
+function bookingStatusText(status) {
+  return t({ FREE: "calendarFree", BOOKED: "calendarBooked", UNCLAIMED: "calendarUnclaimed",
+    OCCUPIED: "calendarOccupied", CHECKING: "calendarChecking" }[status] || "calendarChecking");
+}
+
+function setCalendarDefaults() {
+  if (S.calendar.defaultsSet) return;
+  const now = new Date();
+  const localMinutes = now.getHours() * 60 + now.getMinutes();
+  $("calendar-start").value = minToHhmm(localMinutes);
+  $("calendar-end").value = minToHhmm(localMinutes + 15);
+  S.calendar.defaultsSet = true;
+}
+
+function renderCalendar() {
+  const list = $("calendar-list");
+  if (!list) return;
+  list.replaceChildren();
+  const live = S.rooms.find((r) => r.room === ROOM);
+  const status = S.board.claimed && S.board.booking ? "OCCUPIED"
+    : (live && live.booking_status ? live.booking_status : (S.board.booking ? "BOOKED" : "CHECKING"));
+  $("calendar-current-status").textContent = `${t("calendarCurrentStatus")}: ${bookingStatusText(status)}`;
+  if (!S.calendar.bookings.length) {
+    list.append(el("li", { class: "muted", text: t("calendarNoBookings") }));
+  } else {
+    for (const b of S.calendar.bookings) {
+      const current = live && live.store_booking && live.store_booking.id === b.id;
+      const mine = S.calendar.myBookings.some((owned) => owned.id === b.id && owned.status === "booked");
+      list.append(el("li", { class: "calendar-row" },
+        el("strong", { class: "mono", text: `${b.start}–${b.end}` }),
+        el("span", { text: current ? bookingStatusText(status) : (b.status || "booked") })));
+    }
+  }
+  S.calendar.bookings.forEach((b, index) => {
+    const mine = S.calendar.myBookings.some((owned) => owned.id === b.id && owned.status === "booked");
+    if (mine && list.children[index]) list.children[index].append(el("button", {
+      type: "button", class: "btn-outline calendar-delete", text: t("calendarDeleteButton"),
+      onclick: () => deleteBooking(b.id, `${b.start}-${b.end}`),
+    }));
+  });
+  const create = $("calendar-create");
+  if (create) create.disabled = Boolean(S.pending) || S.calendar.busy;
+  const msg = $("calendar-message");
+  if (msg) msg.textContent = S.calendar.message || "";
+}
+
+async function deleteBooking(bookingId, label) {
+  if (S.pending || S.calendar.busy) return;
+  if (!window.confirm(t("calendarDeleteConfirm", { booking: label }))) return;
+  S.calendar.busy = true;
+  S.calendar.message = t("calendarDeleteWorking");
+  renderCalendar();
+  try {
+    await api.cancelBooking(bookingId);
+    S.calendar.message = t("calendarDeleteDone");
+    await refreshRooms();
+    await refreshCalendar();
+  } catch (err) {
+    S.calendar.message = `${t("requestError")}: ${err.message || err}`;
+    await refreshCalendar();
+  } finally {
+    S.calendar.busy = false;
+    renderCalendar();
+  }
+}
+
+async function refreshCalendar() {
+  if (MOCK) return;
+  try {
+    const data = await api.fetchBookings(ROOM);
+    const mine = await api.fetchMyBookings();
+    S.calendar.bookings = Array.isArray(data.bookings)
+      ? data.bookings.filter((booking) => booking.status === "booked")
+      : [];
+    S.calendar.myBookings = Array.isArray(mine.bookings) ? mine.bookings : [];
+    renderCalendar();
+  } catch (err) {
+    S.calendar.message = `${t("calendarLoadError")}: ${err.message || err}`;
+    renderCalendar();
+  }
 }
 
 function initTabs() {
@@ -1117,6 +1219,23 @@ function bindControls() {
   $("btn-no-sound").addEventListener("click", () => dispatch("owner_arrived", "owner", {}));
   $("btn-on-way").addEventListener("click", () => dispatch("owner_on_way", "owner", {}));
   $("btn-release").addEventListener("click", () => dispatch("release", "owner", {}));
+  $("calendar-create").addEventListener("click", async () => {
+    if (S.pending || S.calendar.busy) return;
+    const start = $("calendar-start").value;
+    const end = $("calendar-end").value;
+    S.calendar.message = t("pendingMsg");
+    renderCalendar();
+    try {
+      await api.createBooking(ROOM, start, end);
+      S.calendar.message = t("calendarBookingCreated");
+      await refreshRooms();
+      await refreshCalendar();
+    } catch (err) {
+      S.calendar.message = `${t("requestError")}: ${err.message || err}`;
+      renderCalendar();
+    }
+  });
+  $("calendar-go-booker").addEventListener("click", () => selectView("booker", true));
   $("btn-take-over").addEventListener("click", () => dispatch("resolve_handover", "owner", { outcome: "owner_takes_over" }));
   $("btn-extend").addEventListener("click", () => dispatch("resolve_handover", "owner", { outcome: "borrower_extends" }));
 
@@ -1214,6 +1333,8 @@ async function bootstrap() {
   await api.loadDemoTokens();
   renderControls();
   await refreshRooms();
+  setCalendarDefaults();
+  await refreshCalendar();
   refreshMetrics();
   const notices = await api.fetchNotices();
   if (Array.isArray(notices) && !S.notices.length) for (const n of notices.slice().reverse()) onNotice(n, true);   // replayed: list only, no banner
@@ -1227,7 +1348,7 @@ async function bootstrap() {
     api.on("inbox", () => refreshInbox());
     api.on("email", () => refreshInbox());
     api.on("notice", onNotice);
-    api.on("bookings", () => refreshRooms());
+    api.on("bookings", () => { refreshRooms(); refreshCalendar(); });
     sseBound = true;
   }
   api.connectSse();

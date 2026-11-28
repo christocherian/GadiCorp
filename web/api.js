@@ -93,6 +93,14 @@ export class HandoverApi {
 
   fetchRooms() { return this.getJson("/api/rooms"); }
   fetchRoom(room) { return this.getJson(`/api/rooms/${encodeURIComponent(room)}`); }
+  fetchBookings(room) { return this.getJson(`/api/rooms/${encodeURIComponent(room)}/bookings`); }
+  fetchMyBookings() { return this.getJson("/api/me/bookings", "owner"); }
+  createBooking(room, start, end, lend_ok = true) {
+    return this.postJson("/api/bookings", { room, start, end, lend_ok, token: this.tokens.owner || "" });
+  }
+  cancelBooking(bookingId) {
+    return this.postJson(`/api/bookings/${encodeURIComponent(bookingId)}/cancel`, { token: this.tokens.owner || "" });
+  }
   async fetchMetrics() { try { return await this.getJson("/api/metrics"); } catch { return null; } }
   fetchHealth() { return this.getJson("/api/health"); }
 
