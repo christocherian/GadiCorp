@@ -1,5 +1,7 @@
 # pitch/: HANDOVER pitch materials (v1.2, owner: Claude)
 
+**Sunday 29 Nov: present with `PITCH_VELXIO.md`** (the Velxio demo; no E84 slot before the deadline). The rest of this folder is the E84 version.
+
 | File | What it is |
 |---|---|
 | `PITCH.md` | The spoken stage script: 3:00 including the 30-second close, beat by beat as in `demo/CHOREOGRAPHY.md` (who speaks, what's on screen, what to click or press). Every line that claims something about the board carries a gate (`[KEY]`, `[DESK]`, `[REL]`, `[AUDIO]`, `[BOARD]`, `[EGG]`) and an ALT line for when the gate fails. Section 3 is the "pull the plug" Q&A egg. |

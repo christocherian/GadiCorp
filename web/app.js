@@ -1,16 +1,16 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.6 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.7 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.6";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.6";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.7";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.7";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.6";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.6";
+} from "./model.js?v=1.2.7";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.7";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
@@ -436,10 +436,21 @@ function finishKey(resultId, detail = "") {
   announce($("key-status-text").textContent, r.tone === "err");
 }
 
+// Velxio demo link: when this page was opened from the Velxio tab by esp32_velxio/tools/velxio_page_helpers.js
+// (?velxio=1), the simulator has no air path, so the chime the phone plays is also handed, as the same WAV,
+// to the simulated board's microphone. Only to an opener on velxio.dev; the board decodes and checks it.
+const VELXIO_ORIGIN = "https://velxio.dev";
+const VELXIO_LINK = new URLSearchParams(location.search).get("velxio") === "1";
+async function forwardChimeToVelxio(blob) {
+  if (!VELXIO_LINK || !window.opener || window.opener.closed) return;
+  try { window.opener.postMessage({ type: "handover-chime", wav: await blob.arrayBuffer() }, VELXIO_ORIGIN); } catch { /* the tab is gone */ }
+}
+
 async function playAndAwait(chime) {
   S.key.last = chime;
   setKey("playing", { startedAt: Date.now(), keyAtStart: S.board.key ? S.board.key.at_ms : null, progress: 0, resultId: null, detail: "" });
   announce(t("keyPlaying"));
+  forwardChimeToVelxio(chime.blob);
   try {
     await playChime($("sk-audio"), chime.blob, (cur, dur) => {
       S.key.progress = dur > 0 ? cur / dur : 0;

@@ -31,7 +31,10 @@
  *   4. Press Run, then turn the board's Camera and Mic buttons on (Velxio turns them on by itself
  *      if they were on last time). Velxio's mic request gets silence: no permission prompt.
  *   5. [Empty] [Person] [Umbrella] switch the scene. Never touch Velxio's Camera button mid-demo.
- *   6. Sound Key: fetch a fresh chime in PowerShell, pick it in [chime WAV], click [Feed chime]
+ *   6. Sound Key, easiest: click [Open the HANDOVER app (linked)]. In that app tab, "I'm here" (and the
+ *      drawer's replay / expired chimes) play the chime AND hand the same WAV to this tab, which feeds
+ *      it into the board's mic at once (digital link, no air path: say so).
+ *      By hand instead: fetch a fresh chime in PowerShell, pick it in [chime WAV], click [Feed chime]
  *      at once (a chime is valid about 30-60 s):
  *        $t = (Invoke-RestMethod http://127.0.0.1:8000/api/demo/tokens).tokens.owner; Invoke-WebRequest http://127.0.0.1:8000/api/soundkey/Z.2.11b/chime.wav -Headers @{Authorization="Bearer $t"} -OutFile "$env:TEMP\chime.wav"
  */
@@ -158,7 +161,16 @@
   wav.setAttribute("aria-label", "chime WAV");
   wav.onchange = async () => {
     H.chime = await ac.decodeAudioData(await wav.files[0].arrayBuffer());
-    status.textContent = `chime loaded (${H.chime.duration.toFixed(2)} s) - valid about 1 min`;
+    status.textContent = `chime loaded (${H.chime.duration.toFixed(2)} s) - valid about 30-60 s: feed it now`;
+  };
+  // Linked web app: its "I'm here" chime (and the drawer's replay / expired chimes) arrive here and go
+  // straight into the board's mic, so one tap on the phone view is heard by the simulated door.
+  H.appUrl = "http://127.0.0.1:8000/";
+  const link = document.createElement("button");
+  link.type = "button"; link.textContent = "Open the HANDOVER app (linked)";
+  link.onclick = () => {
+    H.app = window.open(`${H.appUrl}?view=booker&velxio=1`, "handover-app");
+    status.textContent = H.app ? "app opened: its chimes now go into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
   };
   const feed = document.createElement("button");
   feed.type = "button"; feed.textContent = "Feed chime into the board mic (digital)";
@@ -166,7 +178,14 @@
   const status = document.createElement("span");
   status.setAttribute("aria-live", "polite");
   status.textContent = "pick the 3 scene PNGs";
-  panel.append(title, scenes, row, wav, feed, status);
+  panel.append(title, scenes, row, link, wav, feed, status);
   document.body.appendChild(panel);
+  window.addEventListener("message", async (e) => {
+    if (e.origin !== new URL(H.appUrl).origin || !e.data || e.data.type !== "handover-chime") return;
+    try {
+      H.chime = await ac.decodeAudioData(e.data.wav.slice(0));
+      status.textContent = `chime from the app: ${H.feedChime()}`;
+    } catch { status.textContent = "a chime from the app could not be decoded"; }
+  });
   return "HANDOVER helpers loaded";
 })();

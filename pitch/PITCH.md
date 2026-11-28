@@ -1,5 +1,7 @@
 # HANDOVER: stage script (v1.2)
 
+**Sunday 29 Nov: use `PITCH_VELXIO.md`.** No Live Lab slot was free before the 10:00 deadline, so the demo board is the Velxio XIAO ESP32-S3. This file stays as the E84 version.
+
 A 3:00 live demo, including the 30-second close. It follows `demo/CHOREOGRAPHY.md` (v1.2) beat by beat: the same times, the same speakers, the same clicks. The rules behind every line are `01_plan/CONTRACTS.md` §12 (they win over §11 and v1.0.2). Questions: `QA.md`. Checklist and pre-flight: `REHEARSAL.md`.
 
 **Cast**

@@ -39,6 +39,8 @@ The board talks to `bridge/serial_bridge.py --mqtt` through a public MQTT broker
 ---
 ## 2. Laptop side: backend + bridge (do this first)
 
+**One command for the demo:** `powershell -ExecutionPolicy Bypass -File esp32_velxio\tools\start_demo_stack.ps1` opens the backend and the bridge in two windows, takes the topic prefix from the imported bundle and makes a fresh `BRIDGE_TOKEN` (checked Sat 13:33). The manual steps follow.
+
 Run in PowerShell from `C:\Users\chris\Desktop\hackathon`.
 
 **2a. Make a topic prefix and the Velxio project zip (once):**
@@ -118,7 +120,7 @@ The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 
 | setup | web director: **Szene: Aufnahme**, load **hero**; keep the **Empty** scene for ≥ 3 s, then **capture baseline** (confirmed clean) | BOOKED_HELD yellow, `no_show_suspected` → demo email |
 | no-show → lend | wait ~36 s (grace + vacancy at ×20); web borrower: borrow | OFFERED purple → LENT red |
 | someone inside | helper panel: **Person** | presence person |
-| 1. Sound Key | set the director clock to ×1; in PowerShell `$t = (Invoke-RestMethod http://127.0.0.1:8000/api/demo/tokens).tokens.owner; Invoke-WebRequest http://127.0.0.1:8000/api/soundkey/Z.2.11b/chime.wav -Headers @{Authorization="Bearer $t"} -OutFile "$env:TEMP\chime.wav"`; pick `%TEMP%\chime.wav` in the helper panel and click **Feed chime** at once (valid about 30–60 s; digital: the simulator has no air path, say so) | `key_ok` → RETURN_NOTICE + "booking holder has arrived" on the card; replaying the same chime → "SCHON BENUTZT / ALREADY USED" |
+| 1. Sound Key | set the director clock to ×1. Easiest: in the app tab opened by the helper's **Open the HANDOVER app (linked)** button, tap **I'm here**: the app plays the chime and hands the same WAV to the board's mic (verified Sat 13:30: `key_ok`, source `camera_live_optical`). By hand instead: in PowerShell `$t = (Invoke-RestMethod http://127.0.0.1:8000/api/demo/tokens).tokens.owner; Invoke-WebRequest http://127.0.0.1:8000/api/soundkey/Z.2.11b/chime.wav -Headers @{Authorization="Bearer $t"} -OutFile "$env:TEMP\chime.wav"`; pick `%TEMP%\chime.wav` in the helper panel and click **Feed chime** at once (valid about 30–60 s; digital: the simulator has no air path, say so) | `key_ok` → RETURN_NOTICE + "booking holder has arrived" on the card; replaying the same chime → "SCHON BENUTZT / ALREADY USED" |
 | 2. umbrella | web borrower "I've left", then helper panel: **Umbrella** | DESK_CHECK coral, window desk |
 | | helper panel: **Person** for ~5 s, then **Empty** | `desk_resolved` by diff → OWNER_READY red |
 | 3. left early | as on the E84 (×20, empty room, email, release) | early_leave → email → release → FREE green |

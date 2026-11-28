@@ -18,7 +18,7 @@ DE/EN everywhere. Accessibility (WCAG 2.1 AA intent): semantic landmarks and hea
 
 ## Files
 `index.html` · `styles.css` · `app.js` (UI + state) · `api.js` (HTTP + SSE; tokens only in the body or the `Authorization` header) · `model.js` (DOM-free: colour derivation, sub-lines, countdowns) · `i18n.js` (DE/EN strings, colours, reasons, key results) · `soundkey.js` (`<audio>` playback + a Goertzel decoder that matches `soundkey/py`) · `manifest.webmanifest` · `icon.svg` · `tests/`.
-Module URLs carry `?v=1.2.6`: bump it in `index.html`, `app.js` and `model.js` together after a change (the backend sends no `Cache-Control`, so browsers may otherwise run a stale module).
+Module URLs carry `?v=1.2.7`: bump it in `index.html`, `app.js` and `model.js` together after a change (the backend sends no `Cache-Control`, so browsers may otherwise run a stale module).
 
 ## Run (Windows PowerShell, workspace root)
 ```powershell

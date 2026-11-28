@@ -1,6 +1,6 @@
 # HANDOVER: rehearsal and stage checklist (Christo + teammate, v1.2)
 
-Script: `PITCH.md`, which follows `demo/CHOREOGRAPHY.md` beat by beat. Questions: `QA.md`. Backup slides: `SLIDES.md`. Deadline: **Sun 29 Nov 10:00 = project submission** (corrected Sat 28 Nov; was 11:00). The final recording must be done **before 10:00**. Live Lab check, Sat 28 Nov 10:45: the E84 is booked all of Saturday and Sunday until 09:30, so there is no board slot before the deadline; the recording comes from the Velxio run (label it as the Velxio simulator, never as the E84).
+Script: `PITCH.md`, which follows `demo/CHOREOGRAPHY.md` beat by beat. Questions: `QA.md`. Backup slides: `SLIDES.md`. **For Sunday, rehearse `PITCH_VELXIO.md`** (its pre-flight list replaces section 1 below for the Velxio demo). Deadline: **Sun 29 Nov 10:00 = project submission** (corrected Sat 28 Nov; was 11:00). The final recording must be done **before 10:00**. Live Lab check, Sat 28 Nov 10:45: the E84 is booked all of Saturday and Sunday until 09:30, so there is no board slot before the deadline; the recording comes from the Velxio run (label it as the Velxio simulator, never as the E84).
 
 ## 1. Before Sunday (Sat)
 - [x] **Slot 1** (Sat 10:00–11:00): **lost**. At 10:45 the board was reserved by another user, and our account had no reservation. The board code ran on the Velxio simulator instead (`hardware_checks/runs/velxio-live-2026-11-28.md`). E84 outcome, open with no E84 run: [[RESULT: mask hook, desk zones, audio path, lab internet]].
