@@ -62,10 +62,12 @@ class Entry:
         return d
 
 
-def default_entries(instrumented_room: str, owner_account: str, owner_email: str) -> list[Entry]:
+def default_entries(instrumented_room: str, owner_account: str, owner_email: str,
+                    hero_booking: dict | None = None,
+                    hero_next_booking: dict | None = None) -> list[Entry]:
     """The demo day. Booking 7 = the hero booking (the owner token's account); booking 8 = the
     next booking in the same room by another booker (no demo token: ownership check demo)."""
-    hb, nb = HERO_BOOKING, HERO_NEXT_BOOKING
+    hb, nb = hero_booking or HERO_BOOKING, hero_next_booking or HERO_NEXT_BOOKING
     return [
         Entry(hb["id"], instrumented_room, hb["start"], hb["end"], owner_account, owner_email, hb["lend_ok"]),
         Entry(nb["id"], instrumented_room, nb["start"], nb["end"], "booker-b", "booker-b@demo.invalid", True),
@@ -84,10 +86,13 @@ class BookingStore:
         self.generation = 0
         self.reset()
 
-    def reset(self) -> None:
+    def reset(self, hero_booking: dict | None = None,
+              hero_next_booking: dict | None = None) -> None:
         self.generation += 1
         self.entries: dict[int, Entry] = {e.id: e for e in default_entries(self.room, self.owner_account,
-                                                                            self.owner_email)}
+                                                                            self.owner_email,
+                                                                            hero_booking,
+                                                                            hero_next_booking)}
         self._ids = itertools.count(1000)  # loan / walk-in ids
         self.writebacks: list[dict] = []    # audit trail of write-backs and conflicts
 

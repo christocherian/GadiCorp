@@ -23,6 +23,7 @@ import asyncio
 import json
 import logging
 import time
+from datetime import datetime
 from collections import deque
 from typing import TYPE_CHECKING, Any
 
@@ -451,8 +452,20 @@ class Campus:
         from .hub import ApiError
         from .protocol import ParamError, validate_params
 
-        pt = HERO_POLICY_TIME if policy_time is None else policy_time
-        cs = HERO_CLOCK_SCALE if clock_scale is None else clock_scale
+        # The interactive demo should be immediately testable on the laptop running the
+        # backend. Keep explicit policy_time overrides for deterministic judge scenarios,
+        # but otherwise start the hero booking at the current local minute for 15 minutes.
+        realtime_start = None
+        if policy_time is None:
+            now = datetime.now().astimezone()
+            start_min = now.hour * 60 + now.minute
+            realtime_start = min_to_hhmm(start_min)
+        pt = realtime_start or HERO_POLICY_TIME if policy_time is None else policy_time
+        # A real-time booking must not be accelerated by the hero scenario's x20 clock;
+        # explicit clock_scale overrides remain available for scripted demos.
+        cs = 1 if realtime_start is not None and clock_scale is None else (
+            HERO_CLOCK_SCALE if clock_scale is None else clock_scale
+        )
         self.policy = dict(HERO_POLICY)
         params, ctx = self.sync_params(policy_time=pt, clock_scale=cs, at_hhmm=pt if isinstance(pt, str) else None)
         try:
@@ -472,7 +485,23 @@ class Campus:
                     await asyncio.sleep(0.02)
         # fresh demo day: fixtures, bookings, inbox, Sound Key + restore bookkeeping
         self.hub.fixtures = default_fixtures()
-        self.store.reset()
+        hero_booking = None
+        hero_next_booking = None
+        if realtime_start is not None:
+            start_min = hhmm_to_min(realtime_start)
+            assert start_min is not None
+            hero_booking = {
+                "id": 7,
+                "start": realtime_start,
+                "end": min_to_hhmm(start_min + 15),
+                "lend_ok": True,
+            }
+            hero_next_booking = {
+                "id": 8,
+                "start": min_to_hhmm(start_min + 15),
+                "end": min_to_hhmm(start_min + 30),
+            }
+        self.store.reset(hero_booking, hero_next_booking)
         self.mail.reset()
         self.served.clear()
         self.used.clear()
