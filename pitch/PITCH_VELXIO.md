@@ -6,6 +6,12 @@
 
 Everything below was run live on Sat 28 Nov (`hardware_checks/runs/velxio-live-2026-11-28.md`).
 
+**Live webcam option:** paste `esp32_velxio/tools/velxio_webcam_helpers.js` instead of `velxio_page_helpers.js`; the setup rules are in `TEAMMATE_START_HERE.md`. In that case:
+- Mira really sits in front of the webcam and leaves a real umbrella on the window desk, instead of the teammate clicking Person / Umbrella / Empty.
+- Skip "Scene: recorded": the badge then says LIVE CAM HEURISTIC.
+- Change the honesty line to: "The board is a simulated ESP32-S3 in Velxio, and its camera is our laptop webcam."
+- If the webcam misbehaves, the panel's Picture buttons switch to the prepared pictures. Then press "Scene: recorded".
+
 ## Cast and screen
 - **CHRISTO** speaks.
 - **TEAMMATE** clicks: the Velxio panel and the app tabs. Christo can do both if needed.

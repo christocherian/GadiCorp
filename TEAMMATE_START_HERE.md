@@ -54,6 +54,22 @@ The last line writes `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Your
 
 Practise the 3 minutes at least twice with a timer, and do one run at home tonight.
 
+## Live webcam version (your laptop's built-in webcam)
+Use `esp32_velxio\tools\velxio_webcam_helpers.js` **instead of** `velxio_page_helpers.js`. Paste only one helper per page.
+- **What it does:** your webcam becomes the board's camera, cropped to the 4:3 picture the board expects. The panel shows a preview with the 3 desk zones drawn on it.
+- **Backup:** the **Picture: empty / person / umbrella** buttons switch to the prepared pictures (pick the 3 PNGs first). **Webcam** switches back.
+- **Camera prompt:** Chrome asks once for camera access. Click **Allow**.
+
+**Set it up so it works:**
+1. Put the laptop on a table and don't touch it. Use steady light, with no window behind you.
+2. Frame it in the preview: the **desks fill the bottom band** (the orange boxes: window desk on the left, middle, door desk on the right). The person sits **above** that band.
+3. Keep the view **empty** when you turn the board's Camera on: the first frames become the empty-room reference. If someone was in view, empty it and **hold BTN2 on the Velxio canvas for 3 s**.
+4. In the app's director panel, **Capture baseline** with the desks empty and clean.
+5. With the live webcam, **don't** press "Scene: recorded". The badge then honestly says LIVE CAM HEURISTIC. Press it only if you switch to the prepared pictures.
+6. **Saying it:** "the door checks the window desk" / "please check the window desk". Never "it detects the umbrella". It only knows that the desk zone changed.
+
+**Tested so far:** the fallback to the pictures, person detection through this helper, and the Sound Key link. **Not tested:** a real webcam, because Christo's laptop has none. Do one full rehearsal on your laptop before the presentation.
+
 ## If something goes wrong
 | Problem | Fix |
 |---|---|
