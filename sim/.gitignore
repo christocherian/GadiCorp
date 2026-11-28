@@ -1,0 +1,6 @@
+# local only: secrets, caches (security review, Sat)
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/

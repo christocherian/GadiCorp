@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HANDOVER Blueprint</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --ink:#0E1A33; --ink2:#1C2B4A; --muted:#5B6B86; --line:#E3E8F0; --soft:#F4F6FB; --soft2:#EEF2F9;
+  --accent:#0FA3A3; --accent2:#5B5BD6; --gold:#F2A900;
+  --green:#18A957; --yellow:#F2B705; --red:#E5484D; --purple:#8E4EC6; --grey:#8A94A6; --amber:#F08C00; --coral:#FF5A5F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:10.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:17mm 16mm 15mm 16mm}
+.page:last-child{page-break-after:auto}
+.hdr{position:absolute;top:7mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.hdr b{color:var(--accent)}
+.ftr{position:absolute;bottom:7mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted)}
+h1{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:600;font-size:25pt;letter-spacing:-.01em;line-height:1.1;margin-bottom:3mm}
+h2{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:600;font-size:14pt;margin:4mm 0 2mm}
+h3{font-size:10.5pt;font-weight:700;margin:2.5mm 0 1mm}
+.kicker{font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5mm}
+.lead{font-size:11.5pt;color:var(--ink2);margin-bottom:4mm;max-width:170mm}
+p{margin-bottom:2mm}
+.muted{color:var(--muted)}
+.small{font-size:8.6pt}
+.tiny{font-size:7.6pt}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3.5mm}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:3mm;padding:3.5mm 4mm}
+.card.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card.dark .muted{color:#AEB9CF}
+.card h3{margin-top:0}
+.pill{display:inline-block;font-size:7.4pt;font-weight:700;letter-spacing:.04em;padding:.6mm 2.2mm;border-radius:10mm;background:var(--soft2);color:var(--ink2);margin:0 1mm 1mm 0}
+.pill.t{background:#DDF4F3;color:#0B6E6E}.pill.i{background:#E6E6FB;color:#3B3BA8}.pill.r{background:#FDE4E5;color:#B4232A}.pill.g{background:#DDF3E6;color:#0D7A3E}.pill.y{background:#FFF1C9;color:#8A6500}.pill.p{background:#EFE3F8;color:#6A2FA0}
+table{width:100%;border-collapse:collapse;font-size:8.6pt}
+th{text-align:left;font-size:7.6pt;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--ink);padding:1.4mm 1.6mm}
+td{border-bottom:1px solid var(--line);padding:1.5mm 1.6mm;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.num{font-family:Bahnschrift,"Segoe UI";font-size:22pt;font-weight:600;line-height:1}
+.mono{font-family:Consolas,monospace;font-size:8.4pt}
+ul{margin:0 0 2mm 4.5mm}li{margin-bottom:.8mm}
+.check li{list-style:none;margin-left:-4.5mm;padding-left:5mm;position:relative}
+.check li:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.x li{list-style:none;margin-left:0;padding-left:5mm;position:relative}
+.x li:before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:700}
+.callout{border-left:1.2mm solid var(--accent);background:#EAF7F7;padding:3mm 4mm;border-radius:0 2.5mm 2.5mm 0;margin:2.5mm 0}
+.callout.warn{border-color:var(--amber);background:#FFF4E5}
+.callout.red{border-color:var(--red);background:#FDECEC}
+.swatch{border-radius:2.5mm;padding:3mm;color:#fff;position:relative;overflow:hidden;min-height:30mm}
+.swatch .w{font-family:Bahnschrift;font-weight:600;font-size:12pt;line-height:1.1}
+.swatch .s{font-size:8pt;opacity:.92;margin-top:1mm}
+.stripes{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 3mm,transparent 3mm 6mm)}
+.dashed{outline:1.2mm dashed rgba(255,255,255,.75);outline-offset:-2.2mm}
+.dots{background-image:radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.4px);background-size:3mm 3mm}
+.step{display:flex;gap:2mm;align-items:stretch;margin-bottom:2.2mm}
+.step .lab{width:24mm;flex:none;font-weight:700;font-size:8.6pt;color:var(--ink2);padding-top:1mm}
+.flow{display:flex;gap:1.6mm;flex:1}
+.fbox{flex:1;border-radius:2mm;padding:1.8mm 2.2mm;font-size:8.1pt;line-height:1.3;border:1px solid var(--line);background:#fff;position:relative}
+.fbox b{font-weight:700}
+.fbox b:first-child{display:block;font-size:7.3pt;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.5mm}
+.fbox:not(:last-child):after{content:"";position:absolute;right:-1.6mm;top:50%;width:0;height:0;border-left:1.4mm solid #B9C3D6;border-top:1.2mm solid transparent;border-bottom:1.2mm solid transparent;transform:translate(.4mm,-50%)}
+.bg-g{background:#E7F6EE;border-color:#BEE6CF}.bg-y{background:#FFF6D9;border-color:#F4DE95}.bg-r{background:#FDE9EA;border-color:#F5BEC1}.bg-p{background:#F2E8FA;border-color:#D9C2EF}.bg-c{background:#FFE9E9;border-color:#FFC0C2}.bg-a{background:#FFF0DB;border-color:#F7CF95}.bg-t{background:#E2F5F5;border-color:#B4E2E1}.bg-n{background:#EEF1F7}
+.tl{position:relative;height:9mm;border-radius:2mm;background:var(--soft2);overflow:hidden}
+.tl span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:7.4pt;font-weight:700;color:#fff;border-right:1px solid #fff}
+.cover{background:radial-gradient(120mm 120mm at 85% 20%, #1D3A72 0%, transparent 70%), radial-gradient(140mm 110mm at 10% 95%, #0D5E6E 0%, transparent 70%), #0B1530;color:#fff;padding:0}
+.cover .in{padding:22mm 18mm}
+.cover h1{font-size:54pt;letter-spacing:.02em;margin:0 0 2mm}
+.cover .tag{font-size:16pt;color:#CFE6F0;font-family:Bahnschrift;font-weight:300;margin-bottom:8mm}
+.chips span{display:inline-block;margin:0 1.5mm 1.5mm 0;padding:1mm 3mm;border-radius:10mm;border:1px solid rgba(255,255,255,.35);font-size:8.5pt;color:#E6EEF9}
+.kpi{border-top:1px solid rgba(255,255,255,.25);padding-top:3mm}
+.kpi .num{color:#fff}
+.legend{display:flex;gap:2mm;flex-wrap:wrap;font-size:7.6pt;color:var(--muted)}
+.legend i{display:inline-block;width:3mm;height:3mm;border-radius:.8mm;margin-right:1mm;vertical-align:-.4mm}
+.rule{height:1px;background:var(--line);margin:3mm 0}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:6mm;height:6mm;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:8pt;margin-right:1.5mm;flex:none}
+.row{display:flex;gap:2mm;align-items:flex-start;margin-bottom:1.6mm}
+</style>
+</head>
+<body>
+
+<!-- =============== PAGE 1 · COVER =============== -->
+<section class="page cover">
+ <div class="in">
+  <div style="font-size:9pt;letter-spacing:.22em;text-transform:uppercase;color:#7FD3D3;font-weight:700">AAU AI Hackathon · Infineon Challenge 01 · Smart Campus Room Assistant</div>
+  <div style="height:16mm"></div>
+  <h1>HANDOVER</h1>
+  <div class="tag">The room that hands itself over, fairly.</div>
+  <div class="chips"><span>Infineon PSOC™ Edge E84</span><span>Ethos-U55 NPU · on-device AI</span><span>Sound Key · authenticated acoustic check-in</span><span>No camera images in our message channel</span></div>
+  <div style="height:9mm"></div>
+  <!-- door sign illustration -->
+  <svg width="174mm" height="96mm" viewBox="0 0 660 364">
+    <defs>
+      <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2C4D"/><stop offset="1" stop-color="#0F1830"/></linearGradient>
+      <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
+    </defs>
+    <!-- board -->
+    <rect x="14" y="28" width="420" height="300" rx="22" fill="url(#gl)" stroke="#3D5A8A" stroke-width="2" filter="url(#sh)"/>
+    <rect x="36" y="50" width="376" height="226" rx="10" fill="#E5484D"/>
+    <rect x="36" y="50" width="376" height="226" rx="10" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-dasharray="0"/>
+    <text x="58" y="98" font-family="Bahnschrift" font-weight="700" font-size="34" fill="#fff">BELEGT</text>
+    <text x="58" y="126" font-family="Segoe UI" font-size="17" fill="#fff" opacity=".95">OCCUPIED · booking holder</text>
+    <rect x="58" y="146" width="210" height="10" rx="5" fill="#fff" opacity=".35"/><rect x="58" y="146" width="140" height="10" rx="5" fill="#fff"/>
+    <text x="58" y="182" font-family="Segoe UI" font-size="14" fill="#fff">Z.2.11b · 14:00–15:00</text>
+    <text x="58" y="202" font-family="Segoe UI" font-size="14" fill="#fff">✓ Sound Key check-in</text>
+    <rect x="318" y="140" width="78" height="78" rx="8" fill="#fff"/>
+    <g fill="#0E1A33"><rect x="326" y="148" width="18" height="18"/><rect x="370" y="148" width="18" height="18"/><rect x="326" y="192" width="18" height="18"/><rect x="350" y="160" width="8" height="8"/><rect x="360" y="176" width="10" height="10"/><rect x="376" y="196" width="10" height="10"/><rect x="348" y="196" width="8" height="12"/></g>
+    <text x="58" y="250" font-family="Consolas" font-size="12" fill="#fff" opacity=".9">LIVE CAM + U55 · on-chip · ×20 demo clock</text>
+    <!-- camera, mics, speaker icons on board -->
+    <circle cx="224" cy="300" r="9" fill="#0B1530" stroke="#7FD3D3" stroke-width="2"/><circle cx="224" cy="300" r="3.5" fill="#7FD3D3"/>
+    <g fill="#7FD3D3"><circle cx="70" cy="300" r="2.5"/><circle cx="80" cy="300" r="2.5"/><circle cx="90" cy="300" r="2.5"/><circle cx="100" cy="300" r="2.5"/></g>
+    <text x="56" y="320" font-family="Segoe UI" font-size="10" fill="#9FB3D8">PDM mics (1 used)</text>
+    <text x="208" y="320" font-family="Segoe UI" font-size="10" fill="#9FB3D8">camera</text>
+    <g stroke="#7FD3D3" stroke-width="2" fill="none"><path d="M352 292 h10 l10 -8 v32 l-10 -8 h-10 z"/><path d="M380 292 q6 8 0 16"/><path d="M386 286 q11 14 0 28"/></g>
+    <text x="350" y="320" font-family="Segoe UI" font-size="10" fill="#9FB3D8">speaker</text>
+    <!-- phone with sound waves -->
+    <g transform="translate(520,70)">
+      <rect x="0" y="0" width="112" height="210" rx="18" fill="#0F1830" stroke="#3D5A8A" stroke-width="2" filter="url(#sh)"/>
+      <rect x="10" y="22" width="92" height="166" rx="8" fill="#F4F6FB"/>
+      <text x="56" y="58" text-anchor="middle" font-family="Bahnschrift" font-size="13" font-weight="700" fill="#0E1A33">Z.2.11b</text>
+      <rect x="22" y="72" width="68" height="34" rx="17" fill="#0FA3A3"/>
+      <text x="56" y="94" text-anchor="middle" font-family="Segoe UI" font-size="12" font-weight="700" fill="#fff">I'm here</text>
+      <g fill="#5B5BD6"><rect x="24" y="126" width="5" height="16" rx="2"/><rect x="33" y="118" width="5" height="32" rx="2"/><rect x="42" y="128" width="5" height="12" rx="2"/><rect x="51" y="114" width="5" height="40" rx="2"/><rect x="60" y="124" width="5" height="20" rx="2"/><rect x="69" y="118" width="5" height="32" rx="2"/><rect x="78" y="128" width="5" height="12" rx="2"/></g>
+      <text x="56" y="168" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#5B6B86">one-time chime</text>
+      <text x="56" y="180" text-anchor="middle" font-family="Segoe UI" font-size="8.5" fill="#5B6B86">2.4 s · valid ~1 min</text>
+    </g>
+    <g fill="none" stroke="#9AA0F0" stroke-width="2.5" opacity=".9"><path d="M508 170 q-16 -26 0 -52"/><path d="M492 182 q-26 -38 0 -76"/><path d="M476 194 q-36 -50 0 -100"/></g>
+    <!-- state chips -->
+    <g font-family="Segoe UI" font-size="11" font-weight="700" fill="#fff">
+      <rect x="14" y="342" width="96" height="22" rx="11" fill="#18A957"/><text x="62" y="357" text-anchor="middle">FREE</text>
+      <rect x="118" y="342" width="124" height="22" rx="11" fill="#F2B705"/><text x="180" y="357" text-anchor="middle" fill="#3A2C00">STARTING SOON</text>
+      <rect x="250" y="342" width="104" height="22" rx="11" fill="#E5484D"/><text x="302" y="357" text-anchor="middle">OCCUPIED</text>
+      <rect x="362" y="342" width="112" height="22" rx="11" fill="#8E4EC6"/><text x="418" y="357" text-anchor="middle">UNCLAIMED</text>
+      <rect x="482" y="342" width="118" height="22" rx="11" fill="#FF5A5F"/><text x="541" y="357" text-anchor="middle">CHECK DESK</text>
+    </g>
+  </svg>
+  <div style="height:8mm"></div>
+  <div class="grid4">
+    <div class="kpi"><div class="num">0</div><div class="small" style="color:#CFE6F0">camera images in our firmware's message channel</div></div>
+    <div class="kpi"><div class="num">≤ 90 s</div><div class="small" style="color:#CFE6F0">validity of a Sound Key code, single use</div></div>
+    <div class="kpi"><div class="num">3</div><div class="small" style="color:#CFE6F0">board jobs: sees · hears · verifies</div></div>
+    <div class="kpi"><div class="num">144</div><div class="small" style="color:#CFE6F0">host-stack tests passing (simulation; hardware tests start Sat)</div></div>
+  </div>
+  <div style="position:absolute;bottom:14mm;left:18mm;right:18mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#AEB9CF">
+    <div>Team: Christo + teammate · built with Claude Code, OpenAI Codex & Google Antigravity</div>
+    <div>Blueprint v1.2 · 27 Nov 2026 · rules: CONTRACTS §12</div>
+  </div>
+ </div>
+</section>
+
+<!-- =============== PAGE 2 · AT A GLANCE =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>01 · At a glance</span></div>
+ <div class="kicker">The idea in 60 seconds</div>
+ <h1>Every room conflict is a handover.<br>The board referees each one.</h1>
+ <p class="lead">Rooms don't fail because of bookings. They fail at <b>handovers</b>: the no-show and the student in the corridor, the booker and the person already inside, the student who leaves and the umbrella they forget. HANDOVER puts one Infineon PSOC™ Edge E84 at each door. It <b>sees</b>, <b>hears</b>, <b>verifies</b>, <b>decides</b>, <b>speaks</b> and <b>shows</b>, and every decision is made on the board.</p>
+ <div class="grid3" style="margin-bottom:4mm">
+  <div class="card"><div class="kicker" style="color:var(--accent2)">Sees</div><b>Camera + Ethos-U55 NPU</b><br><span class="small muted">Person segmentation on-chip, reduced to presence in the monitored desk zone: yes / no / unknown. Our firmware sends no images.</span></div>
+  <div class="card"><div class="kicker" style="color:var(--accent2)">Hears + verifies</div><b>Microphone + Sound Key</b><br><span class="small muted">The booker's logged-in phone plays a 2.4-s one-time chime. The board decodes it and checks the HMAC itself: an <b>authenticated acoustic check-in</b>.</span></div>
+  <div class="card"><div class="kicker" style="color:var(--accent2)">Decides · speaks · shows</div><b>On-board policy + voice + 4.3" screen</b><br><span class="small muted">A state machine is the only authority. It speaks the hand-back politely and shows colour + pattern + words.</span></div>
+ </div>
+ <h2>Five problems, one device</h2>
+ <table>
+  <tr><th style="width:23%">Problem</th><th style="width:20%">Who suffers</th><th>What HANDOVER does</th></tr>
+  <tr><td><b>Squatting</b>: I booked it, but someone's inside</td><td>the booker</td><td><b>Sound Key:</b> the booker's phone plays a one-time code that the door verifies, and the <b>room</b> announces the hand-back with a 5-minute countdown. The booker never has to confront anyone.</td></tr>
+  <tr><td><b>Ghost booking</b>: booked, but nobody comes</td><td>a student in the corridor</td><td>The camera sees nobody → an <b>email</b> to the booker ("keep or cancel?") → no answer → <span class="pill p">UNCLAIMED</span> → <b>lent, not cancelled</b>. The booker keeps priority.</td></tr>
+  <tr><td><b>Left early</b>: the room is empty for the last 20 min</td><td>everyone else</td><td>The empty room is detected → desk check → <b>email</b> "release the rest?" → <span class="pill g">FREE</span>.</td></tr>
+  <tr><td><b>Lost items</b></td><td>whoever forgets something</td><td>At the exact last-out moment the board says <i>"Moment! Please check the window desk!"</i> (speaker + coral screen + LED).</td></tr>
+  <tr><td><b>Finding a free room</b></td><td>everyone</td><td>Live door colours + a no-install phone page + a signpost to the nearest free, step-free room.</td></tr>
+ </table>
+ <div class="grid2" style="margin-top:5mm">
+  <div class="callout"><b>What's genuinely new.</b> (1) <b>Lend, don't cancel</b>: the room is sub-let with the booker's return rights. (2) An <b>authenticated acoustic check-in</b> (Sound Key), with no biometrics, decoded and verified on a microcontroller. (3) <b>Loss prevention at the door</b>, not lost-and-found afterwards. (4) The NPU's person mask is reused as a <b>"don't-care" mask</b> for a cheap desk-change check.</div>
+  <div class="callout warn"><b>Honest about what's known.</b> Occupancy sensing and auto-release exist commercially (Joan, Logitech, Density), and Infineon markets radar presence. We don't claim to invent sensing. Our innovation is the <b>fair handover protocol</b>, the <b>Sound Key</b> and the <b>prevention moment</b>, all running on one €-class edge MCU without a cloud.</div>
+ </div>
+ <div class="ftr"><span>Single source of truth: 01_plan/BLUEPRINT.md · CONTRACTS.md v1.2 (rules: §12)</span><span>2</span></div>
+</section>
+
+<!-- =============== PAGE 3 · COLOURS =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>02 · The door</span></div>
+ <div class="kicker">What people see at a glance</div>
+ <h1>One glance tells you everything.</h1>
+ <p class="lead" style="margin-bottom:3mm">The 4.3" MIPI-DSI screen (800×480, rendered by the 2.5D GPU with VGLite) uses the teammate's colour scheme. <b>Colour is never the only signal</b>: every state also has its own border pattern and a big bilingual word, so it's safe for colour-blind users. Colour and pattern read across a corridor; words at about 2 m on this 4.3" panel (a production sign would be larger).</p>
+ <div class="grid4" style="margin-bottom:3mm">
+  <div class="swatch" style="background:var(--green)"><div class="w">FREI<br>FREE</div><div class="s">Free and bookable now. Solid border.</div></div>
+  <div class="swatch dots" style="background-color:var(--yellow);color:#3A2C00"><div class="w">BALD BELEGT<br>STARTING SOON</div><div class="s">A booking starts within 15 min, or we're waiting for the booker (grace).</div></div>
+  <div class="swatch" style="background:var(--red)"><div class="w">BELEGT<br>OCCUPIED</div><div class="s">The booker checked in, a person is present, or the room is lent (+ countdown).</div></div>
+  <div class="swatch dashed" style="background:var(--purple)"><div class="w">NICHT ABGEHOLT<br>UNCLAIMED</div><div class="s">Booked, no-show or left early, empty, so it's <b>lendable</b>. Dashed border.</div></div>
+ </div>
+ <div class="grid3" style="margin-bottom:4mm">
+  <div class="swatch stripes" style="background-color:var(--amber);min-height:22mm"><div class="w">KLÄREN · PLEASE RESOLVE</div><div class="s">An unclear hand-back. A human decides, and a timer never evicts.</div></div>
+  <div class="swatch" style="background:var(--coral);min-height:22mm;box-shadow:inset 0 0 0 1.4mm rgba(255,255,255,.5)"><div class="w">TISCH PRÜFEN · CHECK DESK</div><div class="s">Something was left on a desk. Pulsing, with LED + voice.</div></div>
+  <div class="swatch" style="background:var(--grey);min-height:22mm"><div class="w">PRÜFE · CHECKING</div><div class="s">Just booted or no fresh sensor data. Never shown as "free".</div></div>
+ </div>
+ <h2>Door-card layout (800 × 480 px · 16-bit 5-6-5, red high = VG_LITE_BGR565 · stride 832)</h2>
+ <div class="grid2">
+  <svg width="86mm" height="52mm" viewBox="0 0 800 480">
+    <rect x="0" y="0" width="800" height="480" rx="10" fill="#0F1830"/>
+    <rect x="0" y="0" width="800" height="130" fill="#E5484D"/>
+    <text x="34" y="74" font-family="Bahnschrift" font-weight="700" font-size="58" fill="#fff">BELEGT</text>
+    <text x="36" y="112" font-family="Segoe UI" font-size="28" fill="#fff">OCCUPIED · booking holder</text>
+    <rect x="620" y="34" width="150" height="62" rx="10" fill="#0F1830"/><text x="695" y="76" text-anchor="middle" font-family="Bahnschrift" font-size="30" fill="#fff">Z.2.11b</text>
+    <rect x="30" y="160" width="520" height="210" rx="12" fill="#1C2B4A"/>
+    <text x="54" y="210" font-family="Segoe UI" font-size="26" fill="#9FB3D8">Hand-back to the booker in</text>
+    <text x="54" y="290" font-family="Bahnschrift" font-weight="700" font-size="78" fill="#fff">04:32</text>
+    <rect x="54" y="318" width="470" height="16" rx="8" fill="#33476E"/><rect x="54" y="318" width="330" height="16" rx="8" fill="#F2B705"/>
+    <rect x="590" y="160" width="180" height="210" rx="12" fill="#fff"/>
+    <g fill="#0E1A33"><rect x="612" y="182" width="44" height="44"/><rect x="704" y="182" width="44" height="44"/><rect x="612" y="292" width="44" height="44"/><rect x="668" y="236" width="24" height="24"/><rect x="700" y="270" width="22" height="22"/><rect x="726" y="306" width="22" height="22"/></g>
+    <rect x="0" y="400" width="800" height="80" fill="#111C36"/>
+    <text x="30" y="448" font-family="Segoe UI" font-size="24" fill="#C9D4EA">Free nearby: Smart Box 3 · step-free →</text>
+    <rect x="560" y="420" width="210" height="44" rx="8" fill="#0D7A3E"/><text x="665" y="450" text-anchor="middle" font-family="Consolas" font-size="22" fill="#fff">LIVE CAM+U55 ×20</text>
+  </svg>
+  <div class="small">
+   <div class="row"><span class="badge">1</span><div><b>Corridor zone (top):</b> state colour + pattern + one 48-px word (DE big, EN small) + room ID.</div></div>
+   <div class="row"><span class="badge">2</span><div><b>Action zone:</b> the reason line + countdown/ring, or the desk pictogram (an icon, never a photo).</div></div>
+   <div class="row"><span class="badge">3</span><div><b>QR</b> (pre-rendered bitmap; no app install) → the phone page.</div></div>
+   <div class="row"><span class="badge">4</span><div><b>Signpost + honesty footer:</b> the nearest free room; provenance badge (<span class="mono">LIVE CAM+U55</span> / <span class="mono">RECORDED</span> / <span class="mono">SIM</span>); demo-clock badge.</div></div>
+   <div class="callout" style="margin-top:2mm"><b>No names, no images</b> on the public screen. Only roles appear: "booking holder", "lent · returns to the booking holder".</div>
+  </div>
+ </div>
+  <h2 style="margin-top:2mm">The phone side (no app install: scan the QR on the door)</h2>
+ <div class="grid3">
+  <svg width="47mm" height="74mm" viewBox="0 0 224 352" style="display:block;margin:0 auto">
+   <rect x="2" y="2" width="220" height="348" rx="26" fill="#0E1A33"/><rect x="12" y="34" width="200" height="300" rx="12" fill="#F4F6FB"/>
+   <text x="112" y="24" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#9FB3D8">Booker · Leon</text>
+   <text x="28" y="66" font-family="Bahnschrift" font-weight="700" font-size="16" fill="#0E1A33">Z.2.11b</text>
+   <text x="28" y="84" font-family="Segoe UI" font-size="11" fill="#5B6B86">your booking · 14:00–15:00</text>
+   <rect x="28" y="100" width="168" height="54" rx="27" fill="#0FA3A3"/><text x="112" y="133" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="17" fill="#fff">I'm here</text>
+   <g fill="#5B5BD6"><rect x="50" y="186" width="8" height="26" rx="3"/><rect x="64" y="174" width="8" height="50" rx="3"/><rect x="78" y="190" width="8" height="18" rx="3"/><rect x="92" y="168" width="8" height="62" rx="3"/><rect x="106" y="182" width="8" height="34" rx="3"/><rect x="120" y="172" width="8" height="54" rx="3"/><rect x="134" y="188" width="8" height="22" rx="3"/><rect x="148" y="178" width="8" height="42" rx="3"/><rect x="162" y="190" width="8" height="18" rx="3"/></g>
+   <text x="112" y="252" text-anchor="middle" font-family="Segoe UI" font-size="11" fill="#3B3BA8" font-weight="700">playing your Sound Key…</text>
+   <rect x="28" y="270" width="168" height="44" rx="10" fill="#FDE9EA"/><text x="112" y="290" text-anchor="middle" font-family="Segoe UI" font-size="10.5" fill="#B4232A" font-weight="700">✓ verified by the room</text><text x="112" y="305" text-anchor="middle" font-family="Segoe UI" font-size="9.5" fill="#B4232A">occupant asked to hand back</text>
+  </svg>
+  <svg width="47mm" height="74mm" viewBox="0 0 224 352" style="display:block;margin:0 auto">
+   <rect x="2" y="2" width="220" height="348" rx="26" fill="#0E1A33"/><rect x="12" y="34" width="200" height="300" rx="12" fill="#F4F6FB"/>
+   <text x="112" y="24" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#9FB3D8">Borrower · Mira</text>
+   <rect x="28" y="50" width="168" height="38" rx="8" fill="#8E4EC6"/><text x="112" y="74" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="12" fill="#fff">UNCLAIMED · can lend</text>
+   <text x="28" y="112" font-family="Segoe UI" font-size="10.5" fill="#33415C">Interruptible loan · the booker</text><text x="28" y="126" font-family="Segoe UI" font-size="10.5" fill="#33415C">keeps priority · 5-min return notice</text>
+   <rect x="28" y="142" width="168" height="44" rx="22" fill="#0E1A33"/><text x="112" y="170" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="13" fill="#fff">Borrow 20 min</text>
+   <text x="112" y="208" text-anchor="middle" font-family="Segoe UI" font-size="10.5" fill="#5B6B86">Requesting… (waiting for the board)</text>
+   <rect x="28" y="222" width="168" height="54" rx="10" fill="#FDE9EA"/><text x="112" y="244" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="12" fill="#B4232A">LENT until 14:45</text><text x="112" y="262" text-anchor="middle" font-family="Segoe UI" font-size="9.5" fill="#B4232A">acked by the board · seq 82</text>
+   <text x="112" y="304" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#0D7A3E">Free nearby: Smart Box 3 · step-free</text>
+  </svg>
+  <svg width="47mm" height="74mm" viewBox="0 0 224 352" style="display:block;margin:0 auto">
+   <rect x="2" y="2" width="220" height="348" rx="26" fill="#0E1A33"/><rect x="12" y="34" width="200" height="300" rx="12" fill="#F4F6FB"/>
+   <text x="112" y="24" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#9FB3D8">Email · demo inbox</text>
+   <text x="28" y="64" font-family="Segoe UI" font-weight="700" font-size="12" fill="#0E1A33">Room Z.2.11b: you left early</text>
+   <text x="28" y="82" font-family="Segoe UI" font-size="10" fill="#5B6B86">to: leon@example.org · 14:40</text>
+   <line x1="28" y1="92" x2="196" y2="92" stroke="#E3E8F0"/>
+   <text x="28" y="114" font-family="Segoe UI" font-size="10.5" fill="#33415C">The room has been empty since</text><text x="28" y="129" font-family="Segoe UI" font-size="10.5" fill="#33415C">14:30. Release the remaining</text><text x="28" y="144" font-family="Segoe UI" font-size="10.5" fill="#33415C">20 minutes for other students?</text>
+   <rect x="28" y="164" width="80" height="34" rx="8" fill="#18A957"/><text x="68" y="186" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="11" fill="#fff">Release</text>
+   <rect x="116" y="164" width="80" height="34" rx="8" fill="#fff" stroke="#C9D3E4"/><text x="156" y="186" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="11" fill="#0E1A33">Keep</text>
+   <text x="28" y="226" font-family="Segoe UI" font-size="9.5" fill="#5B6B86">Single-use magic links, scoped to the</text><text x="28" y="240" font-family="Segoe UI" font-size="9.5" fill="#5B6B86">booker. The board makes the change.</text>
+   <rect x="28" y="258" width="168" height="40" rx="10" fill="#E7F6EE"/><text x="112" y="283" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="12" fill="#0D7A3E">→ door turns GREEN</text>
+  </svg>
+ </div>
+ <div class="ftr"><span>Assets: design/door_card_spec.md · design/generated/*.h (5-6-5 C arrays)</span><span>3</span></div>
+</section>
+
+<!-- =============== PAGE 4 · SCENARIOS =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>03 · Scenarios</span></div>
+ <div class="kicker">End to end</div>
+ <h1>Six situations, handled without an argument.</h1>
+ <p class="lead">These include the three scenarios from the teammate's spec (S1–S3), plus squatting, lost items and fake attempts. Each line runs left to right in time.</p>
+
+ <div class="step"><div class="lab">S1 · Booker arrives<br><span class="muted small" style="font-weight:400">room empty</span></div><div class="flow">
+  <div class="fbox bg-y"><b>13:50</b>Booking starts in 10 min → <b>YELLOW</b> "starting soon"</div>
+  <div class="fbox bg-t"><b>14:00</b>Leon taps <i>I'm here</i> → the phone plays the Sound Key chime</div>
+  <div class="fbox bg-n"><b>Board</b>mics → decode → HMAC ✓ → <i>key_ok</i></div>
+  <div class="fbox bg-r"><b>Result</b>"Welcome" → <b>RED</b>, claimed by Sound Key</div></div></div>
+
+ <div class="step"><div class="lab">S1b · Someone is inside<br><span class="muted small" style="font-weight:400">squatter or borrower</span></div><div class="flow">
+  <div class="fbox bg-r"><b>14:00</b>The camera sees a person; the booker isn't here yet</div>
+  <div class="fbox bg-t"><b>Chime</b>Leon's Sound Key verified at the door</div>
+  <div class="fbox bg-n"><b>Board speaks</b>"The booking holder for 14:00 has arrived. Please wrap up within 5 minutes."</div>
+  <div class="fbox bg-r"><b>5:00 countdown</b>The occupant leaves → desk check → RED for Leon</div></div></div>
+
+ <div class="step"><div class="lab">S2 · No-show<br><span class="muted small" style="font-weight:400">teammate's spec</span></div><div class="flow">
+  <div class="fbox bg-y"><b>14:00</b>Nobody, no chime → <b>YELLOW</b> (grace)</div>
+  <div class="fbox bg-t"><b>Email</b>"Nobody checked in. [I'm on my way +10] [Cancel booking]"</div>
+  <div class="fbox bg-g"><b>Cancel</b>→ <b>GREEN</b> only if empty + desk clear (person → red)</div>
+  <div class="fbox bg-p"><b>No answer by 14:10 + 2 min empty</b>→ <b>PURPLE</b> → Mira borrows (knob = duration)</div></div></div>
+
+ <div class="step"><div class="lab">S3 · Left early<br><span class="muted small" style="font-weight:400">teammate's spec</span></div><div class="flow">
+  <div class="fbox bg-r"><b>14:30</b>Leon (claimed) leaves; empty for 10 policy-min</div>
+  <div class="fbox bg-c"><b>Desk check first</b>call-back if something was left</div>
+  <div class="fbox bg-t"><b>14:40 email</b>"Release the remaining 20 min? [Release] [Keep]"</div>
+  <div class="fbox bg-g"><b>Release</b>→ <b>GREEN</b>; no answer → PURPLE (lendable)</div></div></div>
+
+ <div class="step"><div class="lab">S4 · Lost item<br><span class="muted small" style="font-weight:400">any last-out</span></div><div class="flow">
+  <div class="fbox bg-r"><b>Leaving</b>person → none over a real-time window</div>
+  <div class="fbox bg-n"><b>Desk diff</b>3 zones vs the human-confirmed baseline</div>
+  <div class="fbox bg-c"><b>Call-back</b>"Something changed on the window desk, please check!" + LED</div>
+  <div class="fbox bg-g"><b>Desk restored</b>"No change detected in checked zones" (auto) or BTN2</div></div></div>
+
+ <div class="step"><div class="lab">S5 · Fakes<br><span class="muted small" style="font-weight:400">security</span></div><div class="flow">
+  <div class="fbox bg-n"><b>Replay</b>same code → <b>"already used"</b>; old recording → <b>"code expired"</b>; 5 fails/min → 1-min cooldown</div>
+  <div class="fbox bg-n"><b>Second borrower</b>another phone → <b>"already lent"</b></div>
+  <div class="fbox bg-n"><b>Stale web page</b>an old revision → refused, nothing changes</div>
+  <div class="fbox bg-a"><b>Quiet student</b>presses BTN1 "still here" → nobody can take the room</div></div></div>
+
+ <div class="callout" style="margin-top:3mm"><b>Golden rules.</b> GREEN only with fresh absence and a clear desk. A timer never evicts anyone. A missing sensor reading means "unknown", never "empty". A human button always beats the camera. The booker keeps priority. Only the board can say "yes".</div>
+ <div class="ftr"><span>Reference implementation: sim/policy.py (49 contract tests) · sim/POLICY_SPEC.md</span><span>4</span></div>
+</section>
+
+<!-- =============== PAGE 5 · ARCHITECTURE =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>04 · Architecture</span></div>
+ <div class="kicker">System architecture</div>
+ <h1>Trust at the door. People and calendars on campus.</h1>
+ <p class="lead">Everything that must be <b>real-time and trustworthy</b> (sensing, verification, decisions, feedback) runs on the board. Everything about <b>people</b> (bookings, phones, emails) runs on the campus server. The link between them carries only small JSON messages, never images.</p>
+ <svg width="178mm" height="150mm" viewBox="0 0 712 600">
+  <defs>
+   <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B86"/></marker>
+   <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0FA3A3"/></marker>
+  </defs>
+  <!-- board container -->
+  <rect x="6" y="6" width="700" height="330" rx="16" fill="#0E1A33"/>
+  <text x="24" y="34" font-family="Bahnschrift" font-weight="700" font-size="17" fill="#fff">ROOM DOOR · Infineon PSOC™ Edge E84 (KIT_PSE84_EVAL)</text>
+  <text x="24" y="54" font-family="Segoe UI" font-size="11" fill="#9FB3D8">Cortex-M55 @400 MHz + Ethos-U55 NPU · Cortex-M33 @200 MHz + NNLite · 2.5D GPU · Edge Protect Cat.4</text>
+  <!-- inputs -->
+  <g font-family="Segoe UI" font-size="11.5">
+   <rect x="24" y="74" width="120" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="84" y="94" text-anchor="middle" fill="#fff" font-weight="700">USB camera</text><text x="84" y="111" text-anchor="middle" fill="#9FB3D8" font-size="10">320×240 YUYV</text>
+   <rect x="24" y="138" width="120" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="84" y="158" text-anchor="middle" fill="#fff" font-weight="700">PDM mic 1</text><text x="84" y="175" text-anchor="middle" fill="#9FB3D8" font-size="10">16 kHz mono</text>
+   <rect x="24" y="202" width="120" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="84" y="222" text-anchor="middle" fill="#fff" font-weight="700">BTN1 · BTN2 · pot</text><text x="84" y="239" text-anchor="middle" fill="#9FB3D8" font-size="10">P8[3] · P8[7] · P15[1]</text>
+  </g>
+  <!-- processing -->
+  <g font-family="Segoe UI" font-size="11.5">
+   <rect x="172" y="74" width="170" height="48" rx="8" fill="#5B5BD6"/><text x="257" y="94" text-anchor="middle" fill="#fff" font-weight="700">Ethos-U55 · YOLACT</text><text x="257" y="111" text-anchor="middle" fill="#E6E6FB" font-size="10">person mask → presence bit</text>
+   <rect x="172" y="138" width="170" height="48" rx="8" fill="#5B5BD6"/><text x="257" y="158" text-anchor="middle" fill="#fff" font-weight="700">Helium DSP · Goertzel</text><text x="257" y="175" text-anchor="middle" fill="#E6E6FB" font-size="10">Sound Key decode → 32 bits</text>
+   <rect x="172" y="202" width="170" height="48" rx="8" fill="#5B5BD6"/><text x="257" y="222" text-anchor="middle" fill="#fff" font-weight="700">Crypto · HMAC-SHA256</text><text x="257" y="239" text-anchor="middle" fill="#E6E6FB" font-size="10">verify code · replay set</text>
+   <rect x="172" y="262" width="170" height="48" rx="8" fill="#5B5BD6"/><text x="257" y="282" text-anchor="middle" fill="#fff" font-weight="700">Desk-zone diff (CM55)</text><text x="257" y="299" text-anchor="middle" fill="#E6E6FB" font-size="10">luma+edge, mask = don't-care</text>
+  </g>
+  <!-- policy -->
+  <rect x="370" y="74" width="150" height="236" rx="12" fill="#0FA3A3"/>
+  <text x="445" y="104" text-anchor="middle" font-family="Bahnschrift" font-weight="700" font-size="16" fill="#fff">ROOM POLICY</text>
+  <text x="445" y="124" text-anchor="middle" font-family="Segoe UI" font-size="10.5" fill="#E2F5F5">state machine (CM55)</text>
+  <g font-family="Segoe UI" font-size="10.5" fill="#fff"><text x="384" y="152">• the only authority</text><text x="384" y="170">• ids + revisions</text><text x="384" y="188">• real-time sensor TTL</text><text x="384" y="206">• hold beats camera</text><text x="384" y="224">• fair hand-back</text><text x="384" y="242">• colour derivation</text><text x="384" y="260">• events → host</text><text x="384" y="278">• watchdog-safe</text></g>
+  <!-- outputs -->
+  <g font-family="Segoe UI" font-size="11.5">
+   <rect x="548" y="74" width="140" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="618" y="94" text-anchor="middle" fill="#fff" font-weight="700">4.3" door screen</text><text x="618" y="111" text-anchor="middle" fill="#9FB3D8" font-size="10">2.5D GPU · VGLite</text>
+   <rect x="548" y="138" width="140" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="618" y="158" text-anchor="middle" fill="#fff" font-weight="700">Speaker · I2S</text><text x="618" y="175" text-anchor="middle" fill="#9FB3D8" font-size="10">DE/EN voice clips</text>
+   <rect x="548" y="202" width="140" height="48" rx="8" fill="#1C2B4A" stroke="#3D5A8A"/><text x="618" y="222" text-anchor="middle" fill="#fff" font-weight="700">RGB LED</text><text x="618" y="239" text-anchor="middle" fill="#9FB3D8" font-size="10">state + alert flash</text>
+   <rect x="548" y="262" width="140" height="48" rx="8" fill="#1C2B4A" stroke="#F2A900"/><text x="618" y="282" text-anchor="middle" fill="#fff" font-weight="700">UART · COM4</text><text x="618" y="299" text-anchor="middle" fill="#F7D27A" font-size="10">NDJSON ≤768 B</text>
+  </g>
+  <g stroke="#7E8BA8" stroke-width="2" fill="none" marker-end="url(#ar)">
+   <path d="M144 98 H170"/><path d="M144 162 H170"/><path d="M257 186 V200"/><path d="M144 226 H368"/>
+   <path d="M342 98 H368"/><path d="M342 226 H368"/><path d="M342 286 H368"/>
+   <path d="M520 98 H546"/><path d="M520 162 H546"/><path d="M520 226 H546"/><path d="M520 286 H546"/>
+  </g>
+  <path d="M257 122 V136" stroke="#7E8BA8" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+  <text x="262" y="132" font-family="Segoe UI" font-size="8.5" fill="#9FB3D8">mask</text>
+  <!-- campus side -->
+  <g font-family="Segoe UI">
+   <rect x="20" y="380" width="200" height="120" rx="12" fill="#F4F6FB" stroke="#C9D3E4"/>
+   <text x="120" y="408" text-anchor="middle" font-family="Bahnschrift" font-weight="700" font-size="15" fill="#0E1A33">BRIDGE</text>
+   <text x="120" y="426" text-anchor="middle" font-size="10.5" fill="#5B6B86">Python on the lab / door PC</text>
+   <text x="36" y="450" font-size="10.5" fill="#0E1A33">• fresh 128-bit session nonce</text><text x="36" y="467" font-size="10.5" fill="#0E1A33">• relays frames unchanged</text><text x="36" y="484" font-size="10.5" fill="#0E1A33">• COM4 or Wi-Fi TCP</text>
+   <rect x="256" y="380" width="210" height="120" rx="12" fill="#F4F6FB" stroke="#C9D3E4"/>
+   <text x="361" y="408" text-anchor="middle" font-family="Bahnschrift" font-weight="700" font-size="15" fill="#0E1A33">CAMPUS BACKEND</text>
+   <text x="361" y="426" text-anchor="middle" font-size="10.5" fill="#5B6B86">FastAPI · SQLite event log</text>
+   <text x="272" y="450" font-size="10.5" fill="#0E1A33">• bookings · roles · ids/revisions</text><text x="272" y="467" font-size="10.5" fill="#0E1A33">• Sound Key codes + chime WAV</text><text x="272" y="484" font-size="10.5" fill="#0E1A33">• email · inbox · auto-restore</text>
+   <rect x="502" y="380" width="190" height="120" rx="12" fill="#F4F6FB" stroke="#C9D3E4"/>
+   <text x="597" y="408" text-anchor="middle" font-family="Bahnschrift" font-weight="700" font-size="15" fill="#0E1A33">PHONE WEB APP</text>
+   <text x="597" y="426" text-anchor="middle" font-size="10.5" fill="#5B6B86">no install · DE/EN · accessible</text>
+   <text x="518" y="450" font-size="10.5" fill="#0E1A33">• booker: I'm here (chime)</text><text x="518" y="467" font-size="10.5" fill="#0E1A33">• borrower · corridor · staff</text><text x="518" y="484" font-size="10.5" fill="#0E1A33">• judge drawer · demo inbox</text>
+  </g>
+  <g stroke="#0FA3A3" stroke-width="2.5" fill="none" marker-end="url(#ar2)">
+   <path d="M618 312 C618 350 160 340 120 376"/>
+   <path d="M220 432 H254"/><path d="M466 432 H500"/>
+  </g>
+  <g stroke="#0FA3A3" stroke-width="2.5" fill="none" marker-end="url(#ar2)"><path d="M254 456 H222"/><path d="M500 456 H468"/></g>
+  <text x="150" y="352" font-family="Segoe UI" font-size="10.5" fill="#0B6E6E" font-weight="700">state · ack · evt ↑   cmd ↓   (never images)</text>
+  <text x="226" y="424" font-family="Segoe UI" font-size="9.5" fill="#0B6E6E">WSS</text><text x="472" y="424" font-family="Segoe UI" font-size="9.5" fill="#0B6E6E">HTTPS</text>
+  <text x="472" y="472" font-family="Segoe UI" font-size="9.5" fill="#0B6E6E">SSE</text>
+  <!-- sound from phone to board -->
+  <rect x="456" y="344" width="236" height="20" rx="10" fill="#E6E6FB"/>
+  <text x="574" y="358" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#3B3BA8" font-weight="700">🔊 the booker's phone plays the chime → the board's mics</text>
+  <rect x="20" y="524" width="672" height="64" rx="10" fill="#FFF4E5" stroke="#F7CF95"/>
+  <text x="36" y="548" font-family="Segoe UI" font-size="11" font-weight="700" fill="#8A5300">In the hackathon demo, the room door is the Infineon Live Lab:</text>
+  <text x="36" y="566" font-family="Segoe UI" font-size="10.5" fill="#5A3A00">our webcam → the Vision Simulation Display → the board's real camera · our browser audio → the lab speaker → the board's real mics</text>
+  <text x="36" y="582" font-family="Segoe UI" font-size="10.5" fill="#5A3A00">the board's speaker → the lab mic → our browser → the hall · remote BTN1/BTN2/potentiometer · the lab PC runs the bridge</text>
+ </svg>
+ <h2 style="margin-top:1mm">What our firmware sends off the board</h2>
+ <table>
+  <tr><th style="width:24%">Field</th><th style="width:30%">Example</th><th>Personal data?</th></tr>
+  <tr><td>presence</td><td class="mono">"none" · "person" · "unknown"</td><td>No image, no count. Linkable to a booking in the backend</td></tr>
+  <tr><td>desk zones</td><td class="mono">{"zone":"window","status":"changed"}</td><td>No: a change flag per zone, never a photo</td></tr>
+  <tr><td>Sound Key result</td><td class="mono">key_ok · key_bad{expired}</td><td><b>Personal once linked:</b> the backend ties a check-in to the booker (data map + DPIA)</td></tr>
+  <tr><td>state + colour</td><td class="mono">"LENT" · "red" · rev 19</td><td>No: room status only, roles not names</td></tr>
+  <tr><td>diagnostics</td><td class="mono">infer_ms 68 · mask_pct 0.0</td><td>Aggregate numbers for the judge drawer; off in production</td></tr>
+  <tr><td>trust</td><td class="mono">UART / lab LAN</td><td>Unauthenticated, physically local link: <b>the trust boundary is the bridge host</b>. WSS + token to the backend; role tokens for phones</td></tr>
+ </table>
+ <div class="ftr"><span>Protocol: CONTRACTS.md (NDJSON over UART, session binding, ids + revisions)</span><span>5</span></div>
+</section>
+
+<!-- =============== PAGE 6 · BOARD INSIDE =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>05 · Inside the board</span></div>
+ <div class="kicker">Firmware blueprint (Codex owns firmware/)</div>
+ <h1>What each core does, and why.</h1>
+ <p class="lead">It's built on Infineon's official <span class="mono">mtb-example-psoc-edge-ml-aihub-deploy-vision</span> (v1.1.2), which already runs camera → NPU → display on the EVAL kit. Secure boot and security projects are left untouched. Our code adds the room logic around the stock pipeline.</p>
+ <div class="grid2">
+  <div>
+   <table>
+    <tr><th>Core / unit</th><th>Runs</th></tr>
+    <tr><td><b>Cortex-M55</b><br><span class="muted tiny">400 MHz · Helium</span></td><td>camera + inference tasks (stock) · <b>presence adapter</b> (reads the NPU person mask after <span class="mono">ml_pipeline_post_process()</span>) · <b>desk-zone diff</b> · <b>Sound Key decoder + verify</b> · <b>policy task</b> · door-card renderer · speaker clips · BTN/pot · UART NDJSON</td></tr>
+    <tr><td><b>Ethos-U55</b><br><span class="muted tiny">microNPU</span></td><td>INT8 YOLACT person segmentation (supplied model) → per-pixel person mask</td></tr>
+    <tr><td><b>2.5D GPU</b></td><td>VGLite door card: rectangles, text, bitmaps; YUYV→BGR conversion for the model input</td></tr>
+    <tr><td><b>Cortex-M33</b><br><span class="muted tiny">200 MHz · TrustZone</span></td><td>secure boot + platform start-up (stock) · watchdog (Tier 2)</td></tr>
+    <tr><td><b>Crypto accelerator</b></td><td>HMAC-SHA256 via PSA Crypto if it integrates cleanly; otherwise a portable SHA-256 (stated honestly)</td></tr>
+    <tr><td><b>Audio codec</b></td><td>TLV320DAC3100 via I2S; <b>one I2C owner (CM55)</b>, shared with the display init</td></tr>
+   </table>
+   <div class="callout" style="margin-top:3mm"><b>"AI where it's needed, maths where it isn't."</b> The NPU finds people. Cheap Helium maths finds a new umbrella and decodes the chime. The person mask doubles as a <i>don't-care mask</i>, so a person is never mistaken for a "left object".</div>
+  </div>
+  <div>
+   <svg width="86mm" height="120mm" viewBox="0 0 344 480">
+    <defs><marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5B6B86"/></marker></defs>
+    <g font-family="Segoe UI" font-size="11">
+     <text x="0" y="14" font-family="Bahnschrift" font-weight="700" font-size="13" fill="#0E1A33">Vision pipeline (≈ every frame)</text>
+     <rect x="0" y="24" width="96" height="40" rx="7" fill="#EEF1F7"/><text x="48" y="48" text-anchor="middle">Camera frame</text>
+     <rect x="124" y="24" width="96" height="40" rx="7" fill="#E6E6FB"/><text x="172" y="42" text-anchor="middle">YOLACT on</text><text x="172" y="57" text-anchor="middle">Ethos-U55</text>
+     <rect x="248" y="24" width="96" height="40" rx="7" fill="#E2F5F5"/><text x="296" y="42" text-anchor="middle">mask area</text><text x="296" y="57" text-anchor="middle">→ presence</text>
+     <rect x="124" y="84" width="220" height="40" rx="7" fill="#FFE9E9"/><text x="234" y="102" text-anchor="middle">only when nobody is there: 3 desk zones</text><text x="234" y="117" text-anchor="middle">luma+edge diff vs the clean baseline</text>
+     <text x="0" y="160" font-family="Bahnschrift" font-weight="700" font-size="13" fill="#0E1A33">Audio pipeline (continuous, low priority)</text>
+     <rect x="0" y="170" width="96" height="40" rx="7" fill="#EEF1F7"/><text x="48" y="188" text-anchor="middle">PDM mic 1</text><text x="48" y="203" text-anchor="middle">16 kHz</text>
+     <rect x="124" y="170" width="96" height="40" rx="7" fill="#E6E6FB"/><text x="172" y="188" text-anchor="middle">Goertzel ×9</text><text x="172" y="203" text-anchor="middle">20 ms hop</text>
+     <rect x="248" y="170" width="96" height="40" rx="7" fill="#E2F5F5"/><text x="296" y="188" text-anchor="middle">32-bit frame</text><text x="296" y="203" text-anchor="middle">CRC ✓</text>
+     <rect x="124" y="230" width="220" height="40" rx="7" fill="#FFF0DB"/><text x="234" y="248" text-anchor="middle">HMAC check · window ±30 s · replay set</text><text x="234" y="263" text-anchor="middle">→ key_ok / key_bad</text>
+     <text x="0" y="306" font-family="Bahnschrift" font-weight="700" font-size="13" fill="#0E1A33">Decision + output</text>
+     <rect x="0" y="316" width="344" height="46" rx="8" fill="#0FA3A3"/><text x="172" y="337" text-anchor="middle" fill="#fff" font-weight="700">Policy task: the only state owner</text><text x="172" y="353" text-anchor="middle" fill="#E2F5F5" font-size="10">events from vision · audio · buttons · UART commands</text>
+     <rect x="0" y="380" width="106" height="40" rx="7" fill="#0E1A33"/><text x="53" y="404" text-anchor="middle" fill="#fff">door card</text>
+     <rect x="119" y="380" width="106" height="40" rx="7" fill="#0E1A33"/><text x="172" y="404" text-anchor="middle" fill="#fff">voice clip</text>
+     <rect x="238" y="380" width="106" height="40" rx="7" fill="#0E1A33"/><text x="291" y="404" text-anchor="middle" fill="#fff">UART frame</text>
+     <text x="0" y="450" font-size="10" fill="#5B6B86">The decoder is muted while the board's own clip plays (+300 ms)</text>
+     <text x="0" y="466" font-size="10" fill="#5B6B86">so the board can never "hear itself".</text>
+    </g>
+    <g stroke="#5B6B86" stroke-width="1.6" fill="none" marker-end="url(#a3)"><path d="M96 44 H122"/><path d="M220 44 H246"/><path d="M296 64 V82"/><path d="M96 190 H122"/><path d="M220 190 H246"/><path d="M296 210 V228"/><path d="M172 362 V378"/><path d="M53 362 V378"/><path d="M291 362 V378"/></g>
+   </svg>
+  </div>
+ </div>
+ <h2>Fallback ladder (we never fake, we label)</h2>
+ <div class="grid4 small">
+  <div class="card"><b>Mask hook fails</b><br>→ face-<b>detection</b> count, no identification (labelled, test-only) → recorded frames on the board → injected observation (<span class="mono">SIM</span>)</div>
+  <div class="card"><b>Audio path fails</b><br>→ the booker's phone tap "I'm here" (labelled <i>no presence proof</i>) + a live host decode</div>
+  <div class="card"><b>Speaker fails</b><br>→ coral screen + LED flash + the borrower's phone page shows a coral banner</div>
+  <div class="card"><b>Lab-PC internet fails</b><br>→ local mode: the backend + web app run on the lab PC; the presenter uses its browser as the "phone" via the Live Lab remote desktop</div>
+ </div>
+ <div class="ftr"><span>Base: Infineon code example ml-aihub-deploy-vision v1.1.2 · BOOT SW ON · GCC Debug / LLVM</span><span>6</span></div>
+</section>
+
+<!-- =============== PAGE 7 · SOUND KEY =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>06 · Sound Key</span></div>
+ <div class="kicker">The headline innovation</div>
+ <h1>Sound Key: an authenticated<br>acoustic check&#8209;in.</h1>
+ <p class="lead"><b>Identity</b> comes from the booking account: only the logged-in booker's phone can fetch the chime. <b>Proximity</b> comes from the board: a valid, current, unused code was heard at the door. There's no face recognition, no NFC reader and no extra hardware. A recording is useless about a minute later.</p>
+ <svg width="178mm" height="62mm" viewBox="0 0 712 248">
+  <text x="0" y="16" font-family="Bahnschrift" font-weight="700" font-size="14" fill="#0E1A33">The chime: 14 notes × 80 ms ≈ 1.12 s, sent twice = 2.44 s total</text>
+  <line x1="40" y1="200" x2="700" y2="200" stroke="#C9D3E4"/>
+  <g font-family="Segoe UI" font-size="9.5" fill="#5B6B86"><text x="0" y="204">1.0k</text><text x="0" y="124">1.8k</text><text x="0" y="44">2.6k</text></g>
+  <g>
+   <!-- preamble 0,4,8 -->
+   <rect x="48" y="190" width="40" height="10" rx="2" fill="#0FA3A3"/><rect x="94" y="110" width="40" height="10" rx="2" fill="#0FA3A3"/><rect x="140" y="30" width="40" height="10" rx="2" fill="#0FA3A3"/>
+   <!-- data symbols (example) -->
+   <rect x="186" y="150" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="232" y="70" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="278" y="170" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="324" y="50" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="370" y="130" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="416" y="190" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="462" y="90" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="508" y="30" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="554" y="150" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="600" y="70" width="40" height="10" rx="2" fill="#5B5BD6"/><rect x="646" y="130" width="40" height="10" rx="2" fill="#5B5BD6"/>
+  </g>
+  <g font-family="Segoe UI" font-size="10.5"><text x="60" y="226" fill="#0B6E6E" font-weight="700">preamble (sync)</text><text x="300" y="226" fill="#3B3BA8" font-weight="700">11 data notes = 33 bits (32 payload + 1 pad bit = 0)</text></g>
+  <text x="0" y="244" font-family="Segoe UI" font-size="10" fill="#5B6B86">9 tones f = 1000 + 200·k Hz (1.0–2.6 kHz, inside every voice/streaming band) · 10 ms soft ramps · about −12 dBFS · Goertzel decode, 20 ms hop</text>
+ </svg>
+ <div class="grid2" style="margin-top:2mm">
+  <div>
+   <h2>The 32-bit payload</h2>
+   <svg width="86mm" height="20mm" viewBox="0 0 344 80">
+    <rect x="0" y="10" width="43" height="40" fill="#F2B705"/><rect x="43" y="10" width="215" height="40" fill="#5B5BD6"/><rect x="258" y="10" width="86" height="40" fill="#0FA3A3"/>
+    <g font-family="Segoe UI" font-size="11" font-weight="700" fill="#fff"><text x="21" y="35" text-anchor="middle" fill="#3A2C00">tag 4</text><text x="150" y="35" text-anchor="middle">one-time code 20 bits</text><text x="301" y="35" text-anchor="middle">CRC-8</text></g>
+    <text x="0" y="70" font-family="Consolas" font-size="10" fill="#5B6B86">code = HMAC-SHA256(room_key, "room|booking|window")[0:20]</text>
+   </svg>
+   <ul class="small" style="margin-top:2mm">
+    <li><b>window</b> = floor(epoch_s / 30). The board accepts w−1, w, w+1 (≈90 s), so phone/board clock drift is fine.</li>
+    <li><b>Single use:</b> accepted codes are remembered (16 per room, carried across resets via the backend) → <b>"already used"</b>.</li>
+    <li><b>Attempt limit:</b> 5 failures per minute → a 1-minute cooldown. <b>Clock:</b> synced every 60 s; stale for more than 5 min → Sound Key off.</li>
+    <li><b>Expired:</b> it matches w−2 or w−3 → the board says "code expired".</li>
+    <li><b>room_key:</b> 32 random bytes, shared only by the campus server and the board (a demo key from <span class="mono">.env</span>, never committed).</li>
+    <li><b>CRC-8</b> (poly 0x07) rejects garbled audio before any crypto runs.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Flow</h2>
+   <div class="row small"><span class="badge">1</span><div>The booker taps <b>I'm here</b>. The phone fetches <span class="mono">/api/soundkey/{room}/chime.wav</span> (owner token) and plays it.</div></div>
+   <div class="row small"><span class="badge">2</span><div>The board's mic → ring buffer → <b>decoder</b> (preamble sync, majority vote per note) → 32 bits.</div></div>
+   <div class="row small"><span class="badge">3</span><div>CRC → tag matches the booking → <b>HMAC verify</b> on the board → not replayed → <b>key_ok</b>.</div></div>
+   <div class="row small"><span class="badge">4</span><div>Empty room → "Welcome" → <span class="pill r">RED · claimed</span>. Someone inside → the polite hand-back + a 5:00 countdown.</div></div>
+   <div class="callout warn small" style="margin-top:2mm"><b>Honest limits.</b> The code proves the phone, not the person, and a live accomplice at the door could relay the sound. A product would add short windows + a camera presence cross-check. This is a demo-grade key, not certified access control. Deaf users always have the tap fallback.</div>
+  </div>
+ </div>
+ <div class="grid3" style="margin-top:2mm">
+  <div class="card small"><b>Why not NFC/RFID?</b><br>The EVAL board has no reader, and the lab is remote. Sound uses hardware every phone and this board already have.</div>
+  <div class="card small"><b>Why not face ID?</b><br>Biometrics = GDPR Art. 9 special-category data. Sound Key checks possession of the booker's phone at the door, with no biometric data at all.</div>
+  <div class="card small"><b>Slot-1 GO/NO-GO</b><br>Slot 1: ≥ 9/10 clean tone sequences through the lab path = <b>audio-path GO</b>. Sound Key GO = on-board decode + verify, including one replay and one expired rejection (Slot 2).</div>
+ </div>
+ <div class="ftr"><span>Exact spec: CONTRACTS.md §11.4 · shared test vectors for C, Python and web</span><span>7</span></div>
+</section>
+
+<!-- =============== PAGE 8 · STATE MACHINE =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>07 · The room's brain</span></div>
+ <div class="kicker">On-board state machine: summary (the normative rules are on the next page)</div>
+ <h1>Eleven states, one owner.</h1>
+ <p class="lead">One policy task on the Cortex-M55 owns the room's state. Sensors, buttons, the Sound Key and server commands are all just <b>inputs</b> to it. It's the only place a decision can happen.</p>
+ <svg width="178mm" height="140mm" viewBox="0 0 712 560">
+  <defs><marker id="a4" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5B6B86"/></marker></defs>
+  <!-- edges first (under nodes) -->
+  <g stroke="#7E8BA8" stroke-width="1.8" fill="none" marker-end="url(#a4)">
+   <path d="M170 42 H258"/>
+   <path d="M420 42 H538"/>
+   <path d="M262 60 L172 134"/>
+   <path d="M360 64 V128"/>
+   <path d="M310 130 V66"/>
+   <path d="M420 152 H538"/>
+   <path d="M620 174 V248"/>
+   <path d="M540 272 H422"/>
+   <path d="M150 174 L266 250"/>
+   <path d="M345 174 V248"/>
+   <path d="M260 272 H172"/>
+   <path d="M340 294 V368"/>
+   <path d="M400 294 L560 370"/>
+   <path d="M420 392 H538"/>
+   <path d="M90 294 C 90 520, 560 520, 610 416"/>
+   <path d="M700 380 V92 H400 V68"/>
+  </g>
+  <!-- edge labels -->
+  <g font-family="Segoe UI" font-size="10" fill="#33415C">
+   <rect x="174" y="24" width="82" height="14" fill="#fff"/><text x="178" y="35">bound + sync</text>
+   <rect x="440" y="24" width="72" height="14" fill="#fff"/><text x="446" y="35">idle 5 min</text>
+   <text x="176" y="96">person,</text><text x="176" y="108">no booking</text>
+   <text x="366" y="94">booking</text><text x="366" y="106">starts</text>
+   <text x="248" y="94" fill="#0D7A3E">cancel</text><text x="248" y="106" fill="#0D7A3E">(email)</text>
+   <rect x="424" y="122" width="112" height="26" fill="#fff"/><text x="428" y="133">grace over · nobody</text><text x="428" y="145">no key · lend_ok</text>
+   <rect x="626" y="196" width="80" height="26" fill="#fff"/><text x="630" y="207">borrow</text><text x="630" y="219">(board-acked)</text>
+   <rect x="430" y="244" width="104" height="26" fill="#fff"/><text x="434" y="255" fill="#3B3BA8" font-weight="700">key_ok · owner</text><text x="434" y="267">full 5-min notice</text>
+   <rect x="190" y="196" width="146" height="26" fill="#fff"/><text x="194" y="207" fill="#3B3BA8" font-weight="700">key_ok while someone</text><text x="194" y="219" fill="#3B3BA8" font-weight="700">is inside (squatter)</text>
+   <rect x="176" y="282" width="80" height="26" fill="#fff"/><text x="180" y="293">notice over,</text><text x="180" y="305">still occupied</text>
+   <rect x="250" y="320" width="86" height="26" fill="#fff"/><text x="254" y="331">left + desk</text><text x="254" y="343">changed</text>
+   <rect x="440" y="318" width="88" height="26" fill="#fff"/><text x="444" y="329">left + desk</text><text x="444" y="341">clear</text>
+   <rect x="430" y="398" width="104" height="26" fill="#fff"/><text x="434" y="409">desk clear (auto)</text><text x="434" y="421">or BTN2</text>
+   <rect x="268" y="486" width="170" height="14" fill="#fff"/><text x="272" y="497">resolve_handover (a human decides)</text>
+   <rect x="560" y="76" width="96" height="14" fill="#fff"/><text x="566" y="87">booking ends</text>
+  </g>
+  <!-- nodes -->
+  <g font-family="Segoe UI" font-weight="700" font-size="12" fill="#fff" text-anchor="middle">
+   <rect x="10" y="20" width="160" height="44" rx="22" fill="#8A94A6"/><text x="90" y="47">CHECKING</text>
+   <rect x="260" y="20" width="160" height="44" rx="22" fill="#18A957"/><text x="340" y="47">FREE</text>
+   <rect x="540" y="20" width="160" height="44" rx="22" fill="#5E6B85"/><text x="620" y="47">ECO</text>
+   <rect x="10" y="130" width="160" height="44" rx="22" fill="#E5484D"/><text x="90" y="157">IN_USE</text>
+   <rect x="260" y="130" width="160" height="44" rx="22" fill="#F2B705"/><text x="340" y="150" fill="#3A2C00">BOOKED_HELD</text><text x="340" y="166" fill="#3A2C00" font-size="9" font-weight="400">yellow → red when claimed</text>
+   <rect x="540" y="130" width="160" height="44" rx="22" fill="#8E4EC6"/><text x="620" y="150">OFFERED</text><text x="620" y="166" font-size="9" font-weight="400">unclaimed · lendable</text>
+   <rect x="10" y="250" width="160" height="44" rx="22" fill="#F08C00"/><text x="90" y="277">HANDOVER_CHECK</text>
+   <rect x="260" y="250" width="160" height="44" rx="22" fill="#E5484D"/><text x="340" y="270">RETURN_NOTICE</text><text x="340" y="286" font-size="9" font-weight="400">5:00 countdown</text>
+   <rect x="540" y="250" width="160" height="44" rx="22" fill="#E5484D"/><text x="620" y="270">LENT</text><text x="620" y="286" font-size="9" font-weight="400">returns to booker</text>
+   <rect x="260" y="370" width="160" height="44" rx="22" fill="#FF5A5F"/><text x="340" y="390">DESK_CHECK</text><text x="340" y="406" font-size="9" font-weight="400">"please check the desk"</text>
+   <rect x="540" y="370" width="160" height="44" rx="22" fill="#B43A3E"/><text x="620" y="390">OWNER_READY</text><text x="620" y="406" font-size="9" font-weight="400">booking protected</text>
+  </g>
+  <g font-family="Segoe UI" font-size="10" fill="#5B6B86"><text x="10" y="548">Arrows show the main path. Also: left early → desk check → email "release?" → FREE · no answer → OFFERED. Any reset → CHECKING (+ auto-restore).</text></g>
+ </svg>
+ <div class="grid2" style="margin-top:2mm">
+  <div class="card small"><h3>Guards that make it safe</h3><ul class="check"><li><b>BTN1 "still here"</b> is accepted in <b>every</b> state and blocks offers. An unleased hold is cleared by staff, the booking end, or 60 min of fresh absence (logged).</li>
+<li><b>GREEN only</b> with fresh absence + a clear desk.</li><li><b>unknown ≠ empty</b>: a stale sensor never frees a room.</li><li><b>Timers never evict</b>: expiry → HANDOVER_CHECK, and a human decides.</li></ul></div>
+  <div class="card small"><h3>Replay-proof by construction</h3><ul class="check"><li>A reset → CHECKING with a fresh session; old commands → <span class="mono">wrong_boot</span>.</li><li>Every mutating command needs the current revision (<span class="mono">expect_rev</span>).</li><li>Duplicate ids replay the cached answer, so nothing happens twice.</li></ul></div>
+ </div>
+ <div class="ftr"><span>Colours derive from state: FREE green · BOOKED_HELD yellow/red · OFFERED purple · LENT/RETURN_NOTICE red · desk alert coral</span><span>8</span></div>
+</section>
+
+<!-- =============== PAGE R · NORMATIVE RULES =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>08 · The rules</span></div>
+ <div class="kicker">Normative (CONTRACTS §12.5–12.6) · this page wins over the diagram</div>
+ <h1>When may the door turn green?</h1>
+ <p class="small muted" style="margin-bottom:2mm">Precedence within one policy tick: ① sensor freshness → ② buttons → ③ Sound Key → ④ host commands (in id order) → ⑤ timers. "policy" timers run at ×20 in the demo; "real" timers are never scaled.</p>
+ <table style="font-size:7.9pt">
+  <tr><th style="width:5%">#</th><th style="width:22%">Situation</th><th>Rule</th></tr>
+  <tr><td>R1</td><td>Booking starts</td><td>→ BOOKED_HELD 🟡. If a person is present and not claimed: 🔴 "occupied, booker not yet checked in".</td></tr>
+  <tr><td>R2</td><td>Grace</td><td>10 policy-min. "On my way" extends <b>once</b> by 10 min (max 20). <b>No lending during grace.</b></td></tr>
+  <tr><td>R3</td><td>Offer (🟣)</td><td>Grace over + not claimed + no hold + presence <b>none</b> for 2 policy-min + lend allowed.</td></tr>
+  <tr><td>R4</td><td>Loan length</td><td><b>Never crosses the booking end</b>: until = min(now + duration, booking end); duration ≤ 30 min.</td></tr>
+  <tr><td>R5</td><td>Owner arrives during a loan</td><td>Sound Key or tap → RETURN_NOTICE = min(5 min, loan remaining). A loan only ever gets shorter.</td></tr>
+  <tr><td>R6–R7</td><td>Notice / loan ends</td><td>Person present <b>or unknown</b> → 🟠 HANDOVER_CHECK (a human decides). Fresh absence → desk check → OWNER_READY (or FREE after the booking ends).</td></tr>
+  <tr><td>R8</td><td>Booking ends, still occupied</td><td>→ 🔴 IN_USE "no booking". If a next booking starts: its booker's Sound Key → 5-min notice to the occupants.</td></tr>
+  <tr><td>R10</td><td><b>Release / cancel → green</b></td><td><b>🟢 only if presence = none (fresh) and the desk is clear.</b> Person → 🔴 IN_USE · unknown → ⚪ CHECKING · desk changed → 🔶 first. Not during a loan (the loan finishes first).</td></tr>
+  <tr><td>R11</td><td>Late email answers</td><td>"On my way" after grace while lent → the booking stays the owner's, and the loan runs until the owner arrives (R5). "Release" after re-checking in → refused ("you're checked in"). After the booking ends → an expired page.</td></tr>
+  <tr><td>R12–R13</td><td>Email limits · early leave</td><td>At most one no-show and one early-leave email per booking. "Keep" = no more emails. Early leave = 10 policy-min empty → desk check → email; no answer → nothing changes.</td></tr>
+  <tr><td>R14</td><td>Booking source · outage</td><td>The campus booking system (MRBS) is the source of truth; the board caches the current + next booking, synced every 60 real s. <b>No sync for more than 5 min → "sync stale" badge, no new offers or loans</b>, colours kept. The board serialises walk-ins (first ack wins); write-back conflicts are reverted and the user is told.</td></tr>
+ </table>
+ <div class="grid3" style="margin-top:3mm">
+  <div class="card small"><h3>Buttons (one meaning each)</h3><p><b>BTN1</b> = "still here" in <b>every</b> state: blocks offers and releases, never creates a loan.<br><b>BTN2</b> = "desk checked" in 🔶, otherwise spoken status (Tier 2).<br>Phone equivalents exist for both.</p><p class="tiny muted">An unleased hold is cleared by staff, the booking end, or 60 real min of fresh absence with no booking (logged). While held: 🔴 "someone pressed 'still here'".</p></div>
+  <div class="card small"><h3>Sound Key results</h3><table style="font-size:7.6pt"><tr><td>crc</td><td>garbled / pad bit ≠ 0</td></tr><tr><td>invalid</td><td>no matching booking or window</td></tr><tr><td>replay</td><td>"already used"</td></tr><tr><td>expired</td><td>window w−2 / w−3</td></tr><tr><td>clock_stale</td><td>no sync for more than 5 min</td></tr><tr><td>cooldown</td><td>5 fails/min → 1 min</td></tr></table><p class="tiny muted">Valid ≤ 90 real s, single use. Same window twice = the same code → "already used".</p></div>
+  <div class="card small"><h3>Recovery after a reset</h3><p>The board keeps no persistent state. The backend restores the <b>last board-acked state it logged</b>: claimed, loan, hold, notice, last key window.</p><p class="tiny muted">Not restored: the desk alert (re-runs), the eco state, the result cache. Pending requests fail (the user retries). Changes in the last ≤ 1 s before a power cut can be lost; the staff view shows "restored from log".</p></div>
+ </div>
+ <div class="callout small" style="margin-top:3mm"><b>Sensing rule:</b> presence = mask area ≥ 1.5 % in ≥ 3 of 5 frames; absence = ≥ 5 valid frames over ≥ 3 real s below 0.5 %; no valid frame within the TTL → <b>unknown</b>. The desk check runs only after absence is established, against a human-confirmed baseline. A lighting or camera change invalidates the baseline → a generic "take your belongings" line only. <b>Inconclusive evidence never frees a room and never claims an object.</b></div>
+ <div class="ftr"><span>Reference implementation: sim/policy.py · port: firmware/ · contract: CONTRACTS.md v1.2 §12</span><span>9</span></div>
+</section>
+
+<!-- =============== PAGE 9 · PROTOCOL & SAFETY =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>09 · Protocol & safety</span></div>
+ <div class="kicker">Engineered so it can't lie and can't be tricked</div>
+ <h1>The board is the only one allowed to say "yes".</h1>
+ <div class="grid2">
+  <div>
+   <h2>Message format (NDJSON, 115200 8N1, ≤ 768 B · abridged samples)</h2>
+   <div class="card mono" style="font-size:7.6pt;line-height:1.35;white-space:pre-wrap">{"v":1,"kind":"cmd","room":"Z.2.11b",
+ "boot":"9f2c…","id":42,"expect_rev":18,
+ "action":"borrow","role":"borrower",
+ "session":"s-mira","duration_s":1200}
+
+{"v":1,"kind":"ack","boot":"9f2c…","id":42,
+ "ok":true,"reason":"accepted","seq":82,"rev":19}
+
+{"v":1,"kind":"state","state":"LENT","color":"red",
+ "presence":"none","source":"camera_live_optical",
+ "sensor_age_ms":180,"frame_id":10233,"rev":19,…}</div>
+   <h2>Processing order on the board</h2>
+   <div class="row small"><span class="badge">1</span><div>Wrong session (<span class="mono">boot</span>)? → <span class="mono">wrong_boot</span></div></div>
+   <div class="row small"><span class="badge">2</span><div>Already seen <span class="mono">id</span>? → replay the cached answer (no double action)</div></div>
+   <div class="row small"><span class="badge">3</span><div>Old <span class="mono">id</span>? → <span class="mono">stale_id</span></div></div>
+   <div class="row small"><span class="badge">4</span><div>Wrong revision? → <span class="mono">rev_mismatch</span>, with no side effects</div></div>
+   <div class="row small"><span class="badge">5</span><div>Preconditions (role, state, presence, hold) → ack</div></div>
+  </div>
+  <div>
+   <h2>Session binding (freshness, not encryption)</h2>
+   <svg width="86mm" height="70mm" viewBox="0 0 344 280">
+    <defs><marker id="a5" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#0FA3A3"/></marker></defs>
+    <g font-family="Segoe UI" font-size="10.5" font-weight="700" text-anchor="middle"><rect x="0" y="0" width="90" height="26" rx="6" fill="#0E1A33"/><text x="45" y="17" fill="#fff">Board</text><rect x="127" y="0" width="90" height="26" rx="6" fill="#0FA3A3"/><text x="172" y="17" fill="#fff">Bridge</text><rect x="254" y="0" width="90" height="26" rx="6" fill="#5B5BD6"/><text x="299" y="17" fill="#fff">Backend</text></g>
+    <g stroke="#C9D3E4" stroke-dasharray="3 3"><line x1="45" y1="26" x2="45" y2="280"/><line x1="172" y1="26" x2="172" y2="280"/><line x1="299" y1="26" x2="299" y2="280"/></g>
+    <g stroke="#0FA3A3" stroke-width="1.8" fill="none" marker-end="url(#a5)"><path d="M45 50 H170"/><path d="M172 84 H297"/><path d="M172 114 H47"/><path d="M45 150 H170"/><path d="M172 176 H297"/><path d="M299 214 H174"/><path d="M172 240 H47"/></g>
+    <g font-family="Segoe UI" font-size="9.5" fill="#33415C"><text x="52" y="44">evt boot · "unbound"</text><text x="178" y="78">board_unbound (drop the old queue)</text><text x="60" y="108">bind_session(nonce = 128-bit random)</text><text x="52" y="144">bound · boot = nonce</text><text x="178" y="170">bound(boot)</text><text x="186" y="208">sync_policy (+ restore)</text><text x="60" y="234">accepted · CHECKING → state</text></g>
+   </svg>
+   <h2>Safety properties</h2>
+   <ul class="check small">
+    <li><b>No fabricated success:</b> a phone shows "Requesting…" until the board's own ack arrives.</li>
+    <li><b>No replay:</b> per-boot session nonce + ids + revisions; Sound Key codes are single-use.</li>
+    <li><b>Honest sensing:</b> a real-time sensor TTL; the demo clock never speeds up sensor checks.</li>
+    <li><b>Human first:</b> the BTN1 hold beats any camera reading; disputes go to a human.</li>
+    <li><b>Trust boundary:</b> the UART link is unauthenticated and local (= the bridge host). WSS + token to the backend. Email links act only on POST.</li>
+    <li><b>Provenance labels:</b> <span class="mono">camera_live_optical · recorded_input_on_board · injected_observation · simulator</span> + scene <span class="mono">live_webcam / recorded_scene</span>.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="callout" style="margin-top:3mm"><b>Verified in software already:</b> the reference simulator passes <b>49</b> contract tests, the backend <b>74</b>, the bridge <b>21</b>, and a full simulated hero run (bind → offer → hold → borrow → refusal → hand-back → desk check → owner ready → reset + rebind) passes <b>17/17</b> end-to-end steps. <i>This is software and simulation evidence only; the firmware evidence starts in Slot 1, tagged by build ID.</i></div>
+ <div class="ftr"><span>CONTRACTS.md v1.0.2 · independent contract review: sim/CONTRACT_REVIEW.md</span><span>10</span></div>
+</section>
+
+<!-- =============== PAGE 10 · CAPABILITIES =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>10 · Use of the board</span></div>
+ <div class="kicker">One third of the score: "which capabilities, and why do they matter?"</div>
+ <h1>Nine board capabilities. Each has a job.</h1>
+ <table>
+  <tr><th style="width:24%">Capability</th><th style="width:28%">What we use it for</th><th>Why it matters</th><th style="width:12%">In the demo</th></tr>
+  <tr><td><b>Ethos-U55 NPU + Cortex-M55</b></td><td>Person segmentation → presence bit</td><td>Real AI on-chip at milliwatts; images never leave the board</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>Helium DSP</b></td><td>Desk-change diff · Sound Key decoding</td><td>Cheap maths where AI isn't needed</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>USB camera</b></td><td>The room view</td><td>The only remotely usable vision input (via the Vision Simulation Display)</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>PDM microphone</b> (1 of the board's mics)</td><td><b>Hearing the Sound Key</b></td><td>Identity without biometrics or extra readers</td><td><span class="pill y">gated</span></td></tr>
+  <tr><td><b>Crypto / Edge Protect</b></td><td>HMAC-SHA256 key verification · secure boot</td><td>Security is Infineon's core message</td><td><span class="pill y">gated</span></td></tr>
+  <tr><td><b>Speaker + codec</b></td><td>Spoken hand-back, call-back, welcome</td><td>People walking out don't look at screens; accessibility</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>2.5D GPU + 4.3" display</b></td><td>The colour-coded door card</td><td>What the jury watches on Cam 2</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>BTN1 · BTN2 · potentiometer · LED</b></td><td>BTN1 "still here" · BTN2 "desk checked" (status read-out: Tier 2) · duration dial · alert flash</td><td>Real physical controls, operated remotely in the Live Lab</td><td><span class="pill g">real</span></td></tr>
+  <tr><td><b>UART / Wi-Fi 6 · watchdog</b></td><td>The campus link · crash recovery</td><td>Reliability; the "pull the plug" easter egg</td><td><span class="pill g">real</span> / <span class="pill i">tier 2</span></td></tr>
+ </table>
+ <div class="grid2" style="margin-top:4mm">
+  <div class="card"><h3>Deliberately not used (and why)</h3><ul class="small"><li><b>Radar / RFID / NFC / CO₂:</b> not on this board. Pitch: "a product would add XENSIV radar for presence."</li><li><b>Bluetooth LE:</b> no scanning example; the judges' phones are far from the lab.</li><li><b>IMU / magnetometer:</b> the board is bolted into a lab rack.</li><li><b>CAPSENSE / touch:</b> can't be pressed remotely; it's the production equivalent of BTN1.</li></ul></div>
+  <div class="card dark"><h3 style="color:#7FD3D3">🥚 Easter egg: "Pull the plug"</h3><p class="small">In Q&A, Christo clicks the Live Lab's real <b>Power Cycle</b>. The board reboots → grey CHECKING → the bridge re-binds with a fresh session nonce → the backend <b>restores the last confirmed state</b> (booking, loan, hold, notice) → the right colour is back within seconds.</p><p class="small muted">It proves stability: watchdog, no stale command survives, recovery to the last confirmed state (changes in the last ≤ 1 s before the cut may be lost, and we say so). Cost ≈ 2.5 h; built only after the core + Sound Key are recorded.</p></div>
+ </div>
+ <h2>More features, ranked (only if time allows)</h2>
+ <div class="grid4 small">
+  <div class="card"><b>1 · Spoken status</b><br>BTN2 reads the room aloud (for blind users). Cheap.</div>
+  <div class="card"><b>2 · Jury borrow race</b><br>Judges scan the QR and race to borrow; the board grants one. Needs lab-PC internet.</div>
+  <div class="card"><b>3 · Measured eco</b><br>The duty-cycled NPU on the live power graph. Only with real numbers.</div>
+  <div class="card"><b>4 · Knock → answer</b><br>The mics hear a knock and the room explains its status. Last.</div>
+ </div>
+ <div class="ftr"><span>Board facts: 00_challenge_brief/BOARD_FACTS.md · EXAMPLES_DIGEST.md (from Infineon's official docs)</span><span>11</span></div>
+</section>
+
+<!-- =============== PAGE 11 · DEMO =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>11 · The 3-minute demo</span></div>
+ <div class="kicker">What the jury sees and hears</div>
+ <h1>Three beats. One story. All on the real board.</h1>
+ <div class="tl" style="margin:3mm 0 5mm">
+  <span style="left:0;width:33%;background:var(--red)">1 · "Someone's in my room" (60 s)</span>
+  <span style="left:33%;width:28%;background:var(--coral)">2 · The umbrella (50 s)</span>
+  <span style="left:61%;width:22%;background:var(--green)">3 · Left early (40 s)</span>
+  <span style="left:83%;width:17%;background:var(--ink)">Close (30 s)</span>
+ </div>
+ <div class="grid3">
+  <div class="card"><div class="kicker" style="color:var(--red)">Beat 1 · Squatting solved</div><p class="small">14:00. Cam 2 shows 🔴 "lent" (it was 🟣 unclaimed earlier). Leon taps <b>I'm here</b> → the chime → the board verifies → the hall hears: <i>"The booking holder for 14:00 has arrived. Please wrap up within 5 minutes. Thank you!"</i> → countdown. Then the same chime again → <b>"already used"</b>; an old recording → <b>"code expired"</b>.</p><p class="tiny muted">Shows: mics · DSP · crypto · speaker · fairness</p></div>
+  <div class="card"><div class="kicker" style="color:var(--coral)">Beat 2 · Loss prevented</div><p class="small">Mira (the teammate, live on our webcam → the board's camera) packs up and leaves, but the umbrella stays. Within seconds: <i>"Moment! Bitte Fensterplatz prüfen · Please check the window desk!"</i> + a coral screen + LED. She comes back, takes it → <b>"No change detected in checked zones"</b> → 🔴 for Leon.</p><p class="tiny muted">Shows: camera · NPU mask · Helium diff · voice</p></div>
+  <div class="card"><div class="kicker" style="color:var(--green)">Beat 3 · Nothing wasted</div><p class="small">Leon leaves at 14:30 (×20 clock: the 10-min vacancy takes 30 real s) → desk clear → at 14:40 the <b>demo inbox</b> shows <i>"Release the remaining 20 min?"</i> → [Release] → 🟢 <b>FREE</b> for the next student.</p><p class="tiny muted">Shows: email flow · board-authoritative state · colours</p></div>
+ </div>
+ <div class="grid2" style="margin-top:4mm">
+  <div>
+   <h2>Stage layout</h2>
+   <svg width="86mm" height="48mm" viewBox="0 0 344 192">
+    <rect x="0" y="0" width="344" height="192" rx="10" fill="#0E1A33"/>
+    <rect x="12" y="12" width="196" height="120" rx="6" fill="#E5484D"/><text x="110" y="64" text-anchor="middle" font-family="Bahnschrift" font-weight="700" font-size="20" fill="#fff">Cam 2</text><text x="110" y="86" text-anchor="middle" font-family="Segoe UI" font-size="10" fill="#fff">the board's door screen (live)</text>
+    <rect x="12" y="140" width="94" height="40" rx="6" fill="#1C2B4A"/><text x="59" y="164" text-anchor="middle" font-family="Segoe UI" font-size="9.5" fill="#C9D4EA">Cam 1 · kit + Display 2</text>
+    <rect x="114" y="140" width="94" height="40" rx="6" fill="#1C2B4A"/><text x="161" y="164" text-anchor="middle" font-family="Segoe UI" font-size="9.5" fill="#C9D4EA">lab audio ON 🔊</text>
+    <rect x="218" y="12" width="114" height="168" rx="12" fill="#F4F6FB"/><text x="275" y="40" text-anchor="middle" font-family="Bahnschrift" font-size="12" font-weight="700" fill="#0E1A33">Phone app</text><text x="275" y="62" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#5B6B86">booker · borrower</text><text x="275" y="78" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#5B6B86">demo inbox</text><text x="275" y="94" text-anchor="middle" font-family="Segoe UI" font-size="9" fill="#5B6B86">judge drawer</text><rect x="236" y="120" width="78" height="26" rx="13" fill="#0FA3A3"/><text x="275" y="137" text-anchor="middle" font-family="Segoe UI" font-size="10" font-weight="700" fill="#fff">I'm here</text>
+   </svg>
+  </div>
+  <div>
+   <h2>The close: one line per criterion</h2>
+   <div class="row small"><span class="badge" style="background:var(--accent2)">C</span><div><b>Creativity:</b> lend-don't-cancel + an authenticated acoustic check-in (Sound Key) + loss prevented at the door.</div></div>
+   <div class="row small"><span class="badge" style="background:var(--accent2)">I</span><div><b>Interaction:</b> nothing to do when things go right, one action when they don't. The room handles the awkward conversation for you.</div></div>
+   <div class="row small"><span class="badge" style="background:var(--accent2)">B</span><div><b>Board:</b> "Every decision you saw ran on the board: the camera and NPU, the microphones and crypto, the speaker and the screen."</div></div>
+   <div class="callout small" style="margin-top:2mm">Say out loud: <b>"on-device AI on the Ethos-U55 NPU"</b> · <b>"our firmware sends no images"</b>. Say <b>"decoded and verified on the chip"</b> only if Slot 2 passed.</div>
+  </div>
+ </div>
+ <h2>Pass criterion + fallback per beat (we only say what the last verified build does)</h2>
+ <table>
+  <tr><th style="width:16%">Beat</th><th>Pass criterion (Slot 2 recording)</th><th>Fallback script</th></tr>
+  <tr><td>1 · Sound Key</td><td>On-board key_ok + hand-back clip; replay → "already used"; old → "expired"</td><td>Leon taps "I'm here" (labelled <i>no presence proof</i>); show the decoder live on the host</td></tr>
+  <tr><td>2 · Umbrella</td><td>Live webcam → mask → desk change → clip + coral card within the measured latency</td><td>Play the labelled <i>recorded hardware run</i>; with no audio, the coral card + LED + phone banner</td></tr>
+  <tr><td>3 · Left early</td><td>Board-acked release → GREEN after fresh absence + clear desk</td><td>The inbox and magic link run host-side; the board state goes via a director command (labelled)</td></tr>
+ </table>
+ <div class="ftr"><span>Script + 20 Q&As: pitch/PITCH.md · pitch/QA.md · pitch/REHEARSAL.md</span><span>12</span></div>
+</section>
+
+<!-- =============== PAGE 12 · REAL LIFE =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>12 · Real life</span></div>
+ <div class="kicker">Practicality</div>
+ <h1>From hackathon demo to a real campus.</h1>
+ <div class="grid2">
+  <div>
+   <h2>Deployment</h2>
+   <ul class="check small">
+    <li><b>One board + screen per room door</b>, camera aimed at the desks, mains-powered.</li>
+    <li><b>Wi-Fi</b> to the campus backend, which plugs into the existing booking system (AAU uses MRBS).</li>
+    <li>Booker emails come from the university address book. Students need <b>no app</b>, just the web page.</li>
+    <li><b>Production upgrade:</b> Infineon XENSIV 60 GHz radar for presence (the camera wakes only for the exit desk check) → even less camera time.</li>
+   </ul>
+   <h2>Cost & energy</h2>
+   <ul class="check small">
+    <li><b>Prototype:</b> a €245 evaluation kit. For comparison, vendor list prices are Logitech Tap Scheduler ≈ $999–1,299 + Spot sensor ≈ $499 per room. <b>No cloud video and no subscription.</b> A production BOM isn't estimated yet.</li>
+    <li>On-device inference. Power figures come <b>only from Live Lab measurements</b>; none are claimed yet.</li>
+    <li>The real win: booked-but-empty hours go back into use, so existing rooms are used better.</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Privacy by design (EU / Austria)</h2>
+   <ul class="check small">
+    <li>Our project firmware sends <b>no camera imagery</b> over its message channel. (The stock Infineon example used for testing shows the camera image on the board's own screen, and the Live Lab streams are Infineon's.)</li>
+    <li><b>No face recognition, no biometrics</b> (avoids GDPR Art. 9) and no emotion analysis (EU AI Act Art. 5(1)(f)). The test-only "face" fallback is detection-only.</li>
+    <li>Check-ins are <b>linkable to the booker</b> in the backend, so a data map, retention, lawful basis, door signage and a <b>DPIA</b> are needed before deployment (GDPR Art. 5, 6, 35).</li>
+    <li><b>No names on the door</b>, only roles. Emails go only to the booker.</li>
+    <li>If staff (cleaners, tutors) are in view, works-council consent may be required (ArbVG §96(1) Z3 where control measures affect human dignity; §96a for staff data systems). The real placement must be assessed.</li>
+   </ul>
+   <h2>Honest limitations</h2>
+   <ul class="small x" style="list-style:none;margin-left:0">
+    <li>Small items (keys, earbuds) may be missed: only changes in the desk zones are detected.</li>
+    <li>The camera needs a clear view of the desks; heavy occlusion → BTN1 / human resolve.</li>
+    <li>Sound Key is demo-grade access control, not a certified lock.</li>
+    <li>Lighting changes can cause a false "check desk"; it's one-tap resolvable and the baseline is human-confirmed.</li>
+   </ul>
+  </div>
+ </div>
+  <h2>A day in the life of room Z.2.11b</h2>
+ <div class="tl" style="height:11mm;margin-bottom:1.5mm">
+  <span style="left:0;width:11%;background:var(--green);font-size:6.8pt">08:00 free</span>
+  <span style="left:11%;width:5%;background:var(--yellow);color:#3A2C00;font-size:6.8pt">soon</span>
+  <span style="left:16%;width:15%;background:var(--red);font-size:6.8pt">10:00 Leon ✓ key</span>
+  <span style="left:31%;width:5%;background:var(--coral);font-size:6.8pt">desk</span>
+  <span style="left:36%;width:13%;background:var(--green);font-size:6.8pt">11:30 released</span>
+  <span style="left:49%;width:8%;background:var(--yellow);color:#3A2C00;font-size:6.8pt">no-show</span>
+  <span style="left:57%;width:9%;background:var(--purple);font-size:6.8pt">unclaimed</span>
+  <span style="left:66%;width:13%;background:var(--red);font-size:6.8pt">lent → handed back</span>
+  <span style="left:79%;width:10%;background:var(--green);font-size:6.8pt">15:00 free</span>
+  <span style="left:89%;width:11%;background:#5E6B85;font-size:6.8pt">eco</span>
+ </div>
+ <div class="grid4 tiny muted" style="margin-bottom:3mm">
+  <div><b style="color:var(--ink)">10:00</b> Leon's Sound Key → claimed. At 11:20 he leaves, the desk check flags a change at his desk (he takes his charger), and an email follows.</div>
+  <div><b style="color:var(--ink)">11:30</b> Leon clicks "Release" → green → a walk-in student uses the hour.</div>
+  <div><b style="color:var(--ink)">14:00</b> No-show → email → no answer → purple → Mira borrows it. Leon arrives late → polite 5-min hand-back.</div>
+  <div><b style="color:var(--ink)">17:00</b> Nobody around → eco mode (inference duty-cycled, display dimmed). Only measured savings are claimed.</div>
+ </div>
+<div class="callout" style="margin-top:3mm"><b>Lost property:</b> an item enters the staff view only after a <b>human confirms</b> the desk flag (a timestamp, never a photo). Austrian found-property rules apply: report to the lost-property office unless the item is worth €10 or less, but items clearly important to the owner (e.g. <b>keys, documents</b>) are reported regardless of value.</div>
+ <div class="ftr"><span>Grounded in AAU Klagenfurt's real library rooms (MRBS: Groupwork Z.2.11b / Z.3.04a, Smart Boxes 1–4)</span><span>13</span></div>
+</section>
+
+<!-- =============== PAGE 13 · BUILD PLAN =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>13 · Build plan</span></div>
+ <div class="kicker">Tiers, timeline (local time, CET), team</div>
+ <h1>Build in tiers. Record every success.</h1>
+ <div class="grid3" style="margin-bottom:4mm">
+  <div class="card" style="border-top:1.2mm solid var(--accent)"><div class="kicker">Tier 1 · core (core.hex)</div><ul class="small"><li>NPU presence via the mask</li><li>Room policy + colours</li><li>Door card · BTN1 · UART</li><li><b>Desk check + voice call-back</b> (auto-resolve)</li></ul></div>
+  <div class="card" style="border-top:1.2mm solid var(--accent2)"><div class="kicker" style="color:var(--accent2)">Tier 1B · the wow</div><ul class="small"><li><b>Sound Key</b>: mics → decode → HMAC</li><li>Email flows + demo inbox (host only)</li><li>Potentiometer duration dial</li></ul></div>
+  <div class="card" style="border-top:1.2mm solid var(--gold)"><div class="kicker" style="color:#8A6500">Tier 2 · cherry on top</div><ul class="small"><li>"Pull the plug" easter egg</li><li>BTN2 spoken status</li><li>Measured eco · jury race</li></ul></div>
+ </div>
+ <h2>Timeline to Sunday 11:00</h2>
+ <svg width="178mm" height="66mm" viewBox="0 0 712 264">
+  <g font-family="Segoe UI" font-size="10" fill="#5B6B86"><text x="120" y="14">Fri 22:00</text><text x="230" y="14">Sat 06:00</text><text x="310" y="14">10:00</text><text x="400" y="14">14:00</text><text x="470" y="14">18:00</text><text x="560" y="14">Sun 06:00</text><text x="650" y="14">11:00</text></g>
+  <g font-family="Segoe UI" font-size="10.5" font-weight="700">
+   <text x="0" y="44" fill="#0E1A33">Blueprint agreed</text><rect x="120" y="32" width="18" height="16" rx="4" fill="#0FA3A3"/>
+   <text x="0" y="74" fill="#0E1A33">Build Tier 1 + probe</text><rect x="130" y="62" width="180" height="16" rx="4" fill="#5B5BD6"/>
+   <text x="0" y="104" fill="#0E1A33">Humans sleep</text><rect x="160" y="92" width="120" height="16" rx="4" fill="#C9D3E4"/>
+   <text x="0" y="134" fill="#0E1A33">🔌 Slot 1 · booked</text><rect x="314" y="122" width="24" height="16" rx="4" fill="#E5484D"/>
+   <text x="0" y="164" fill="#0E1A33">Tier 1B · Sound Key</text><rect x="340" y="152" width="140" height="16" rx="4" fill="#8E4EC6"/>
+   <text x="0" y="194" fill="#0E1A33">🔌 Slot 2 · to book</text><rect x="470" y="182" width="26" height="16" rx="4" fill="#E5484D"/>
+   <text x="0" y="224" fill="#0E1A33">Rehearse · Tier 2</text><rect x="500" y="212" width="70" height="16" rx="4" fill="#F2A900"/>
+   <text x="0" y="254" fill="#0E1A33">🔌 Slot 3 · to book</text><rect x="600" y="242" width="26" height="16" rx="4" fill="#E5484D"/><rect x="664" y="242" width="40" height="16" rx="4" fill="#0E1A33"/><text x="684" y="254" text-anchor="middle" fill="#fff" font-size="9">PITCH</text>
+  </g>
+  <line x1="120" y1="22" x2="120" y2="262" stroke="#E3E8F0"/><line x1="314" y1="22" x2="314" y2="262" stroke="#F5BEC1" stroke-dasharray="3 3"/>
+ </svg>
+ <h2>Who does what</h2>
+ <table>
+  <tr><th style="width:18%">Who</th><th>Owns</th></tr>
+  <tr><td><b>Codex</b></td><td>firmware/: the vision base, presence adapter, policy port, door card, voice, Sound Key integration (PDM + decoder + HMAC), watchdog, slot checklists, <b>probe firmware for Slot 1</b></td></tr>
+  <tr><td><b>Antigravity</b></td><td>design/ web/ demo/: door-card colours + assets, the phone app (booker chime player, inbox, judge drawer), voice clips, OBS scene, demo choreography, backup videos</td></tr>
+  <tr><td><b>Claude</b></td><td>plan + contracts, the Sound Key library (C + Python + test vectors), backend/bridge/sim, email, restore, pitch + Q&A, slot co-pilot</td></tr>
+  <tr><td><b>Christo</b></td><td>Live Lab operator (slots), Discord, registration, presenter</td></tr>
+  <tr><td><b>Teammate</b></td><td>the webcam actor ("Mira"), voice recordings, co-presenter</td></tr>
+ </table>
+ <div class="ftr"><span>Rule: freeze + record core.hex before any Tier-1B flash; revert if a spike fails within 20 min</span><span>14</span></div>
+</section>
+
+<!-- =============== PAGE 14 · SLOT RUNBOOK =============== -->
+<section class="page">
+ <div class="hdr"><span><b>HANDOVER</b> · Blueprint v1.2</span><span>14 · Slot 1 runbook</span></div>
+ <div class="kicker">Saturday 28 Nov · 10:00–11:00 CET · booked (owner: Christo) · Infineon Live Lab</div>
+ <h1>One hour that decides the rest.</h1>
+ <div class="callout warn small"><b>Prepare before 10:00:</b> confirm the target is <b>KIT_PSE84_EVAL_EPC2</b> (the Infineon example's default) · ModusToolbox installed + <b>local builds, tagged with a build ID printed at boot,</b> of (a) the stock vision example and (b) Codex's <b>probe firmware</b> (prints <span class="mono">mask_pct</span>, 3 desk-zone values and the Sound Key tone energies on COM4) · the bridge <span class="mono">--probe</span> · 10× test-chime WAV · the desk + bright umbrella in front of the webcam · OBS with locked exposure · this page printed.</div>
+ <table style="margin-top:2mm">
+  <tr><th style="width:10%">Min</th><th style="width:16%">Who</th><th>Step</th><th style="width:30%">Pass criterion</th></tr>
+  <tr><td>0–8</td><td>Christo</td><td>Log in → Plug In → wait for Ready → Tera Term COM4 @115200 → RESET → save the boot log. Note EPC2/EPC4, BOOT SW and the camera ID.</td><td>Boot log captured</td></tr>
+  <tr><td>8–20</td><td>Christo + Codex</td><td>Flash the <b>stock</b> ml-aihub-deploy-vision. Webcam: empty desk → teammate sits → leaves.</td><td>The person mask appears/disappears on Cam 2; FPS noted</td></tr>
+  <tr><td>20–35</td><td>Christo + Codex</td><td>Flash the <b>probe firmware</b>. Repeat person/empty, then umbrella on/off.</td><td><span class="mono">mask_pct</span> toggles; the window zone reacts; frame_id advances</td></tr>
+  <tr><td>35–45</td><td>Christo + Claude</td><td><b>Audio path:</b> play the test chime 10× into the Live Lab mic; the probe prints the tone energies.</td><td>≥ 9/10 clean tone sequences → <b>audio-path GO</b> (Sound Key GO = on-board decode in Slot 2)</td></tr>
+  <tr><td>45–52</td><td>Christo + Claude</td><td><b>Close Tera Term first</b> (one COM4 owner). On the lab PC: <span class="mono">python bridge\serial_bridge.py --probe &lt;url&gt;</span> + Invoke-WebRequest.</td><td>Internet yes/no → hosted backend / jury race</td></tr>
+  <tr><td>52–58</td><td>all</td><td>Screen-record everything · power CSV (idle vs inference) · export logs to <span class="mono">hardware_checks/slot1/</span>.</td><td>Evidence saved</td></tr>
+  <tr><td>58–60</td><td>Christo</td><td>Unplug cleanly.</td><td>—</td></tr>
+ </table>
+ <h2>Decision tree right after the slot</h2>
+ <svg width="178mm" height="62mm" viewBox="0 0 712 248">
+  <defs><marker id="a6" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5B6B86"/></marker></defs>
+  <g font-family="Segoe UI" font-size="11" text-anchor="middle">
+   <rect x="0" y="10" width="160" height="40" rx="8" fill="#0E1A33"/><text x="80" y="35" fill="#fff" font-weight="700">Mask hook works?</text>
+   <rect x="200" y="0" width="180" height="30" rx="7" fill="#DDF3E6"/><text x="290" y="20" fill="#0D7A3E" font-weight="700">yes → full plan</text>
+   <rect x="200" y="36" width="180" height="30" rx="7" fill="#FDE4E5"/><text x="290" y="56" fill="#B4232A" font-weight="700">no → Face-ID / labelled</text>
+   <rect x="0" y="100" width="160" height="40" rx="8" fill="#0E1A33"/><text x="80" y="125" fill="#fff" font-weight="700">Tones survive ≥ 9/10?</text>
+   <rect x="200" y="90" width="180" height="30" rx="7" fill="#DDF3E6"/><text x="290" y="110" fill="#0D7A3E" font-weight="700">yes → build on-board decode</text>
+   <rect x="200" y="126" width="180" height="30" rx="7" fill="#FDE4E5"/><text x="290" y="146" fill="#B4232A" font-weight="700">no → tap + host decode</text>
+   <rect x="0" y="190" width="160" height="40" rx="8" fill="#0E1A33"/><text x="80" y="215" fill="#fff" font-weight="700">Lab PC internet?</text>
+   <rect x="200" y="180" width="180" height="30" rx="7" fill="#DDF3E6"/><text x="290" y="200" fill="#0D7A3E" font-weight="700">yes → hosted + jury race</text>
+   <rect x="200" y="216" width="180" height="30" rx="7" fill="#FDE4E5"/><text x="290" y="236" fill="#B4232A" font-weight="700">no → local mode on lab PC</text>
+   <rect x="430" y="60" width="270" height="130" rx="12" fill="#F4F6FB" stroke="#E3E8F0"/>
+   <text x="565" y="88" font-family="Bahnschrift" font-weight="700" font-size="14" fill="#0E1A33">Then immediately</text>
+   <text x="565" y="112" fill="#33415C">book Slot 2 (Sat afternoon)</text><text x="565" y="132" fill="#33415C">and Slot 3 (Sun 08:00–09:00)</text><text x="565" y="152" fill="#33415C">post the results in STATUS files</text><text x="565" y="172" fill="#33415C">→ the AIs adjust the build within 1 h</text>
+  </g>
+  <g stroke="#7E8BA8" stroke-width="1.6" fill="none" marker-end="url(#a6)"><path d="M160 26 H198"/><path d="M160 36 H198"/><path d="M160 116 H198"/><path d="M160 126 H198"/><path d="M160 206 H198"/><path d="M160 216 H198"/></g>
+ </svg>
+ <div class="grid2 small" style="margin-top:2mm">
+  <div class="card"><b>Open questions (Discord, tonight):</b> ① Does the lab PC have internet? ② Do we present live via the Live Lab, and with which board slot? ③ Upload limits for our project files?</div>
+  <div class="card"><b>Slot 2 on-board gates:</b> stale sensing → unknown · a full Sound Key check-in + replay + expired · 2 phones borrowing at once (one wins) · power-cycle recovery.<br><b>Top risks:</b> the mask hook through the optical path · the audio path mangling the chime · board time · ModusToolbox still not installed · demo complexity (3 beats only).</div>
+ </div>
+ <div class="ftr"><span>HANDOVER · Blueprint v1.2 · single source: 01_plan/BLUEPRINT.md</span><span>15</span></div>
+</section>
+
+</body>
+</html>

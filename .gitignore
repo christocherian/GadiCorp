@@ -1,0 +1,62 @@
+# HANDOVER root .gitignore (shipper, Sat 28 Nov 2026). The folder-level .gitignore files
+# (backend/, bridge/, firmware/, esp32_velxio/, sim/, soundkey/, web/) add their own rules.
+
+# ---- secrets: never commit ------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local.*
+*.pem
+*.key
+*.p12
+*.pfx
+# the generated Sound Key room-key header holds the SECRET room key (soundkey/gen_key_header.py)
+**/sk_room_key.h
+# the one exception: an all-zero stub used only for the stub-header syntax check
+!firmware/tests/target_stubs/sk_room_key.h
+# firmware build-ID header (generated per build)
+**/ho_build_id.h
+
+# ---- Python / Node --------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+node_modules/
+
+# ---- runtime data and logs ------------------------------------------------------------
+backend/data/
+bridge/logs/
+**/logs/
+*.db
+*.db-wal
+*.db-shm
+01_plan/claude_heartbeat.json
+
+# ---- build outputs --------------------------------------------------------------------
+**/build/
+*.hex
+*.elf
+*.o
+*.obj
+firmware/host/out/
+firmware/tools/tcc/
+firmware/tools/*.zip
+esp32_velxio/tests/out/
+
+# ---- big re-downloadable vendor docs (~700 MB, Infineon Board Documentation.zip) --------
+00_challenge_brief/infineon_docs/
+
+# ---- scratch ---------------------------------------------------------------------------
+scratch/
+# root-level leftovers of the web smoke run (smoke_chime.wav, smoke_*.mjs, smoke_states.json)
+/smoke_*
+
+# ---- OS / editor -----------------------------------------------------------------------
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,101 @@
+# c-core: sim/server.py hosts the C policy core (ho_core.c via firmware/host/out/ho_host.dll)
+  evt  boot  rev=0
+state CHECKING       presence=unknown hold=False rev=0 00:00 x1 boot=unbound
+# sim: sound key room key = PUBLIC test key (SOUNDKEY_ROOM_KEY_HEX not set)
+# sim: board NDJSON on 127.0.0.1:7561  control on 127.0.0.1:7562  room Z.2.11b  source=simulator  (Ctrl+C to stop)
+# sim: host connected on board port
+  ack  id=1 ok=True reason=accepted rev=0
+  evt  bound  rev=0
+state CHECKING       presence=unknown hold=False rev=0 00:00 x1 boot=c5642404
+  ack  id=2 ok=True reason=accepted rev=0
+state CHECKING       presence=none    hold=False rev=0 00:00 x1 boot=c5642404
+# sim camera none
+# sim desk clear all
+  ack  id=3 ok=True reason=accepted rev=1
+state CHECKING       presence=none    hold=False rev=1 14:00 x20 boot=c5642404
+  evt  no_show_suspected {"booking": 7} rev=2
+state BOOKED_HELD    presence=none    hold=False rev=2 14:00 x20 boot=c5642404
+  ack  id=4 ok=True reason=accepted rev=3
+state BOOKED_HELD    presence=none    hold=False rev=3 14:00 x20 boot=c5642404
+  ack  id=5 ok=True reason=accepted rev=4
+state BOOKED_HELD    presence=none    hold=False rev=4 14:13 x20 boot=c5642404
+  evt  offer_open  rev=5
+state OFFERED        presence=none    hold=False rev=5 14:14 x20 boot=c5642404
+# sim hw btn1
+  evt  btn1  rev=6
+state OFFERED        presence=none    hold=True  rev=6 14:14 x20 boot=c5642404
+  evt  offer_closed  rev=7
+state BOOKED_HELD    presence=none    hold=True  rev=7 14:14 x20 boot=c5642404
+  ack  id=6 ok=True reason=accepted rev=8
+  evt  hold_cleared {"by": "director"} rev=8
+state BOOKED_HELD    presence=none    hold=False rev=8 14:15 x20 boot=c5642404
+  evt  offer_open  rev=9
+state OFFERED        presence=none    hold=False rev=9 14:15 x20 boot=c5642404
+# sim hw pot
+# sim hw pot
+# sim hw pot
+  evt  dial {"dial_min": 30} rev=9
+  evt  dial {"dial_min": 10} rev=9
+  evt  dial {"dial_min": 20} rev=9
+  ack  id=7 ok=True reason=accepted rev=10 lease=L1
+  evt  lent {"lease_id": "L1", "until": "14:35"} rev=10
+  evt  audio {"clip": "lent"} rev=10
+state LENT           presence=none    hold=False rev=10 14:15 x20 boot=c5642404 lease=L1->14:35
+  ack  id=8 ok=False reason=already_lent rev=10
+  evt  refused {"reason": "already_lent"} rev=10
+  evt  audio {"clip": "refused"} rev=10
+  ack  id=9 ok=False reason=busy rev=10
+# sim camera person
+state LENT           presence=person  hold=False rev=10 14:15 x20 boot=c5642404 lease=L1->14:35
+# sim desk changed window
+  ack  id=10 ok=True reason=accepted rev=11
+  evt  claimed {"booking": 7, "by": "owner_tap"} rev=11
+  evt  return_notice {"until": "14:20", "notice_for": "loan", "by": "owner_tap"} rev=11
+  evt  audio {"clip": "return_notice"} rev=11
+state RETURN_NOTICE  presence=person  hold=False rev=11 14:15 x20 boot=c5642404 lease=L1->14:20
+  ack  id=11 ok=True reason=accepted rev=12
+state RETURN_NOTICE  presence=person  hold=False rev=12 14:15 x20 boot=c5642404 lease=L1->14:20
+# sim camera none
+state RETURN_NOTICE  presence=none    hold=False rev=12 14:17 x20 boot=c5642404 lease=L1->14:20
+  evt  desk_changed {"zone": "window"} rev=13
+  evt  audio {"clip": "check_desk_window"} rev=13
+state DESK_CHECK     presence=none    hold=False rev=13 14:17 x20 boot=c5642404
+  ack  id=12 ok=True reason=accepted rev=14
+  evt  desk_resolved {"zone": "window", "by": "manual"} rev=14
+  evt  audio {"clip": "chime"} rev=14
+  evt  owner_ready  rev=14
+  evt  audio {"clip": "owner_ready"} rev=14
+state OWNER_READY    presence=none    hold=False rev=14 14:17 x20 boot=c5642404
+# sim desk clear all
+  ack  id=13 ok=False reason=busy rev=14
+  ack  id=14 ok=True reason=accepted rev=15
+  evt  scenario_reset  rev=15
+state CHECKING       presence=none    hold=False rev=15 14:17 x20 boot=c5642404
+  ack  id=15 ok=True reason=accepted rev=16
+state CHECKING       presence=none    hold=False rev=16 14:13 x20 boot=c5642404
+state BOOKED_HELD    presence=none    hold=False rev=17 14:13 x20 boot=c5642404
+  evt  offer_open  rev=18
+state OFFERED        presence=none    hold=False rev=18 14:14 x20 boot=c5642404
+  ack  id=16 ok=True reason=accepted rev=19 lease=L2
+  evt  lent {"lease_id": "L2", "until": "14:34"} rev=19
+  evt  audio {"clip": "lent"} rev=19
+state LENT           presence=none    hold=False rev=19 14:14 x20 boot=c5642404 lease=L2->14:34
+  evt  boot  rev=0
+state CHECKING       presence=unknown hold=False rev=0 00:00 x1 boot=unbound
+# sim: sound key room key = PUBLIC test key (SOUNDKEY_ROOM_KEY_HEX not set)
+# sim reset: new power-on, board unbound
+  ack  id=1 ok=True reason=accepted rev=0
+  evt  bound  rev=0
+state CHECKING       presence=unknown hold=False rev=0 00:00 x1 boot=a6db5608
+  ack  id=2 ok=True reason=accepted rev=0
+  ack  id=3 ok=True reason=accepted rev=1
+  evt  restored {"claimed": false, "lease_id": "L2", "notice": false, "hold": false} rev=1
+state LENT           presence=unknown hold=False rev=1 14:15 x20 boot=a6db5608 lease=L2->14:34
+# sim: host disconnected
+# sim: host connected on board port
+state LENT           presence=none    hold=False rev=1 14:15 x20 boot=a6db5608 lease=L2->14:34
+  ack  id=4 ok=True reason=accepted rev=1
+  ack  id=5 ok=True reason=accepted rev=1
+  ack  id=6 ok=True reason=accepted rev=1
+  ack  id=7 ok=True reason=accepted rev=1
+# sim: host disconnected

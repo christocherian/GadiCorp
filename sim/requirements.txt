@@ -1,0 +1,2 @@
+# sim/ runtime is pure Python 3.12 stdlib. Tests only:
+pytest==9.2.0

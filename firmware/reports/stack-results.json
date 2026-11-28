@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "source": "native C simulator with labelled injection",
+  "hardware": false,
+  "actions": [
+    {
+      "action": "sync_policy",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 3
+    },
+    {
+      "action": "set_source_mode",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 4
+    },
+    {
+      "action": "inject_observation",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 5
+    },
+    {
+      "action": "inject_observation",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 6
+    },
+    {
+      "action": "inject_observation",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 7
+    },
+    {
+      "action": "inject_observation",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 8
+    },
+    {
+      "action": "inject_observation",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 10
+    },
+    {
+      "action": "borrow",
+      "role": "borrower",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 12
+    },
+    {
+      "action": "borrow",
+      "role": "borrower",
+      "status": "refused",
+      "reason": "already_lent",
+      "rev": 12
+    },
+    {
+      "action": "owner_arrived",
+      "role": "owner",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 14
+    },
+    {
+      "action": "still_here",
+      "role": "borrower",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 15
+    },
+    {
+      "action": "set_clock",
+      "role": "director",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 17
+    },
+    {
+      "action": "resolve_handover",
+      "role": "owner",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 19
+    },
+    {
+      "action": "checkout",
+      "role": "staff",
+      "status": "acked",
+      "reason": "accepted",
+      "rev": 20
+    },
+    {
+      "action": "say",
+      "role": "director",
+      "status": "refused",
+      "reason": "busy",
+      "rev": 20
+    }
+  ],
+  "metrics": {
+    "room": "Z.2.11b",
+    "computed_from": "board_frames",
+    "since_ms": 1795807917100,
+    "reset_reason": "startup",
+    "reclaimed_min": 20,
+    "used_min": 35,
+    "loans_completed": 1,
+    "loans_active": 0,
+    "loans_interrupted": 0,
+    "desk_checks_resolved": 0,
+    "desk_checks_open": 0,
+    "conflicts": 1,
+    "conflicts_open": 0,
+    "manual_resolutions": 1,
+    "refusals": 1
+  }
+}

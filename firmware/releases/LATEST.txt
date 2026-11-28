@@ -1,0 +1,2 @@
+handover-core-src-20261128-003
+SOURCE_ONLY_NOT_FLASHABLE

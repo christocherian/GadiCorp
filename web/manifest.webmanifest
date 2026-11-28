@@ -1,0 +1,16 @@
+{
+  "name": "HANDOVER — Smart Campus Room Assistant",
+  "short_name": "HANDOVER",
+  "description": "Board-authoritative campus room handover & doorway desk check (AAU Klagenfurt / PSOC Edge E84)",
+  "start_url": "./index.html?room=Z.2.11b",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

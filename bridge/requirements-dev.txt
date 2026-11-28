@@ -1,0 +1,3 @@
+# Dev/test only (not needed on the Live Lab PC)
+-r requirements.txt
+pytest==9.2.0

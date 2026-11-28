@@ -1,0 +1,12 @@
+# HANDOVER backend - pinned (installed into the shared ..\.venv)
+fastapi==0.165.0
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.54.0
+websockets==17.4
+python-dotenv==1.2.4
+# tests
+pytest==9.2.0
+pytest-timeout==2.4.0
+httpx==0.29.0
+httpx2==2.16.2

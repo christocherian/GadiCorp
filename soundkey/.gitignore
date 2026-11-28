@@ -1,0 +1,14 @@
+# The generated room-key header contains the SECRET key: never commit it (anywhere).
+sk_room_key.h
+c/generated/
+.env
+
+# Generated test data / build outputs (regenerate: python -m soundkey.py.gen_vectors)
+c/test/wav/
+c/test/out/
+*.wav
+*.pcm
+*.exe
+*.o
+__pycache__/
+.pytest_cache/

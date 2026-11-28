@@ -1,0 +1,6 @@
+Hey @Mohankrishna @Rithick @Arjun 👋 two quick ones for challenge 01:
+
+1. Does the Live Lab remote PC have internet access, so a script there could forward the board's data to our own server?
+2. Presentation day: do we demo live through the Live Lab, and how do we get a board slot for it?
+
+Thanks a lot! 🙏

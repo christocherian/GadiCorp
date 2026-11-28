@@ -1,0 +1,11 @@
+{
+  "vendor_files": 65,
+  "modified": [
+    "proj_cm55/Makefile",
+    "proj_cm55/source/inference_task.c",
+    "proj_cm55/source/lcd_task.c",
+    "proj_cm55/source/main.c"
+  ],
+  "boot_and_security": "byte-identical to official zip",
+  "official_zip_sha256": "cb10088e10c59df858cc3822b34ed047069ff818795572fbc70af4618aa9dad3"
+}

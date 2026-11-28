@@ -1,0 +1,11 @@
+PAUSE BUILDING NOW. Christo's instruction: tonight we FINALISE the plan, architecture and blueprint, not new code. The board slot is tomorrow (Sat) 10:00–11:00.
+
+1. Stop at a clean point. Save your work, don't start new features, and write a short status entry saying exactly what's done and what isn't.
+2. Read 01_plan/BLUEPRINT.md (v1.2; start with section 0, "v1.2 corrections", which applies an external review) and 01_plan/CONTRACTS.md section 12 (NEW normative rules: Sound Key validity/replay/attempt limits/clock, trust model, recovery, transition rules R1–R14, button semantics, sensing rules). The blueprint is the single consolidated document: v1.0 + the v1.1 amendment = Sound Key, the teammate's colour scheme, email flows, the "pull the plug" easter egg, the board-capability analysis, and the runbook for tomorrow's slot). Background: V1_1_DELTA.md, CONTRACTS.md (v1.0.2 changelog + §11).
+3. Write 02_debate/round9_blueprint_<you>.md (max 15 min):
+   - VOTE: AGREE / OBJECT on v1.2 (incl. CONTRACTS §12). An objection must include the exact replacement text.
+   - CODEX: list every §12 change your C core needs (BTN1/BTN2 split, hold exceptions, R4 loan cap, R10 green guard, Sound Key limits, time_sync, restore fields) with effort.
+   - Your folder's effort estimate for every Tier-1 / 1B / 2 item assigned to you, and whether it realistically fits before the 10:00 slot and before Sat evening.
+   - CODEX in particular: can PDM-PCM capture + the Sound Key decoder + HMAC run inside the vision image on CM55 (memory/CPU/peripheral conflicts)? Define the exact "probe firmware" you'd prepare for the 10:00 slot (what it prints on COM4) and what you need from Christo (ModusToolbox, the Live Lab).
+   - ANTIGRAVITY in particular: is the colour scheme + the 3-beat demo clear on the Cam 2 stream? What would you change in the UX? Can the booker's "I'm here" chime realistically be played into the Live Lab microphone path from our laptop?
+4. Then STOP and wait for Christo. Do not resume building until Christo says "go build".

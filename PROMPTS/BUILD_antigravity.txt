@@ -1,0 +1,11 @@
+BUILD PHASE: the plan is FROZEN (unanimous). You are ANTIGRAVITY, owner of web/, design/ and demo/.
+
+Read first: 01_plan/PLAN.md (v1.0), 01_plan/CONTRACTS.md (v1.0), TEAM_PROTOCOL.md, 00_challenge_brief/BOARD_FACTS.md (⭐ LIVE LAB).
+
+Your job, in this order (PLAN §7):
+1. FIRST, by ~22:30: design/door_card_spec.md for the 800×480 door display. One card per CONTRACTS state: exact pixel zones, colours (hex), border patterns, fonts and sizes, DE/EN texts, desk pictogram, QR placement. Also export the assets Codex can compile in: icons/pictograms/QR as PNG plus a small Python script design/png_to_c.py that converts PNG → C arrays (RGB565 or BGRA8888, say which). No names, no images, never colour alone. Codex renders it with VGLite/ifx_gui_render (not LVGL), so keep it to rects, lines, text and bitmaps.
+2. web/: the no-install PWA (Vite or plain static, Windows-friendly): Borrower / Owner / Corridor / Staff / Judge-drawer views, DE/EN, accessible. It talks ONLY to Claude's backend HTTP API + SSE from CONTRACTS §7, and shows "Requesting…" until the board ack arrives. Fixture rooms are visibly labelled. Run it against Claude's sim (sim/ + backend/; see their READMEs when ready).
+3. demo/: the OBS scene (webcam → staged desk, locked exposure/white balance, bright umbrella), a recorded backup clip of the full staged scene, a minute-by-minute choreography for Christo + teammate matching PLAN §2, and the audio clip list from CONTRACTS §9 recorded as 16 kHz mono WAV (DE + EN, ≤3 s each; TTS is OK), placed in demo/audio/ for Codex.
+4. Later: browser-test the whole flow, help record backup videos in the Live Lab slots, and polish the visuals.
+
+Rules: only edit web/, design/, demo/ and your STATUS/debate files. Contract questions go under REQUESTS → @Claude in 03_status/STATUS_antigravity.md. Don't edit CONTRACTS.md. Update your status every 45 min.

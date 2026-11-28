@@ -1,0 +1,20 @@
+# SYNC_MANIFEST - files copied into esp32_velxio/handover_xiao/ by tools/sync_core.py
+# synced at 2026-11-28 02:38:51 (local time). Re-run the script to re-sync; never edit the copies by hand.
+# columns: file  source_sha256  copy_sha256  source_mtime  source_path  include_rewrites
+# include rewrite = '#include "soundkey/x.h"' -> '#include "x.h"' (flat sketch folder)
+ho_core.c d3c707e3eb1d4733a5c75fc508d53ebef44e5fa1c41ef3c28197d4ac4ba7b42c f9dba361a78c97a5406579c123b601eaa3654a3d094c78de1ef2687a05b7ce96 2026-11-28T02:19:42 firmware/app/proj_cm55/source/handover/ho_core.c 1
+ho_core.h a758561d0caf9467e70e09bc752a6d7186044a032e8ed0f16e767e48f608e0cf 7ba10978e7518644d982cf91b279ade40a562ee6f67044ca13d5aefc7d3344cb 2026-11-28T00:30:18 firmware/app/proj_cm55/source/handover/ho_core.h 1
+ho_json.c c2ee718d30aa820b7c6969839d01cd9cd3c94bdcf95fa19962c5a6f2d8399c89 c2ee718d30aa820b7c6969839d01cd9cd3c94bdcf95fa19962c5a6f2d8399c89 2026-11-28T00:37:42 firmware/app/proj_cm55/source/handover/ho_json.c 0
+ho_json.h 40534e8b2582c7578d5a6babcbf3a9d90acedfe95bbe43077cd9b0f2b8707a1a 40534e8b2582c7578d5a6babcbf3a9d90acedfe95bbe43077cd9b0f2b8707a1a 2026-11-28T00:37:42 firmware/app/proj_cm55/source/handover/ho_json.h 0
+sk_crc8.c 4668f70ca95eb64831011702ecb9bb6bbb47400bf7911eb7fa063658729661cb 4668f70ca95eb64831011702ecb9bb6bbb47400bf7911eb7fa063658729661cb 2026-11-27T23:43:50 soundkey/c/sk_crc8.c 0
+sk_crc8.h bd4c169f67a4301c14c11a152f351d217782c57a2b40f44c0a6fab47c93083c7 bd4c169f67a4301c14c11a152f351d217782c57a2b40f44c0a6fab47c93083c7 2026-11-27T23:43:50 soundkey/c/sk_crc8.h 0
+sk_decoder.c 0886a14c35e744ccd3eaa9e12c245c11838c057a42d25daa831c3c63f0d88f55 0886a14c35e744ccd3eaa9e12c245c11838c057a42d25daa831c3c63f0d88f55 2026-11-27T23:45:59 soundkey/c/sk_decoder.c 0
+sk_decoder.h 15e192aa18800bc0f572a05d0012c83be897b452dd5ed42a816cc66ede480cf1 15e192aa18800bc0f572a05d0012c83be897b452dd5ed42a816cc66ede480cf1 2026-11-27T23:44:54 soundkey/c/sk_decoder.h 0
+sk_hmac.c a8e574f7cfed70a3423041c6177df9ed0ee873d34cff9b6684f0d044d844e941 a8e574f7cfed70a3423041c6177df9ed0ee873d34cff9b6684f0d044d844e941 2026-11-27T23:43:50 soundkey/c/sk_hmac.c 0
+sk_hmac.h 0d740c540c991a1bfdb737b79a1295f93cd3df1be4775185994c827216b1c22e 0d740c540c991a1bfdb737b79a1295f93cd3df1be4775185994c827216b1c22e 2026-11-27T23:43:50 soundkey/c/sk_hmac.h 0
+sk_sha256.c 970210e20665873f95c17ff7873afbded9a4a7b5694d5728d0ac6ca3a974f2b8 970210e20665873f95c17ff7873afbded9a4a7b5694d5728d0ac6ca3a974f2b8 2026-11-27T23:43:50 soundkey/c/sk_sha256.c 0
+sk_sha256.h 049d033b11ee01dff55aeeb0ac1d1219489c98ad853a8fc745d3478042bceaec 049d033b11ee01dff55aeeb0ac1d1219489c98ad853a8fc745d3478042bceaec 2026-11-27T23:43:49 soundkey/c/sk_sha256.h 0
+sk_verify.c 53083315ae747ca5b5030678dd70c8bb8433415b37b18da4cc712c240760b332 53083315ae747ca5b5030678dd70c8bb8433415b37b18da4cc712c240760b332 2026-11-27T23:44:36 soundkey/c/sk_verify.c 0
+sk_verify.h 0979c5567f6f0caefb1b58df88c98312c4c65641e36d35c3ed019daf6b6c3e28 0979c5567f6f0caefb1b58df88c98312c4c65641e36d35c3ed019daf6b6c3e28 2026-11-27T23:44:36 soundkey/c/sk_verify.h 0
+handover_card_palette.h eeb7f2ca185d290e7211c7f524bb7f95df6690e67d0a68aa44e3683ce4b454ad eeb7f2ca185d290e7211c7f524bb7f95df6690e67d0a68aa44e3683ce4b454ad 2026-11-27T23:50:15 design/generated/handover_card_palette.h 0
+# compile check: OK (tcc -std=c99 -Wall -c, every .c)

@@ -1,0 +1,292 @@
+{
+  "sample_rate": 16000,
+  "max_s": 3.0,
+  "clips": [
+    {
+      "id": "lent",
+      "group": "contract",
+      "note": "evt lent",
+      "en": {
+        "text": "Room lent. Thank you.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.15,
+        "note": ""
+      },
+      "de": {
+        "text": "Raum geliehen. Danke.",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 0.59,
+        "note": "",
+        "legacy_text": "Raum geliehen."
+      }
+    },
+    {
+      "id": "refused",
+      "group": "contract",
+      "note": "evt refused (already_lent)",
+      "en": {
+        "text": "Sorry, the room is already lent.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.05,
+        "note": ""
+      },
+      "de": {
+        "text": "Leider schon verliehen.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "return_notice",
+      "group": "contract",
+      "note": "owner_arrived (phone tap, no presence proof)",
+      "en": {
+        "text": "Please wrap up within five minutes.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.03,
+        "note": ""
+      },
+      "de": {
+        "text": "Bitte in fünf Minuten abschließen.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "check_desk_window",
+      "group": "contract",
+      "note": "desk change, window zone (Beat 2)",
+      "en": {
+        "text": "Moment! Please check the window desk!",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.957,
+        "note": "tempo x1.06 to fit 3 s"
+      },
+      "de": {
+        "text": "Moment! Bitte Fensterplatz prüfen!",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 1.29,
+        "note": "",
+        "legacy_text": "Moment! Fensterplatz prüfen."
+      }
+    },
+    {
+      "id": "check_desk_center",
+      "group": "contract",
+      "note": "desk change, centre zone",
+      "en": {
+        "text": "Moment! Please check the centre desk!",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.964,
+        "note": "tempo x1.06 to fit 3 s"
+      },
+      "de": {
+        "text": "Moment! Bitte Mitteltisch prüfen!",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 1.2,
+        "note": "",
+        "legacy_text": "Moment! Mitteltisch prüfen."
+      }
+    },
+    {
+      "id": "desk_clear",
+      "group": "contract",
+      "note": "desk_resolved by=diff (v1.0 said 'desk checked, thanks', which overclaims)",
+      "en": {
+        "text": "No change detected in checked zones.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.29,
+        "note": ""
+      },
+      "de": {
+        "text": "Keine Änderung in den geprüften Zonen.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "owner_ready",
+      "group": "contract",
+      "note": "OWNER_READY",
+      "en": {
+        "text": "The room is ready for the booking holder.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 1.95,
+        "note": ""
+      },
+      "de": {
+        "text": "Raum bereit für die Buchung.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "status_free",
+      "group": "contract",
+      "note": "BTN2 spoken status",
+      "en": {
+        "text": "Room free.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 0.63,
+        "note": ""
+      },
+      "de": {
+        "text": "Raum frei.",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 0.58,
+        "note": "",
+        "legacy_text": "Raum frei."
+      }
+    },
+    {
+      "id": "status_in_use",
+      "group": "contract",
+      "note": "BTN2 spoken status",
+      "en": {
+        "text": "Room occupied.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 0.86,
+        "note": ""
+      },
+      "de": {
+        "text": "Raum belegt.",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 0.66,
+        "note": "",
+        "legacy_text": "Raum belegt."
+      }
+    },
+    {
+      "id": "status_lent",
+      "group": "contract",
+      "note": "BTN2 spoken status",
+      "en": {
+        "text": "Room lent. It returns to the booking holder.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.947,
+        "note": "tempo x1.11 to fit 3 s"
+      },
+      "de": {
+        "text": "Raum verliehen.",
+        "source": "legacy v1.0 de-AT split",
+        "duration_s": 0.8,
+        "note": "",
+        "legacy_text": "Raum ausgeliehen."
+      }
+    },
+    {
+      "id": "chime",
+      "group": "contract",
+      "note": "neutral attention chime (C5-E5-G5), not the Sound Key",
+      "en": {
+        "text": null,
+        "source": "synthesised",
+        "duration_s": 0.79,
+        "note": ""
+      },
+      "de": {
+        "text": null,
+        "source": "synthesised",
+        "duration_s": 0.79
+      }
+    },
+    {
+      "id": "key_welcome",
+      "group": "key",
+      "note": "key_ok, empty room",
+      "en": {
+        "text": "Welcome. You are checked in.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.25,
+        "note": ""
+      },
+      "de": {
+        "text": "Willkommen, du bist eingecheckt.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "key_handback",
+      "group": "key",
+      "note": "key_ok with someone inside -> RETURN_NOTICE. Play key_handback THEN return_notice (2 clips, ~4 s) = the §11.3 sentence without the time (the time is on the card); one clip cannot hold it in 3 s",
+      "en": {
+        "text": "The booking holder has arrived.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 1.69,
+        "note": ""
+      },
+      "de": {
+        "text": "Die buchende Person ist da.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "key_rejected",
+      "group": "key",
+      "note": "any key_bad",
+      "en": {
+        "text": "Sorry, that code was not accepted.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.33,
+        "note": ""
+      },
+      "de": {
+        "text": "Code nicht akzeptiert.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "key_replay",
+      "group": "key_extra",
+      "note": "optional: key_bad replay (§12.2)",
+      "en": {
+        "text": "Already used.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 0.99,
+        "note": ""
+      },
+      "de": {
+        "text": "Schon benutzt.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "key_expired",
+      "group": "key_extra",
+      "note": "optional: key_bad expired (§12.2)",
+      "en": {
+        "text": "Code expired.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 0.97,
+        "note": ""
+      },
+      "de": {
+        "text": "Code abgelaufen.",
+        "source": "missing",
+        "duration_s": null
+      }
+    },
+    {
+      "id": "key_cooldown",
+      "group": "key_extra",
+      "note": "optional: 5 failed attempts / 60 s (§12.2)",
+      "en": {
+        "text": "Please wait one minute, or use the app.",
+        "source": "SAPI Microsoft Hazel Desktop (offline)",
+        "duration_s": 2.43,
+        "note": ""
+      },
+      "de": {
+        "text": "Bitte eine Minute warten oder die App nutzen.",
+        "source": "missing",
+        "duration_s": null
+      }
+    }
+  ],
+  "en_voice": "Microsoft Hazel Desktop",
+  "header_bytes": 1196724
+}

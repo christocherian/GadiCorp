@@ -1,0 +1,13 @@
+tools/tcc/
+tools/*.zip
+host/out/
+mtb_workspace/
+mtb_shared/
+reports/*_runtime.log
+__pycache__/
+*.pyc
+# secrets / generated at build time: never commit
+sk_room_key.h
+!tests/target_stubs/sk_room_key.h
+ho_build_id.h
+.env

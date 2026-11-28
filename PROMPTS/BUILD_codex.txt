@@ -1,0 +1,16 @@
+BUILD PHASE: the plan is FROZEN (unanimous). You are CODEX, owner of firmware/ and hardware_checks/.
+
+Read first: 01_plan/PLAN.md (v1.0), 01_plan/CONTRACTS.md (v1.0), TEAM_PROTOCOL.md, 00_challenge_brief/EXAMPLES_DIGEST.md (+ its "Corrections / additions"), BOARD_FACTS.md (⭐ LIVE LAB), and your own round5_jury_codex.md acceptance tests.
+
+Your job, in this order (PLAN §7):
+1. firmware/: start from the official zip 00_challenge_brief/infineon_docs/code-examples/machine-learning/mtb-example-psoc-edge-ml-aihub-deploy-vision-release-v1.1.2.zip. Extract it into firmware/ (it's yours). Keep boot/security unchanged, target KIT_PSE84_EVAL_EPC2, GCC Debug/hardfp (or LLVM).
+2. The presence adapter after ml_pipeline_post_process(): stride-aware mask_buffer read with cache invalidation, frame_id, real-time TTL, binary presence only.
+3. UART NDJSON on the CM55 debug UART exactly per CONTRACTS (state 1 Hz + on change, ack, evt; '#' diagnostics; one writer). Cmd parser with the boot/id-cache/high-water/expect_rev order. Session binding per CONTRACTS §0/§4a (unbound at boot, bind_session from the relay; NO EEPROM).
+4. The policy state machine per CONTRACTS (incl. HANDOVER_CHECK, local-hold latch, demo clock only for policy timers), with inject_observation for testing.
+5. The door-card renderer on VGLite/ifx_gui_render from design/door_card_spec.md (Antigravity delivers it). Until then use simple placeholder cards. Keep the stock YUYV conversion/semaphore path intact.
+6. BTN1/BTN2 (P8[3]/P8[7]) and the pot (P15[1]) on CM55.
+7. Freeze this as core: write firmware/releases/<build-id>/ (hex + build info + README restore steps).
+8. Only then the Tier-1B spikes, each in an #ifdef build with a 2-hour cap: desk diff, audio (CM55 single I2C owner), pot dial.
+9. hardware_checks/slot1.md and slot2.md: runnable checklists of S1.1–S1.6 and S2.1–S2.9 with exact commands, expected UART lines and pass/fail boxes.
+
+Rules: only edit firmware/, hardware_checks/ and your STATUS/debate files. If ModusToolbox isn't installed locally, write REQUESTS → @Christo in 03_status/STATUS_codex.md immediately and continue with code + docs. Never fake a build result. Update 03_status/STATUS_codex.md every 45 min. Contract questions go under REQUESTS → @Claude. Don't edit CONTRACTS.md yourself.

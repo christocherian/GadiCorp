@@ -1,0 +1,52 @@
+{
+ "base": "mtb-example-psoc-edge-ml-aihub-deploy-vision v1.1.2",
+ "base_zip_sha256": "cb10088e10c59df858cc3822b34ed047069ff818795572fbc70af4618aa9dad3",
+ "modified": {
+  "proj_cm55/Makefile": {
+   "vendor_sha256": "077ed68f428c68417587054d579c4afa15691b8e31cc5779dd125d968cc14b40",
+   "ours_sha256": "25a85222a7e6c8c3acbc0f8d7c534fc8fdc3da7d75c2f7fa27672bdd49bc1d4f"
+  },
+  "proj_cm55/source/main.c": {
+   "vendor_sha256": "e4a5486876dd0a176bfb63e46a0aa9a062ef0451387c9dc22ebd8d42c561c599",
+   "ours_sha256": "96cd1a77b9c95914a140aad8564affa65b2c3b8efaf4e2df05051bef8b3debde"
+  },
+  "proj_cm55/source/inference_task.c": {
+   "vendor_sha256": "d92f59ac367cf4ae08a285e39ad190ca930ed69781aa48c55ed987a82aa24419",
+   "ours_sha256": "8ff6a925cd4ba8b07417fbe7d3220a164af82c872cb65c377a2e6f40b6888bbf"
+  },
+  "proj_cm55/source/lcd_task.c": {
+   "vendor_sha256": "c1ca7360000bd70510d96c7f5164add47933081634b8fb74ae527488c8772c04",
+   "ours_sha256": "d0a1b338c3db5ed3948cec0d42dbd199fdf830267c6e188da2732faa38f9ccfe"
+  }
+ },
+ "added": {
+  "proj_cm55/source/handover/handover_assets_rgb565.h": "16b1aa65b5d6d146eaf8198699ddbd79f8411f40d8ac36af1a298ef36ffc6056",
+  "proj_cm55/source/handover/handover_card_palette.h": "eeb7f2ca185d290e7211c7f524bb7f95df6690e67d0a68aa44e3683ce4b454ad",
+  "proj_cm55/source/handover/ho_audio.c": "c77910dd19af75ad7831d4b60e04f71cab9e3245ee5582bc66a49c20777a5a36",
+  "proj_cm55/source/handover/ho_audio.h": "ed3f841f302f1e6c3f5be6c06531ea493c61cf7c1e2499604ff1e4a49931e968",
+  "proj_cm55/source/handover/ho_board.c": "9e45310f834845eae54890d10054a66c9492d9b990a3185646c9d24dabfc10c8",
+  "proj_cm55/source/handover/ho_board.h": "67ea3c1790ea6eee9d06fad1069523d684588620cfa236be73ad111a9afd9282",
+  "proj_cm55/source/handover/ho_card.c": "bdac17ef240f1c98a30382e12c5d5aa65e0e271ba1d63180d288cf5fef25653a",
+  "proj_cm55/source/handover/ho_core.c": "d3c707e3eb1d4733a5c75fc508d53ebef44e5fa1c41ef3c28197d4ac4ba7b42c",
+  "proj_cm55/source/handover/ho_core.h": "a758561d0caf9467e70e09bc752a6d7186044a032e8ed0f16e767e48f608e0cf",
+  "proj_cm55/source/handover/ho_json.c": "c2ee718d30aa820b7c6969839d01cd9cd3c94bdcf95fa19962c5a6f2d8399c89",
+  "proj_cm55/source/handover/ho_json.h": "40534e8b2582c7578d5a6babcbf3a9d90acedfe95bbe43077cd9b0f2b8707a1a",
+  "proj_cm55/source/handover/ho_mask.c": "5c3fc72a03bf82dcbc74a851dc10884045f1a502c6568804cf6eb22a2df93500",
+  "proj_cm55/source/handover/ho_mask.h": "325ae12f7d824914a9dba5417c5ed5d02c408f7a3e7ed225f3ec240a7f32b46f",
+  "proj_cm55/source/handover/ho_pdm.c": "32e289a2706708528dee708f765cd128184c806b0c7fc34cea9f6019a7c1cd88",
+  "proj_cm55/source/handover/ho_pdm.h": "6d51f3859eb66dd7c9b9f001032151789e110a94d12cccf8c00608d2cc00e99f",
+  "proj_cm55/source/handover/ho_probe.c": "21084fb3e7f0d4822fda7955810f45a3a88c8867346c72e0ccc52ef86932d8a9",
+  "proj_cm55/source/handover/ho_probe.h": "ac9481462b386ed609d4cf37c3d0705d7f718cff6e8ca7bfcec07a317cdd6a1c",
+  "proj_cm55/source/handover/soundkey/sk_crc8.c": "4668f70ca95eb64831011702ecb9bb6bbb47400bf7911eb7fa063658729661cb",
+  "proj_cm55/source/handover/soundkey/sk_crc8.h": "bd4c169f67a4301c14c11a152f351d217782c57a2b40f44c0a6fab47c93083c7",
+  "proj_cm55/source/handover/soundkey/sk_decoder.c": "0886a14c35e744ccd3eaa9e12c245c11838c057a42d25daa831c3c63f0d88f55",
+  "proj_cm55/source/handover/soundkey/sk_decoder.h": "15e192aa18800bc0f572a05d0012c83be897b452dd5ed42a816cc66ede480cf1",
+  "proj_cm55/source/handover/soundkey/sk_hmac.c": "a8e574f7cfed70a3423041c6177df9ed0ee873d34cff9b6684f0d044d844e941",
+  "proj_cm55/source/handover/soundkey/sk_hmac.h": "0d740c540c991a1bfdb737b79a1295f93cd3df1be4775185994c827216b1c22e",
+  "proj_cm55/source/handover/soundkey/sk_sha256.c": "970210e20665873f95c17ff7873afbded9a4a7b5694d5728d0ac6ca3a974f2b8",
+  "proj_cm55/source/handover/soundkey/sk_sha256.h": "049d033b11ee01dff55aeeb0ac1d1219489c98ad853a8fc745d3478042bceaec",
+  "proj_cm55/source/handover/soundkey/sk_verify.c": "53083315ae747ca5b5030678dd70c8bb8433415b37b18da4cc712c240760b332",
+  "proj_cm55/source/handover/soundkey/sk_verify.h": "0979c5567f6f0caefb1b58df88c98312c4c65641e36d35c3ed019daf6b6c3e28",
+  "proj_cm55/source/handover/soundkey/VERSION.txt": "78b9b2ae1615909372d0b3b8f778968855d082f5486e2f283a95712a07a5168a"
+ }
+}

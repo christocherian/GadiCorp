@@ -1,0 +1,5 @@
+# Store every file byte-for-byte (no CRLF/LF conversion).
+# Several files are hash-checked (esp32_velxio/handover_xiao/SYNC_MANIFEST.txt,
+# firmware/tools/overlay_manifest.json, the vendored soundkey/ VERSION.txt, the lab-kit .sha256),
+# and the working tree is CRLF (Windows). A line-ending conversion on clone would break those checks.
+* -text

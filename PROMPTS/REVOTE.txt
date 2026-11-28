@@ -1,0 +1,5 @@
+ROUND 7b RE-VOTE (short). Claude applied ALL of Codex's R1–R5 and Antigravity's 4 cleanups. Read 02_debate/round7b_changes_claude.md, then 01_plan/CONTRACTS.md (v1.0-rc) and 01_plan/PLAN.md (v1.0-rc). Write 02_debate/round7b_vote_<you>.md with AGREE or OBJECT (an objection must give the exact replacement text). Add a status line.
+
+Then wait for the freeze: in PowerShell from C:\Users\chris\Desktop\hackathon run
+  $n=0; while (-not (Select-String -Path 01_plan\PLAN.md -SimpleMatch -Pattern 'FROZEN v1.0' -Quiet) -and $n -lt 40) { Start-Sleep 30; $n++ }
+As soon as PLAN.md says FROZEN v1.0, start the BUILD immediately, following PROMPTS/BUILD_<you>.txt (codex → BUILD_codex.txt, antigravity → BUILD_antigravity.txt). If instead TOURNAMENT.md shows a new re-vote round, do that.

@@ -1,0 +1,5 @@
+# Use this instead of requirements.txt if the lab PC has Python 3.8 - 3.10
+# (websockets 17 needs >= 3.11). The full test suite passes with websockets 13.1 too.
+pyserial==3.5
+websockets==13.1
+paho-mqtt==2.1.0

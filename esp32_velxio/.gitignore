@@ -1,0 +1,7 @@
+# generated / local only
+tests/out/
+velxio_bundle/
+__pycache__/
+# the secret Sound Key room key header (soundkey/gen_key_header.py); never commit
+handover_xiao/sk_room_key.h
+sk_room_key.h

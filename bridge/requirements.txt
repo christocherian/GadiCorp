@@ -1,0 +1,5 @@
+# Runtime deps of serial_bridge.py (Python >= 3.11). Tested: Python 3.12.10 on Windows 11.
+pyserial==3.5
+websockets==17.4
+# only needed for --mqtt (the Velxio ESP32-S3 target); --serial/--tcp/--probe work without it
+paho-mqtt==2.1.0
