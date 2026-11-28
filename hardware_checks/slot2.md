@@ -2,7 +2,9 @@
 
 **Every gate is NOT VERIFIED ON HARDWARE.** Start from the Slot-1 results: build the image with the switches Slot 1 justified, e.g.
 ```powershell
-Set-Location $HOME\Desktop\handover
+$K = "$HOME\Desktop\handover"; Set-Location $K; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force   # in the modus-shell -> powershell window
+$HO = "<the Handover copy from Slot 1; if the lab PC was reset, redo slot1.md B (unpack, copy, overlay) first>"
+$s = Read-Host 'SOUNDKEY_ROOM_KEY_HEX' -AsSecureString; $env:SOUNDKEY_ROOM_KEY_HEX = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))   # only for -RoomKey env; typed by Christo, shown as ***
 # camera + desk proven in Slot 1, mic 1 = left channel, the backend's room key from .env (or -RoomKey test, labelled):
 .\firmware\build_target.ps1 -ProjectPath $HO -RoomKey env -HoDefines "HO_MASK_VALIDATED=1 HO_DESK_ENABLED=1 HO_AUDIO_PDM=1 HO_PDM_MIC=0 HO_DESK_THRESHOLD=<n> HO_MASK_MIN_PIXELS=<n>" -Program
 ```

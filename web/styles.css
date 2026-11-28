@@ -250,7 +250,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 [role="tab"]:hover { background: var(--bg-elevated); }
 [role="tab"][aria-selected="true"] { color: #fff; background: var(--bg-elevated); }
-[role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 4px; background: #38bdf8; }
+[role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; border-block-end: 4px solid #38bdf8; }   /* a border survives Windows Forced Colors */
 .badge-count { display: inline-block; min-inline-size: 1.4rem; padding: 0 0.35rem; border-radius: 999px; background: #facc15; color: var(--ink); font-size: 0.8rem; }
 .panel-inner { padding: 1rem clamp(0.75rem, 2vw, 1.25rem) 1.25rem; display: flex; flex-direction: column; gap: 0.9rem; }
 .panel-heading { margin: 0; font-size: 1.3rem; }

@@ -13,7 +13,7 @@ INFO:     127.0.0.1:58673 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK
 INFO:     127.0.0.1:58674 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK
 INFO:     127.0.0.1:58675 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK
 INFO:     127.0.0.1:58679 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58680 - "WebSocket /ws/bridge?token=native-stack-local-bridge-token" [accepted]
+INFO:     127.0.0.1:58680 - "WebSocket /ws/bridge?token=REDACTED" [accepted]
 INFO:     connection open
 INFO:     127.0.0.1:58681 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK
 INFO:     127.0.0.1:58682 - "GET /api/rooms/Z.2.11b HTTP/1.1" 200 OK

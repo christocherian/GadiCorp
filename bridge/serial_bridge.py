@@ -1411,11 +1411,14 @@ def http_probe(url: str, use_proxy: bool = True, timeout: float = 10.0) -> dict:
 async def ws_probe(url: str, use_proxy: bool = True, pings: int = 3, timeout: float = 10.0,
                    token: str | None = None, token_in_url: bool = False) -> dict:
     """One WebSocket connect (handshake time) + `pings` ping/pong round trips. Sends no data frame."""
-    from websockets.asyncio.client import connect
-    from websockets.exceptions import InvalidStatus
-
     url, auth = ws_target(url, token, token_in_url)
     r: dict = {"url": url, "ok": False, "reachable": False, "rtt_ms": []}
+    try:
+        from websockets.asyncio.client import connect
+        from websockets.exceptions import InvalidStatus
+    except ImportError as e:   # offline lab PC: pip failed; still run the [BOARD] listen below
+        r["error"] = f"websockets >= 13 not installed ({e}); python -m pip install -r requirements.txt"
+        return r
     kwargs = dict(open_timeout=timeout, ping_interval=None, close_timeout=2, max_size=2 ** 20)
     kwargs.update(auth)
     kwargs.update(_ws_proxy_kwargs(connect, url, use_proxy))

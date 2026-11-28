@@ -49,19 +49,27 @@ def main():
     with zipfile.ZipFile(ARCHIVE, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in files:
             z.write(path, path.relative_to(ROOT).as_posix())
+        # offline lab PC: pure-Python pyserial 3.5 (BSD-3-Clause) beside probe.py and serial_bridge.py; the
+        # script's own folder is on sys.path, so `import serial` works without pip / internet
+        site = ROOT / '.venv' / 'Lib' / 'site-packages'
+        vendored = sorted((site / 'serial').rglob('*.py'))
+        assert len(vendored) >= 20 and (site / 'pyserial-3.5.dist-info').is_dir(), 'pyserial 3.5 missing from .venv'
+        for p in vendored:
+            for dest in ('hardware_checks', 'bridge'):
+                z.write(p, f'{dest}/{p.relative_to(site).as_posix()}')
         z.writestr('READ_FIRST.txt',
                    f'HANDOVER Live Lab source kit, CONTRACTS v1.2, built {stamp}. SOURCE ONLY: no Arm hex, nothing\n'
                    'here has run on the board yet. No secrets inside (no room key, no tokens).\n\n'
                    '1. Extract to C:\\Users\\<you>\\Desktop\\handover (keep the folder layout).\n'
                    '2. Open hardware_checks\\slot1.md and follow it top to bottom (copy-paste PowerShell).\n'
-                   '   Build route A (no internet needed): tools\\apply_overlay.ps1 onto the lab\'s stock\n'
-                   '   ml-aihub-deploy-vision project, then build_target.ps1. Route B: Project Creator import.\n'
+                   '   Build route A (no internet needed): firmware\\tools\\apply_overlay.ps1 onto the lab\'s stock\n'
+                   '   ml-aihub-deploy-vision project, then firmware\\build_target.ps1. Route B: Project Creator import.\n'
                    '3. Probe output: python hardware_checks\\probe.py --port COM4 (close Tera Term first).\n'
                    '4. Audio-path test WAVs: hardware_checks\\slot1_audio\\ (PUBLIC test key only).\n'
                    'Never replay an old boot nonce or a pending command. Export evidence before the slot ends.\n')
     digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
     ARCHIVE.with_suffix('.sha256').write_text(digest + '  ' + ARCHIVE.name + '\n', encoding='ascii')
-    print(f'{ARCHIVE} ({ARCHIVE.stat().st_size / 1e6:.1f} MB, {len(files) + 1} entries)\nSHA256 {digest}')
+    print(f'{ARCHIVE} ({ARCHIVE.stat().st_size / 1e6:.1f} MB, {len(files) + 1 + 2 * len(vendored)} entries)\nSHA256 {digest}')
 
 
 if __name__ == '__main__':

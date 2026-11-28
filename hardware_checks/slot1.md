@@ -29,8 +29,10 @@ Pass: boot log saved.
 $K = "$HOME\Desktop\handover"
 Expand-Archive -Force "$HOME\Downloads\handover-lab-source-kit.zip" $K      # adjust to where the upload landed
 Set-Location $K
-python --version                                      # 3.8+ is fine for probe.py; 3.11+ for the bridge
-python -m pip install pyserial                        # if "No module named serial" later
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force   # this window only; Windows' default 'Restricted' refuses the .ps1 tools
+New-Item -ItemType Directory -Force "$K\hardware_checks\runs" | Out-Null      # for slot1-results.md (probe.py creates it only later)
+python --version                                      # 3.8+ for everything (bridge: requirements.txt needs 3.11+, else requirements-oldpython.txt)
+python -m pip install pyserial                        # optional: the kit carries pyserial 3.5 next to probe.py and serial_bridge.py (works offline)
 
 # 2. find the lab's stock ml-aihub-deploy-vision project (has proj_cm55\source\inference_task.c)
 Get-ChildItem C:\Users -Recurse -Depth 6 -Directory -Filter proj_cm55 -ErrorAction SilentlyContinue |
@@ -42,13 +44,14 @@ $STOCK = "<paste the path from above>"
 $HO = "$(Split-Path $STOCK)\Handover"                 # same workspace folder, so ..\mtb_shared still resolves
 robocopy $STOCK $HO /E /XD build /NFL /NDL /NJH /NJS  # copy without the old build output
 .\firmware\tools\apply_overlay.ps1 -Target $HO -DryRun   # all 4 lines must say "stock v1.1.2"
-.\firmware\tools\apply_overlay.ps1 -Target $HO           # must end with "OVERLAY OK"
+.\firmware\tools\apply_overlay.ps1 -Target $HO           # must print "OVERLAY OK: 4 vendor files replaced, 28 files added" (ignore its "Next:" hint; build with the commands below)
 ```
 If the dry run says `DIFFERENT` for a file, the lab has another example version: do **not** use `-Force` blindly; tell the co-pilot (fallback: route B, Project Creator, below).
 
-Start the **probe build** now (takes minutes; it runs while 8–20 happens). Open the **ModusToolbox shell** (Start → "modus-shell", or the ModusToolbox Eclipse terminal) so `make` is on PATH, then in PowerShell from it:
+Start the **probe build** now (takes minutes; it runs while 8–20 happens). Open the **ModusToolbox shell** (Start → "modus-shell", or the ModusToolbox Eclipse terminal) so `make` is on PATH, type `powershell -ExecutionPolicy Bypass` in it and set the variables again (a new window does not know `$K`/`$STOCK`/`$HO`; use this window for every later build_target.ps1 / probe.py step):
 ```powershell
-Set-Location $K
+$K = "$HOME\Desktop\handover"; $STOCK = "<paste the stock path again>"; $HO = "$(Split-Path $STOCK)\Handover"
+Set-Location $K; Get-Command make                     # must resolve to ...\modus-shell\bin\make.exe
 .\firmware\build_target.ps1 -ProjectPath $HO -RoomKey test -HoDefines "HO_PROBE=1 HO_AUDIO_PDM=1" *> "$K\probe_build.log"
 Select-String -Path "$K\probe_build.log" -Pattern "build_id=|error|hex:|done:" | Select-Object -First 40
 ```
@@ -63,7 +66,7 @@ Route B (only if A is impossible and the PC has internet): ModusToolbox **Projec
 
 ---
 ## Minute 8–20 · flash the stock ml-aihub-deploy-vision (Christo + Codex)
-Use the lab's own route for the stock example (Live Lab "Deploy Vision" demo if offered, or in the ModusToolbox shell):
+Use the lab's own route for the stock example (Live Lab "Deploy Vision" demo if offered, or in a SECOND modus-shell -> `powershell`, since the first one is busy with the probe build; there first `$STOCK = "<stock path>"`):
 ```powershell
 make -C "$STOCK" program TOOLCHAIN=GCC_ARM CONFIG=Debug          # the untouched stock project
 ```
@@ -80,7 +83,7 @@ Select-String -Path "$K\probe_program.log" -Pattern "build_id=|done:|error" | Se
 ```powershell
 python hardware_checks\probe.py --port COM4 --seconds 240
 ```
-Expected at boot: `# HANDOVER build=HO-…-probe-audio_pdm-have_room_key-TESTKEY contract=v1.2 mask_validated=0 desk=0 pdm=1 probe=1 demo=1 key_fp=…`, then `evt boot` + `state CHECKING` with `"boot":"unbound"`, a state frame every second, and `#P {"p":"frame",…}` lines.
+Expected at boot: `# HANDOVER build=HO-…-probe-audio_pdm-have_room_key-TESTKEY contract=v1.2 mask_validated=0 desk=0 pdm=1 probe=1 demo=1 key_fp=…` (key_fp=e5bc96ea = the PUBLIC test key), then `  evt boot {}`, a `CHECKING … presence=unknown frame=… mask=None …` line every second (`"boot":"unbound"` is only in the .ndjson; `mask=None` is correct while mask_validated=0), and `  #P frame …` / `  #P tone …` lines (max 1/s each; every `#P key`).
 Scene sequence (call it out loud, ~20 s each, so the log can be split): **empty → person sits → empty → umbrella on the window desk → umbrella off → light change if possible (lamp on/off)**.
 At the end the probe prints its summary. Pass (all three):
 - `probe frames: N … fps; frame_id … (monotonic: True)`, with N > 0;
@@ -111,8 +114,8 @@ Pass: the probe prints `reachable … YES` or `NO`, plus the board heartbeats it
 ---
 ## Minute 52–58 · evidence export (all)
 ```powershell
-$E = "$K\hardware_checks\slot1"; New-Item -ItemType Directory -Force $E | Out-Null
-Copy-Item "$K\hardware_checks\runs\*.ndjson", "$K\*.log", "$HOME\Desktop\slot1_boot.log" $E -ErrorAction SilentlyContinue
+Set-Location $K; $E = "$K\hardware_checks\slot1"; New-Item -ItemType Directory -Force $E | Out-Null
+Copy-Item "$K\hardware_checks\runs\*.ndjson", "$K\hardware_checks\runs\slot1-results.md", "$K\*.log", "$K\bridge\logs\*.log", "$HOME\Desktop\slot1_boot.log" $E -ErrorAction SilentlyContinue
 Copy-Item "$K\firmware\reports\target_*.log" $E -ErrorAction SilentlyContinue
 Get-ChildItem -Path "$HO" -Recurse -Filter *.hex -File | Where-Object LastWriteTime -gt (Get-Date).AddHours(-1) | Copy-Item -Destination $E
 Get-ChildItem $E | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize | Out-File "$E\SHA256SUMS.txt"

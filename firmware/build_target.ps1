@@ -59,13 +59,20 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 $log = "$logs/target_$stamp.log"
 "build_id=$buildId project=$project HO_DEFINES=$($defs -join ' ') room_key=$RoomKey" | Tee-Object -FilePath $log
 $hoDefs = "HO_DEFINES=$($defs -join ' ')"
-& $MakeExe -C $project build TARGET=$Target TOOLCHAIN=GCC_ARM CONFIG=Debug VFP_SELECT=hardfp $hoDefs 2>&1 | Tee-Object -FilePath $log -Append
-if ($LASTEXITCODE -ne 0) { throw "Target build failed; see $log" }
+# Windows PowerShell 5.1: with 'Stop', the first stderr line of make (a gcc warning, OpenOCD's log) would abort
+# the build, so native output is captured under 'Continue' and the exit code decides. VFP_SELECT is NOT passed:
+# proj_cm55/Makefile sets hardfp itself, and a command-line value would also force it onto both CM33 projects.
+$ErrorActionPreference = 'Continue'
+& $MakeExe -C $project build TARGET=$Target TOOLCHAIN=GCC_ARM CONFIG=Debug $hoDefs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+$rc = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
+if ($rc -ne 0) { throw "Target build failed (exit $rc); see $log" }
 Get-ChildItem -Path $project -Recurse -Filter *.hex -File -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-30) } |
     ForEach-Object { "hex: $($_.FullName) sha256=$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)" } | Tee-Object -FilePath $log -Append
 if ($Program) {
-    & $MakeExe -C $project program TARGET=$Target TOOLCHAIN=GCC_ARM CONFIG=Debug VFP_SELECT=hardfp $hoDefs 2>&1 | Tee-Object -FilePath $log -Append
-    if ($LASTEXITCODE -ne 0) { throw "Programming failed; see $log" }
+    $ErrorActionPreference = 'Continue'
+    & $MakeExe -C $project program TARGET=$Target TOOLCHAIN=GCC_ARM CONFIG=Debug $hoDefs 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log -Append
+    $rc = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
+    if ($rc -ne 0) { throw "Programming failed (exit $rc); see $log" }
 }
 "done: build_id=$buildId (it must appear in the boot line '# HANDOVER build=$buildId ...')" | Tee-Object -FilePath $log -Append

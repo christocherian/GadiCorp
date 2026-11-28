@@ -1,16 +1,16 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.4 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.5 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.4";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.4";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.5";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.5";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.4";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.4";
+} from "./model.js?v=1.2.5";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.5";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
@@ -600,7 +600,9 @@ function renderStaff() {
       el("span", {}, el("strong", { class: "mono", text: n.kind || "notice" }), " · ",
         n[`text_${S.lang}`] || n.text_en || n.text || "", " · ", clockTime(n.created_ms || Date.now()))));
   }
-  $("btn-restore").disabled = MOCK || Boolean(S.pending) || !api.hasToken("director");
+  // a manual restore only makes sense while the board is CHECKING (after a reset); elsewhere a mis-click
+  // would put a red error banner on every connected device, phones on stage included
+  $("btn-restore").disabled = MOCK || Boolean(S.pending) || !api.hasToken("director") || b.state !== "CHECKING";
 
   $("hold-status").textContent = b.local_hold ? t("holdActive") : t("holdNone");
 
@@ -884,7 +886,7 @@ function onEvt(evt) {
   if (S.view === "staff") renderStaff();
 }
 
-function onNotice(n) {
+function onNotice(n, replayed = false) {
   if (!n || typeof n !== "object") return;
   S.notices.push(n);
   if (S.notices.length > 50) S.notices.shift();
@@ -894,7 +896,7 @@ function onNotice(n) {
     S.restoredLogAt = m ? m[1] : null;
   }
   logEvent("notice", `${n.kind}: ${n[`text_${S.lang}`] || n.text_en || ""}`, null, null);
-  if (n.kind === "restore_failed" || n.kind === "writeback_conflict" || n.kind === "writeback_reverted") {
+  if (!replayed && (n.kind === "restore_failed" || n.kind === "writeback_conflict" || n.kind === "writeback_reverted")) {
     showFeedback(false, n.kind, n[`text_${S.lang}`] || n.text_en || "");
   }
   if (S.view === "staff") renderStaff();
@@ -1022,7 +1024,10 @@ function initTabs() {
 }
 
 function lightDismiss(dlg) {
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  // close only when the press also started on the backdrop: a text selection dragged out of an input must not close it
+  let downOnBackdrop = false;
+  dlg.addEventListener("pointerdown", (e) => { downOnBackdrop = e.target === dlg; });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg && downOnBackdrop) dlg.close(); downOnBackdrop = false; });
 }
 
 function initDialogs() {
@@ -1168,7 +1173,7 @@ async function bootstrap() {
   await refreshRooms();
   refreshMetrics();
   const notices = await api.fetchNotices();
-  if (Array.isArray(notices) && !S.notices.length) for (const n of notices.slice().reverse()) onNotice(n);
+  if (Array.isArray(notices) && !S.notices.length) for (const n of notices.slice().reverse()) onNotice(n, true);   // replayed: list only, no banner
   if (!sseBound) {
     api.on("status", ({ state }) => { S.sse = state === "connected" ? "connected" : "error"; renderDoor(); });
     api.on("state", onState);

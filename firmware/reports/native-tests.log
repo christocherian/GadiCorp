@@ -22,10 +22,10 @@ PASS: 96/96 board-source compiles (32 switch combinations x 3 files) against STU
 == sim test-suite (T1-T25, R1-R14, TCP) against the C core
 ........................................................................ [ 76%]
 ......................                                                   [100%]
-94 passed in 60.61s (0:01:00)
+94 passed in 60.65s (0:01:00)
 == Sound Key in the C path (vectors, WAVs, T25, Slot-1 probe pipeline)
 ..........................................................               [100%]
-58 passed in 3.91s
+58 passed in 3.95s
 == host CLI: malformed frames + TCP probe
 PASS: 2014 malformed lines; independent JSON parsing, strictly increasing seq, frames <= 768 B
 PASS: C engine -> localhost TCP -> probe.py --policy  (SIMULATOR, no board claim)

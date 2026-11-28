@@ -24,6 +24,13 @@ $src = Join-Path $fw 'app'
 $t = (Resolve-Path $Target).Path
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'overlay_manifest.json') | ConvertFrom-Json
 function Get-Sha([string]$p) { if (Test-Path -LiteralPath $p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() } else { 'missing' } }
+# the same file checked out with CRLF (git core.autocrlf=true) still counts as stock: hash it with CRLF -> LF
+function Get-ShaLf([string]$p) {
+    if (-not (Test-Path -LiteralPath $p)) { return 'missing' }
+    $enc = [Text.Encoding]::GetEncoding(28591)
+    $b = $enc.GetBytes($enc.GetString([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $p).Path)).Replace("`r`n", "`n"))
+    -join ([Security.Cryptography.SHA256]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('x2') })
+}
 
 if ($Restore) {
     $b = (Resolve-Path $Restore).Path
@@ -50,7 +57,8 @@ foreach ($need in @('proj_cm55/Makefile', 'proj_cm55/source/inference_task.c', '
 $bad = @()
 foreach ($p in $manifest.modified.PSObject.Properties) {
     $now = Get-Sha (Join-Path $t $p.Name)
-    $state = if ($now -eq $p.Value.vendor_sha256) { 'stock v1.1.2' } elseif ($now -eq $p.Value.ours_sha256) { 'already HANDOVER' } else { $bad += $p.Name; 'DIFFERENT' }
+    $state = if ($now -eq $p.Value.vendor_sha256) { 'stock v1.1.2' } elseif ($now -eq $p.Value.ours_sha256) { 'already HANDOVER' }
+             elseif ((Get-ShaLf (Join-Path $t $p.Name)) -eq $p.Value.vendor_sha256) { 'stock v1.1.2 (CRLF checkout)' } else { $bad += $p.Name; 'DIFFERENT' }
     "{0,-36} {1}" -f $p.Name, $state
 }
 if ($bad.Count -and -not $Force) { throw "These files are neither stock v1.1.2 nor ours: $($bad -join ', '). Different example version? Compare first; -Force overrides." }
@@ -74,4 +82,4 @@ foreach ($p in $manifest.modified.PSObject.Properties) { if ((Get-Sha (Join-Path
 foreach ($p in $manifest.added.PSObject.Properties) { if ((Get-Sha (Join-Path $t $p.Name)) -ne $p.Value) { "VERIFY FAIL $($p.Name)"; $errors++ } }
 if ($errors) { throw "$errors files did not verify after the copy" }
 "OVERLAY OK: $($manifest.modified.PSObject.Properties.Name.Count) vendor files replaced, $(@($manifest.added.PSObject.Properties).Count) files added; backup in $backup"
-"Next: ./firmware/build_target.ps1 -ProjectPath `"$t`" -HoDefines `"HO_PROBE=1 HO_AUDIO_PDM=1`""
+"Next (modus-shell PowerShell, see hardware_checks\slot1.md): ./firmware/build_target.ps1 -ProjectPath `"$t`" -RoomKey <test|env> -HoDefines `"HO_PROBE=1 HO_AUDIO_PDM=1`""

@@ -1,10 +1,10 @@
-# Morning report for Christo (Sat 28 Nov 2026, final update ~05:40)
+# Morning report for Christo (Sat 28 Nov 2026, final update ~06:30)
 
 ## The short version
-- **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, the pitch, and a second board target for Velxio. I re-ran all of it myself after the last change (Sat 28 Nov 05:19–05:32, numbers below).
+- **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, the pitch, and a second board target for Velxio. I re-ran all of it myself after the last change (Sat 28 Nov 06:10–06:24, numbers below).
 - **Nothing has run on real hardware yet.** No E84 build, no flash, no Velxio run. Your 10:00 Live Lab slot is the first time the board code meets the board, so expect build errors, and treat each error as a result (copy the text, take the fallback, keep the time boxes).
-- **New since 03:20:** the Velxio sketch now **compiles on Velxio's own cloud compiler** (0 errors, 0 warnings), a rule gap (R11) is fixed in both policy cores, `pitch/` is rewritten to v1.2 and passes, Antigravity's QA fixes are applied, and an independent review of all of tonight's changes confirmed 41 findings, all applied. The lab kit was re-packed afterwards, so **its hash is new** (below).
-- **Git:** branch `main`, 2 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
+- **New since 03:20:** the Velxio sketch now **compiles on Velxio's own cloud compiler** (0 errors, 0 warnings), a rule gap (R11) is fixed in both policy cores, `pitch/` is rewritten to v1.2 and passes, Antigravity's QA fixes are applied, and an independent review of all of tonight's changes confirmed 41 findings, all applied. A last read-only check (06:00) walked your 10:00 runbook against the kit and found 12 real problems, incl. one blocker: `build_target.ps1` would have died on the first compiler warning under Windows PowerShell 5.1. All are fixed and tested. The lab kit was re-packed afterwards, so **its hash is new** (below).
+- **Git:** branch `main`, 3 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
 
 ## What was built overnight
 | Part | What it does now |
@@ -29,9 +29,22 @@
    - **Stale kit:** the lab kit was stale (old door card inside), which is why it was re-packed.
    - **Desk hint:** the release hint no longer claims a desk check when there is no desk baseline (new sim test, Python and C).
    - **"On my way":** the button is disabled once the extension can no longer change anything.
-6. **Docs:** CONTRACTS §12.9 (v1.2.1 clarifications: what the tested code actually does), POLICY_SPEC, QUALIFICATION, both READMEs, and the web cache tokens bumped to `?v=1.2.4`.
+6. **Docs:** CONTRACTS §12.9 (v1.2.1 clarifications: what the tested code actually does), POLICY_SPEC, QUALIFICATION, both READMEs, and the web cache tokens bumped (now `?v=1.2.5`).
+7. **Final check of the 10:00 runbook (06:00):** a read-only walk of `hardware_checks/slot1.md`, using only the unpacked kit, with a skeptic re-checking each finding. Fixed in the kit:
+   - **Blocker:** `build_target.ps1` stopped on the first stderr line under Windows PowerShell 5.1, so any gcc warning would end the build and `-Program` would always fail on OpenOCD's log. Now the exit code decides (tested in PS 5.1 with a fake `make`: a warning finishes the build, a real error stops with "exit 2", OpenOCD output is logged). It also no longer passes `VFP_SELECT=hardfp` on the command line, which would have forced hard-float onto both CM33 boot projects. CM55 stays hardfp through its own Makefile, as in the stock build.
+   - **slot1.md:**
+     - the modus-shell window re-sets `$K`/`$STOCK`/`$HO`: a new window doesn't know them;
+     - `Set-ExecutionPolicy -Scope Process Bypass`, because Windows' default refuses `.ps1` files;
+     - the evidence block `cd`s back to `$K` and also copies `slot1-results.md` and the bridge probe log;
+     - the stock flash runs in a second modus-shell;
+     - the expected probe output now matches what probe.py prints.
+   - **probe.py** now prints the live `#P frame` / `#P tone` / `#P key` values (mask %, desk luma, tones) during the scene sequence. Before, they went only to the .ndjson.
+   - **Offline lab PC:** the kit now carries pyserial 3.5 (pure Python) next to probe.py and the bridge, so no `pip install` is needed. The bridge's `--probe` no longer crashes when `websockets` is missing.
+   - **apply_overlay.ps1** accepts a CRLF checkout of the stock project ("stock v1.1.2 (CRLF checkout)"). Its "Next:" hint no longer suggests a keyless build.
+   - **slot2.md** sets `$K`/`$HO` and reads the room key without echoing it.
+   - **Web:** the Staff **Restore** button only works while the board is CHECKING (a mis-click elsewhere put a red error banner on every phone). The drawer no longer closes when a text selection is dragged out of it. The active tab stays visible in Windows high-contrast mode.
 
-## Real test results (runs I watched, Sat 28 Nov 05:19–05:32, on the final tree)
+## Real test results (runs I watched, Sat 28 Nov 06:10–06:24, on the final tree)
 | What | Result |
 |---|---|
 | `pytest soundkey` | **71 passed** |
@@ -42,12 +55,14 @@
 | `pytest pitch` | **152 passed, 1 warning** (the warning lists the 21 `[[RESULT]]`/`[[MEASURED]]` slots you fill after the lab slots; on purpose). Was 5 failed at 03:20. |
 | `node web\tests\check_web.mjs` | **43 passed, 0 failed** |
 | `firmware\host\build.ps1` (C core on the PC) | **HOST BUILD + TESTS PASS**: the sim's 94 tests on the C core passed, Sound Key C path 58 passed, pure-C 21/21, 19 door cards, 96/96 board-source stub compiles, 2014 malformed lines rejected, TCP probes PASS, vendor files intact, no room key in the tree. Full log: `firmware\reports\native-tests.log` |
-| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 173.8 s** (05:22–05:25) |
-| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179.5 s** (05:25–05:28) |
-| `esp32_velxio\tools\sync_core.py --check` | **no drift** (the Velxio copy of the C core is the same file) |
+| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 177.4 s (06:14–06:17)** |
+| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179.5 s (06:17–06:20)** |
+| `esp32_velxio\tools\sync_core.py --check` | **no drift** (the Velxio copy of the C core matches the current firmware source; only the `soundkey/` include path is rewritten for the flat sketch folder) |
 | Slot-1 laptop self-check `labtest.py score labtest_10x.wav` | **10/10 decoded, 0 garbled, GO** (05:32) |
-| Lab kit | re-packed 05:30: **`eea3e4b6e3e38079311142631736f02f681f5a13638beae301af1143697bd22d`**, matches the `.sha256` file and `Get-FileHash`. All 127 entries are byte-identical to the tree, and nothing secret is inside. |
-| Route A on a fresh extract of the official v1.1.2 example, using the **kit's own** `apply_overlay.ps1` | dry run "stock v1.1.2" → apply "OVERLAY OK: 4 vendor files replaced, 28 files added", every hash verified → dry run again "already HANDOVER" |
+| Lab kit | re-packed Sat 06:22: **`810d97a07a53f077b49cb0b531e0e4e7c590f9d87c5d031f7a8a7c076cb3b293`**, matches the `.sha256` file and `Get-FileHash`. 183 entries: 126 are byte-identical to the tree, 56 are the vendored pyserial 3.5 files (identical to `.venv`), and `READ_FIRST.txt` is generated by `package_lab.py`. Nothing secret is inside. |
+| Route A on a fresh extract of the official v1.1.2 example, using the **kit's own** `apply_overlay.ps1` | dry run "stock v1.1.2" → apply "OVERLAY OK: 4 vendor files replaced, 28 files added", every hash verified → dry run again "already HANDOVER". The same on a CRLF copy of the stock project: "stock v1.1.2 (CRLF checkout)" → OVERLAY OK |
+| The kit's `build_target.ps1` in Windows PowerShell 5.1 with a fake `make` | a stderr warning: the build goes on to `done:`; a failing make: "Target build failed (exit 2)" with the error in the log; `-Program` with OpenOCD on stderr: logged, `done:` |
+| The kit's `probe.py` on a Python **without** pyserial | `COM99 is busy or missing` (it loads the vendored pyserial; no pip) |
 | Velxio cloud compile of the sketch (velxio.dev, ESP32 core with GCC 14.2) | **0 errors, 0 warnings, 1.04 MB** (Sat night, the third attempt, after 2 fixes). Not run. |
 
 Earlier in the night: the README quick start, run exactly as written, gave `web\tests\smoke_stack.py` **49/49**. The MQTT smoke for the Velxio target passed 19/19 against the real bridge and backend.
@@ -66,7 +81,7 @@ Earlier in the night: the README quick start, run exactly as written, gave `web\
 
 ## Your 10:00 slot (full runbook: `hardware_checks/slot1.md`; keep it open)
 **Before 10:00, on the laptop (~10 min):**
-1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`eea3e4b6e3e38079311142631736f02f681f5a13638beae301af1143697bd22d`** (re-packed Sat 05:30; the 03:20 hash `f60a08f8…` is obsolete).
+1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`810d97a07a53f077b49cb0b531e0e4e7c590f9d87c5d031f7a8a7c076cb3b293`** (re-packed Sat 06:22; the older hashes `f60a08f8…` and `eea3e4b6…` are obsolete).
 2. Have ready: the webcam scene (empty desk + a bright umbrella), OBS with locked exposure, and the WAVs in `hardware_checks\slot1_audio\`.
 3. `.venv\Scripts\python soundkey\py\labtest.py score hardware_checks\slot1_audio\labtest_10x.wav` must print `10/10 decoded ... GO` (it did at 05:32).
 
@@ -81,7 +96,7 @@ Earlier in the night: the README quick start, run exactly as written, gave `web\
 | 52–58 | Evidence export (commands in slot1.md), power CSV, screen recording. | `slot1_evidence.zip` saved |
 | 58–60 | Unplug cleanly. | |
 
-Rules for the hour: one program on COM4 at a time; never change BOOT SW, QSPI/OSPI, extended boot or security provisioning to fix a build; tag every log and video with the build ID the board prints at boot. Write results into `hardware_checks\runs\slot1-results.md` (template at the end of slot1.md). If the probe build fails inside `ho_pdm.c`, rebuild without the mic (`-HoDefines "HO_PROBE=1"`) and keep going.
+Rules for the hour: one program on COM4 at a time; never change BOOT SW, QSPI/OSPI, extended boot or security provisioning to fix a build; tag every log and video with the build ID the board prints at boot. Write results into `hardware_checks\runs\slot1-results.md` (template at the end of slot1.md). If the probe build fails inside `ho_pdm.c`, rebuild without the mic (`-HoDefines "HO_PROBE=1"`) and keep going. If PowerShell refuses a `.ps1` ("running scripts is disabled on this system" or "is not digitally signed"), run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` in that window. It applies to that window only, so repeat it in each new PowerShell window, including the one opened from modus-shell; slot1.md now has this step.
 
 ## Plan B on Velxio (optional, ~30 min, any time)
 1. Sign in to Velxio (free account) in Chrome: the 3 anonymous compiles are used up.
@@ -91,22 +106,26 @@ cd C:\Users\chris\Desktop\hackathon
 $P = .\.venv\Scripts\python bridge\serial_bridge.py --new-topic-prefix
 .\.venv\Scripts\python esp32_velxio\tools\make_velxio_bundle.py --topic-prefix $P
 ```
-3. Then follow `esp32_velxio/README.md` §2b–§3 (backend, bridge with `--mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P`, import the zip, Camera + Mic, Run). The public broker carries **demo data only**. Stop the bridge afterwards.
+3. Then follow `esp32_velxio/README.md` §2b–§3. Start the backend (§2b) in a **second** PowerShell window (`cd C:\Users\chris\Desktop\hackathon` first). Run the bridge (§2c, `--mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P`) in **this** window: only this window has `$P`, and in a new window the bridge stops with "--topic-prefix: expected one argument". Then import the zip, Camera + Mic, Run. The public broker carries **demo data only**. Stop the bridge afterwards.
 
 ## Push to your private GitHub repo `gadicorp`
 In PowerShell (replace `<YOUR-USER>` with your GitHub user name):
 ```powershell
 cd C:\Users\chris\Desktop\hackathon
-git config user.name "<your name>"                 # optional: your name on future commits (this repo only)
-git config user.email "<your GitHub email>"        # optional; GitHub's noreply address works too
+git config user.name "<your name>"                 # your name on future commits (this repo only); needed for the pull fallback below
+git config user.email "<your GitHub email>"        # GitHub's noreply address works too; needed for the pull fallback below
 git remote add origin https://github.com/<YOUR-USER>/gadicorp.git
 git push -u origin main
 ```
 Git Credential Manager opens the browser once to authorise; after that pushes just work.
-- If GitHub rejects the push because you created `gadicorp` with a README or licence: `git pull origin main --allow-unrelated-histories`, keep both, then `git push -u origin main`.
-- The first push is about 25 MB (the biggest files are the lab kit and three firmware release zips, 6.5–6.8 MB each; nothing is over 50 MB).
-- Your teammate must accept the collaborator invite (GitHub email or notification) before the repo shows up for them.
-- **Not in git on purpose:** `.env` files, `sk_room_key.h` (the secret room key), `.venv\`, the 700 MB Infineon docs, `backend\data\`, logs, build outputs, `esp32_velxio\velxio_bundle\`, and TinyCC (`firmware\tools\tcc\`; a fresh clone needs it for the C tests, see `firmware/README.md`). A secret scan of every committed file found only placeholders, the documented local dev token and the public Sound Key test key.
+- If GitHub rejects the push because you created `gadicorp` with a README, licence or .gitignore, do this:
+  1. Run the two `git config` lines above first. This repo has no name/email set, and without them the merge stops with "Please tell me who you are".
+  2. Then run `git pull origin main --allow-unrelated-histories --no-edit`.
+  3. If it reports `CONFLICT (add/add)` for `README.md` or `.gitignore`, keep ours: `git checkout --ours README.md .gitignore; git add README.md .gitignore; git commit --no-edit`.
+  4. Then `git push -u origin main`.
+- The first push is about 20 MB (the biggest files are the lab kit and three firmware release zips, 6.5–6.8 MB each; nothing is over 50 MB).
+- To give your teammate access: on GitHub open `gadicorp` → Settings → Collaborators → Add people. They must accept the invite (GitHub email or notification) before the repo shows up for them.
+- **Not in git on purpose:** `.env` files, `sk_room_key.h` (the secret room key), `.venv\`, the 700 MB Infineon docs, `backend\data\`, runtime logs (`logs\` folders; the evidence logs under `firmware\reports\` and `hardware_checks\runs\` are committed on purpose), build outputs, `esp32_velxio\velxio_bundle\`, and TinyCC (`firmware\tools\tcc\`; a fresh clone needs it for the C tests, see `firmware/README.md`). A secret scan of every committed file found only placeholders, the documented local dev token, the public Sound Key test key, and one throwaway per-run bridge token from a Fri 20:32 localhost test in `firmware\reports\stack-backend.log`. It is redacted in the latest commit but still in the first commit's history; it is not in any `.env`, and that test backend no longer exists.
 
 ## Decisions needed from you (and the team)
 1. **After Slot 1:** the decision table at the end of `hardware_checks/slot1.md` (mask works or the labelled fallback; desk zones; audio GO or the phone-tap fallback; internet yes/no).
@@ -114,9 +133,15 @@ Git Credential Manager opens the browser once to authorise; after that pushes ju
 3. **Green without a desk baseline:** allowed for now (CONTRACTS §12.9 item 5). With desk sensing off, a release can turn the door green, and nothing claims the desk was checked (the web hint says so). The strict alternative is never green without a baseline, which means the default E84 image never shows green. Keep it as is, or go strict?
 4. **One pitch rule was made stricter (please sign off):** CONTRACTS §12.4 now says "recovers to the last confirmed state". "Within seconds" was dropped until Slot 2/3 measures the restore time.
 5. **German voice lines:** 10 DE lines need a voice (`demo/audio/RECORDING_SCRIPT.md`). Fastest temporary fill: `edge-tts` (voice `de-AT-IngridNeural`) is already installed in the global Python. It sends the 10 demo sentences to Microsoft's online TTS service, so I didn't run it without asking. Say the word and I generate them, or record them yourself.
-6. **Pitch placeholders:** `pitch/` has 21 `[[RESULT: …]]` / `[[MEASURED: …]]` slots to fill after Slot 1/2. The `pytest pitch` warning lists them.
+6. **Pitch placeholders:** `pitch/` has 22 `[[RESULT: …]]` / `[[MEASURED: …]]` slots to fill after Slot 1/2. The `pytest pitch` warning lists the 21 in PITCH/QA/SLIDES. The 22nd is the Slot 1 outcome line in `pitch/REHEARSAL.md` (line 6), which the warning does not check.
 7. **Not done, open for whoever has time** (none blocks the 10:00 slot):
-   - from Antigravity's list: the web a11y polish (tab underline in Windows Forced Colors, `<dialog>` dismiss on text-drag, duplicate live regions); magic-link POST without an Origin check (low risk: the link token is a single-use secret); 16:9 webcam frames in the Velxio JPEG path (`handover_xiao.ino`: not changed, because I had no compile left to check it); sync-stale badge contrast on the door card; the door QR opens `view=corridor` (should it be `view=borrower`?); the Staff restore button stays enabled outside CHECKING; the corridor tile drops label/seats.
+   - left on purpose after the 06:00 triage:
+     - **Duplicate live regions:** only 2 of the 9 double-announce, and removing them all would silence 7.
+     - **Magic-link POST without an Origin check:** not a CSRF risk, because there are no cookies; the single-use token is the only authority.
+     - **Velxio 16:9 frames:** the sketch only asks for 4:3 sizes, and the proposed relaxation would overflow the heap.
+     - **Sync-stale badge on the door card:** legible; an amber frame is a post-slot polish that needs a kit re-pack.
+     - **Door QR:** it should land on `view=borrower`, but today it encodes a loopback address that a phone can't use anyway. Change host + view together once a hosted URL exists.
+     - **Corridor tile label/seats:** no visible effect.
    - known small item: demo booking id 7 is reused by every demo reset (an old chime can read "already used" instead of "expired" for ~2 min after a restore, rehearsals only); the desk baseline is not restored after a reset (staff get a notice).
 
 Where to read more: `README.md` (overview + quick start), `01_plan/OVERNIGHT_LOG.md` (every agent's own notes), `sim/E2E.md` (the full end-to-end output), `02_debate/night_qa_antigravity.md` (Antigravity's QA).
@@ -150,17 +175,17 @@ Where to read more: `README.md` (overview + quick start), `01_plan/OVERNIGHT_LOG
 
 *(Note: appending this night-shift summary left `MORNING_REPORT.md` modified on top of commit `f9d2d8c5`; commit or amend it before pushing `main` to `gadicorp`.)*
 
-### Status of Antigravity's findings (Claude, 05:40)
+### Status of Antigravity's findings (Claude, 06:30)
 - **Fixed:**
   - 1 (inbox overflow; `overflow-wrap` + `min-inline-size`).
   - 2 (all three door-card bugs: dark ink on the selected pill, "Smart Box 1", REC before LIVE). They are in the re-packed kit.
   - 3 ("on my way" in OFFERED, now also disabled once it can no longer change anything).
-  - The `absUrl` and `noreferrer` parts of 4 (`absUrl` now never leaves the backend's origin).
+  - The `absUrl` and `noreferrer` parts of 4: a relative link, including the `//host` and `\host` forms, can no longer leave the backend's origin. Absolute `http(s)://` links from the backend pass through unchanged.
+  - 06:00: the forced-colors tab marker and the `<dialog>` drag-dismiss from 4, and the Staff restore button from 7.
   - The PITCH BTN2 line and the slot2.md S2.3 wording from 7.
-- **Still open** (listed in "Decisions needed" item 7):
-  - the rest of 4 (forced-colors tab underline, `<dialog>` dismiss, duplicate live regions);
-  - 5 (magic POST Origin check);
-  - 6 (Velxio 16:9 JPEG frames);
-  - from 7: the sync-stale badge contrast, the QR target, the corridor tile label/seats and the Staff restore button.
+- **Left on purpose** (reasons in "Decisions needed" item 7):
+  - the duplicate live regions from 4;
+  - 5 and 6;
+  - from 7: the sync-stale badge, the QR target and the corridor tile.
 - The edge-tts DE fill is offered to you as a decision (item 5 above).
-- The note about committing: this file is now in the second commit on `main`.
+- The note about committing: this file is committed on `main` (latest commit).

@@ -54,6 +54,8 @@ class Probe:
         self.next_id = 2
         self.last_seq = 0
         self.frames = []
+        self.live = not args.policy   # monitor mode: echo the #P lines (frames/tones max 1/s, every key)
+        self.live_at = {}
 
     def record(self, direction, frame):
         self.log.write(json.dumps({'host_ts': datetime.now(timezone.utc).isoformat(), 'dir': direction, 'frame': frame}) + '\n')
@@ -69,9 +71,13 @@ class Probe:
                 text = raw.decode('utf-8', errors='replace')
                 if raw.startswith(b'#P '):
                     try:
-                        self.record('probe', json.loads(text[3:]))
+                        p = json.loads(text[3:])
                     except ValueError:
                         self.record('diagnostic', text)
+                        continue
+                    self.record('probe', p)
+                    if self.live and isinstance(p, dict):
+                        self.echo(p)
                     continue
                 if not raw.startswith(b'{'):
                     self.record('diagnostic', text)
@@ -106,6 +112,20 @@ class Probe:
             elif not self.serial:
                 raise EOFError('Link closed')
         return None
+
+    def echo(self, p):
+        kind, now = p.get('p'), time.monotonic()
+        if kind != 'key' and now - self.live_at.get(kind, 0.0) < 1.0:
+            return
+        self.live_at[kind] = now
+        if kind == 'frame':
+            print(f'  #P frame {p.get("frame_id")} infer_ms={p.get("infer_ms")} mask_ok={p.get("mask_ok")} '
+                  f'mask_pct={p.get("mask_pct")} desk={p.get("desk")} luma={p.get("luma")} global={p.get("global")}', flush=True)
+        elif kind == 'tone':
+            print(f'  #P tone top={p.get("top")} e={p.get("e")} rms_l={p.get("rms_l")} rms_r={p.get("rms_r")} '
+                  f'ovr={p.get("ovr")}', flush=True)
+        elif kind == 'key':
+            print(f'  #P key {p.get("payload")} pad={p.get("pad")}', flush=True)
 
     def until(self, predicate, seconds=6.0, what='expected frame'):
         until = time.monotonic() + seconds
