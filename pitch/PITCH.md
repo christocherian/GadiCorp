@@ -1,184 +1,151 @@
-# HANDOVER: stage script
+# HANDOVER: stage script (v1.2)
 
-3:00 live demo + 1:00 criteria close (4:00 total). A 2:00 cut version is in section 3.
-Synchronised with PLAN §2. Every protocol word below is from `01_plan/CONTRACTS.md` (FROZEN v1.0.1). The beat times assume the policy clock that REHEARSAL §3 sets (×10 from 14:05, reset at T–0:20); the card times then follow by themselves.
+A 3:00 live demo, including the 30-second close. It follows `demo/CHOREOGRAPHY.md` (v1.2) beat by beat: the same times, the same speakers, the same clicks. The rules behind every line are `01_plan/CONTRACTS.md` §12 (they win over §11 and v1.0.2). Questions: `QA.md`. Checklist and pre-flight: `REHEARSAL.md`.
 
 **Cast**
-- **CHRISTO**: presenter and operator. Drives the Live Lab board controls, the phone tabs and the Demo Director.
-- **TEAMMATE**: the actor at our webcam desk, playing "Mira", the borrower. Speaks one line in the close.
-- "Leon", the booking holder, exists only as the Owner tab. The names are for the story. The door shows roles only.
+- **CHRISTO**: presenter and operator. Plays **Leon**, the booker, on his phone (Booker tab). Drives the Live Lab controls (BTN2, Power Cycle), the Demo inbox tab and the judge drawer (gear icon: telemetry + director panel).
+- **TEAMMATE**: plays **Mira**, the borrower, live at our webcam desk, which the board's own camera films on the Vision Simulation Display. Owns the staged desk, a bright umbrella and the Borrower tab on her phone. Speaks the User interaction line in the close.
+- The door never shows names. "Leon" and "Mira" exist only in our story and on our phones.
 
-**Projector layout**: left two thirds is the Live Lab page: Cam 2 (door display) big, Cam 1 (kit + Vision Simulation Display) small, the Board Controls panel (USER BTN1 (SW2), USER BTN2 (SW4), Potentiometer), lab audio ON. The right third is the PWA: tabs Borrower A, Borrower B, Owner, Staff, plus the Judge drawer. Card footer badges: provenance (CAM+U55 when live) and the policy-clock factor.
+**Projector**: left 62 % is the Infineon Live Lab: Cam 2 (the 4.3" door card) big, Cam 1 (kit + our webcam on Display 2) small, Board Controls, lab audio ON. Right 38 % is the HANDOVER web app: Booker, Borrower, Demo inbox, judge drawer.
 
-## 0. Stage rules
+## 0. Stage rules and gates
 
-- Stop talking whenever the board speaks. The jury has to hear it through the lab microphone.
-- Act on Christo's spoken cue, not on the stream. The Live Lab video arrives a few seconds late (we measure the delay in rehearsal).
-- Don't read clock times aloud. The card shows them. Say the clock is "sped up". Never say a factor the badge doesn't show.
-- Say: "binary presence", "Please check the window desk", "No change detected in checked zones", "Our application exports no raw camera imagery; it processes frames locally."
-- Never say: head count, how many people, that the board recognises an umbrella or any other object, signed or attested, CO2 or HVAC savings, "no video leaves", or any number we haven't measured.
-- Beats marked **[1B]** depend on a Tier-1B feature (desk check, speaker, dial). Only say a 1B line if that feature passed in the image we're running. Otherwise use the **ALT** line.
+- Stop talking whenever the board speaks. The jury hears it through the lab microphone.
+- The teammate acts on Christo's spoken cue, never on the stream. It lags, and we measure the delay in pre-flight.
+- Two clocks, said once: the policy clock (bookings, grace, loans, notices) runs ×1 in beats 1 and 2 and ×20 in beat 3. Sensor windows and Sound Key windows are always real time. The footer shows the factor.
+- Say (CHOREOGRAPHY §7): "authenticated acoustic check-in", "a person in the camera's desk zone", "something changed on the window desk", "No change detected in checked zones", "labelled demo fixture", "recovers to the last confirmed state".
+- Never say: "encrypted", "proof of identity" or "certified presence" for the Sound Key; a head count; that the board detects an umbrella or any other object; "no lost state"; a latency or power number we haven't measured; "voice controlled".
+- **Gates.** Nothing has run on the E84 yet (MORNING_REPORT.md, Sat 03:20). Slot 1 is Sat 10:00; Slot 2 is not booked. A spoken line tagged with a gate, like `[KEY]`, is said only if that gate passed; otherwise say the **ALT** line for the failure. After Slot 2, fill the table and strike what no longer applies.
 
-## 1. Full demo (3:00)
+| Gate | Passes when (the CHOREOGRAPHY pass criterion) | Result |
+|---|---|---|
+| `[KEY]` | the Slot 2 recording shows an on-board `key_ok` + the `key_handback` clip event (no speaker driver in the image), a replay gives "already used" and an old chime "expired", and the chime is heard live on stage | [[RESULT: Slot 2 Sound Key]] |
+| `[DESK]` | live webcam → person mask → desk change → clip + coral card, within the measured latency | [[RESULT: Slot 1/2 desk check]] |
+| `[REL]` | a board-acked `release` turns the door green after a fresh absence and a clear desk | [[RESULT: Slot 2 release]] |
+| `[AUDIO]` | the board's speaker clips are heard through the lab microphone (NOT IMPLEMENTED in the current image: clips are events only, QUALIFICATION.md; rehearse the [AUDIO failed] lines as the default) | [[RESULT: Slot 2 audio]] |
+| `[BOARD]` | the beats run on the E84 (live, or our recorded hardware run), not on the simulator | [[RESULT: the mode we present]] |
+| `[EGG]` | the Power Cycle restore is built and verified on the board | [[RESULT: Slot 2/3 power cycle]] |
 
-### 0:00–0:15 · The problem
-**Do:** At T–0:20 (before you speak), reset the hero scenario with the REHEARSAL §3 command (×10 from 14:05). The TEAMMATE is out of frame, holding the umbrella. The desk is empty.
-**Screen:** Cam 2 shows PRUEFE / CHECKING, then BELEGT (dark: booked, grace running), and at about 0:10 it turns amber (next beat).
-**Board (real):** `sync_policy` from the scenario sets the booking (14:00–15:00, `lend_ok`), the policy and the policy clock. Grace (10 policy minutes) ends at about 0:10.
-**Say:**
-> **CHRISTO:** "No free room, ghost bookings, lost items: three problems, one cause, a handover gone wrong. Z.2.11b is booked from two to three. Ten minutes in, it's empty, and Mira, in the corridor, needs twenty minutes."
+## 1. The demo (0:00–2:30)
 
-### 0:15–0:35 · The board notices
-**Do:** Point at Cam 1 (our empty desk on the Vision Simulation Display), then at Cam 2.
-**Screen:** Cam 2 shows AUSLEIHBAR / CAN LEND: amber, dashed border, "up to 30 min", QR. The Owner tab shows "Your room is being lent until you arrive" with [On my way] [Release].
-**Board (real):** U55 person segmentation gives binary presence `none` over a complete fresh window (at least 5 inferences across at least 3 real seconds). Grace is over and `lend_ok` is set, so the state goes to OFFERED.
-**Say:**
-> **CHRISTO:** "That board is in Infineon's lab. Its own camera films a screen showing our webcam, so this desk is what it sees. The NPU segments people, the board keeps only binary presence, and after seconds of fresh, empty frames it offers the room. Leon, the owner, is told."
+### 0:00–0:12 · Beat 1 · Lent, not cancelled
+**Do:** Point at Cam 2.
+**Expect:** red BELEGT / OCCUPIED, Cam 2 "Verliehen bis 14:40 / Lent until 14:40" (phone: "Lent until 14:40 · returns to the booking holder"). Mira works at the desk on Cam 1.
+**Rule:** R3: grace over, nobody in the zone for `vacancy_s`, `lend_ok` → offered (purple). R4: a loan never crosses the booking end.
+> **CHRISTO:** "Leon booked Z.2.11b, 14 to 15 o'clock. He's late. The room didn't cancel him: it lent the unclaimed time to Mira."
 
-**Bridge line (only if the card is slow):** "It won't trust one empty frame. It waits for a full window of fresh ones."
+### 0:12–0:16 · Beat 1 · The Sound Key
+**Do:** Christo taps **I'm here** on the Booker tab, phone near the laptop mic.
+**Expect:** phone "Playing your Sound Key (2.4 s)…", then "Waiting for the door's answer…".
+**Rule:** 2 × 1.12 s + 0.2 s gap = 2.44 s of tones carrying a 20-bit HMAC code for this 30-s window. Only the booker's logged-in account can fetch it (§12.1).
+> **CHRISTO:** "Leon doesn't knock. His phone plays a one-time code."
 
-### 0:35–0:45 · A person beats the algorithm
-**Do:** Live Lab: click USER BTN1 (SW2). When the card changes, open the Staff tab and clear the hold (the authorised staff `checkout`; the director may do it too).
-**Screen:** Cam 2 shows BELEGT, a dark card, and the offer is withdrawn. After the clear and a fresh window, it turns amber again (this overlaps the next beat).
-**Board (real):** `still_here` sets `local_hold=true` and cancels the offer. Camera results and timers never clear it. Only staff or the director can.
-**Say:**
-> **CHRISTO:** "Cameras miss quiet people. One press on the real button: in use. No camera or timer can undo that. Only staff can."
+### 0:16–0:35 · Beat 1 · The room asks
+**Do:** nothing. Pause for the speaker. If the chime isn't heard within 4 s (the CHOREOGRAPHY fallback): Leon taps **I'm here without sound** (the same hand-back, labelled as a tap), then the phone's drawer → **Door heard the last chime (inject_key)**; its key event and the drawer message say `injected_observation` (the card footer keeps its camera badge), to show the check.
+**Expect:** red card, banner BUCHER IST DA / "Please wrap up within 5 min", countdown 05:00. Speaker (only if an audio-out build passed Slot 2; today's image has no speaker driver and emits clip events only): the policy emits one `audio` evt, `key_handback` ("The booking holder has arrived."), which the player must chain with **return_notice** ("Please wrap up within five minutes.") as `demo/audio/clips_manifest.json` asks. Phone: "Verified. The room asked the people inside to wrap up within 5 minutes."
+**Rule:** `key_ok` during a loan → RETURN_NOTICE with notice = min(5 min, loan left) (R5): the loan only gets shorter.
+*(Pause 5 s: the board speaks.)*
+> **CHRISTO:** "The room handles the awkward conversation. Mira gets her full five minutes."
+> **CHRISTO [KEY]:** "No face recognition, no badge reader: only Leon's booking account can fetch that code, and the door checks it."
+> **ALT [KEY failed]:** "The lab audio missed the chime, so Leon tapped instead, and we inject the same code, logged as injected. Same check."
+> **ALT [AUDIO failed]:** "Every alert is on the door card and on the phone at once."
 
-### 0:45–1:10 · Borrow **[1B dial, 1B speaker]**
-**Do:** Live Lab: move the Potentiometer to the 20-min step. Borrower A tab: show the terms, then Borrow. Then Borrower B tab: Borrow.
-**Screen:** The duration ring on Cam 2 follows the dial (10/20/30). Borrower A shows "interruptible · 5-min return notice", then "Requesting…". Cam 2 then shows GELIEHEN / LENT: blue, "returns to booking holder", the end time. The speaker says "Raum geliehen · Room lent". Borrower B is refused: "already lent".
-**Board (real):** `borrow` is accepted only in OFFERED with fresh absence, no hold and no lease. The board's ack is the only success. The second request gets `already_lent`.
-**Say:**
-> **CHRISTO:** "Mira sets her time on the real dial. Before she commits, her phone shows the deal: interruptible, five minutes' notice. She borrows, and it says 'requesting' until the board itself says yes."
+### 0:35–0:45 · Beat 1 · Used once
+**Do:** on the phone: drawer → **Play the last chime again** (the laptop's drawer doesn't hold the phone's chime). (KEY failed: **Door heard the last chime** once more, on the phone.)
+**Expect:** banner SCHON BENUTZT / ALREADY USED, clip `key_rejected`. Phone: "Already used. Wait for the next code in N s." Still the hand-back.
+> **CHRISTO [KEY]:** "A recording of that chime is worthless: each code works once."
+> **ALT [KEY failed]:** "Injected a second time, the same code is refused: each code works once."
 
-*(Pause for the speaker clip.)*
+### 0:45–0:55 · Beat 1 · Expired
+**Do:** on the phone: drawer → **Play an expired chime** (the one fetched at T−0:30). (KEY failed: skip the click.)
+**Expect:** banner CODE ABGELAUFEN / CODE EXPIRED. Still the hand-back.
+> **CHRISTO [KEY]:** "And an old recording expires after about a minute."
+> **ALT [KEY failed]:** "Old codes expire after about a minute too; our test suite checks that."
 
-> **CHRISTO:** "A second tab tries the same room. The board refuses."
+### 0:55–1:00 · Beat 1 · Where it was checked
+**Do:** nothing.
+**Expect:** still RETURN_NOTICE, countdown running.
+> **CHRISTO [KEY]:** "Decoded and verified on the chip."
+> **ALT [KEY failed, recorded run]:** "Verified by our decoder; the board path is in our recorded run."
+> **ALT [KEY not verified]:** "Decoded on our laptop, checked by our rules; not yet on the chip."
 
-> **ALT (dial reverted):** "Twenty minutes is the default."
+### 1:00–1:20 · Beat 2 · The umbrella
+**Do:** Christo says "Mira's done." Mira taps **I've left** on her phone, stands up and walks completely out of frame, **leaving the umbrella on the window desk**. Christo stops talking. (DESK not verified, the default image with desk sensing off: there is no coral; a few seconds (5-8 s in the simulator) after she leaves the card turns red "Handed back". Say the 1:20 ALT [DESK not verified] line then, skip the walk-back at 1:20 and the Staff tab at 1:40.)
+**Expect:** after a fresh absence window (at least 5 valid frames over at least 3 real seconds): coral TISCH PRUEFEN / CHECK DESK, pulsing frame, the window zone lit on the pictogram. Speaker (only if [AUDIO] passed; otherwise a clip event): `check_desk_window` ("Moment! Please check the window desk!"). Mira's phone: "Something changed on the window desk, please check."
+**Rule:** `borrower_left` + fresh absence + a desk-zone change against the baseline a person confirmed clean, person pixels excluded → DESK_CHECK (R6, §12.7).
+> **CHRISTO:** "Mira's done."
+*(Silence until the board has spoken.)*
+> **ALT [AUDIO failed]:** "The coral card and her phone carry it."
 
-> **ALT (speaker reverted):** "The card, the LED and the phone all carry the same message."
+### 1:20–1:40 · Beat 2 · Taken back
+**Do:** on Christo's hand signal, Mira walks back in, takes the umbrella and walks out. If the card is still coral 5 s after the umbrella is gone: Live Lab **BTN2** (v1.2: BTN2 = desk checked; BTN1 is "still here") or **Desk checked** on her phone.
+**Expect:** 2-frame debounce + fresh absence → auto-resolve (`desk_resolved` by diff), clip event `desk_clear` ("No change detected in checked zones", heard only if [AUDIO] passed), then red BELEGT / OCCUPIED, Cam 2 "Handed back - booking held" (phone: "Handed back · booking protected until 15:00") (OWNER_READY, claimed by Leon).
+**Rule:** only a clear diff may say "No change detected"; BTN2 resolves with a chime and claims nothing.
+*(Pause 4 s: the board speaks.)*
+> **CHRISTO [DESK]:** "The board doesn't know it's an umbrella. It knows the window desk changed since a human confirmed it clean."
+> **ALT [DESK failed, recorded run]:** "This is our recorded hardware run: the board doesn't know it's an umbrella, it knows the window desk changed."
+> **ALT [DESK not verified]:** "This build makes no desk claim yet. Without a calibrated baseline the door stays quiet about the desk."
+> **ALT [DESK stuck coral]:** "One press confirms the desk."
 
-### 1:10–1:25 · Studying
-**Do:** The TEAMMATE sits down and puts the bright umbrella on the taped window-desk mark.
-**Screen:** Cam 2 stays LENT. The Judge drawer shows presence `person`.
-**Board (real):** presence `person`. The lease runs on the policy clock.
-**Say:**
-> **CHRISTO:** "Mira sits down. The door says 'lent', and it never shows a name or an image. The footer labels everything: live camera, sped-up policy clock."
+### 1:40–1:50 · Beat 2 · A person decides
+**Do:** point at the Staff tab (optional).
+**Expect:** (DESK passed) the desk flag is listed; a found-item record exists only if staff confirm it.
+> **CHRISTO:** "Nothing becomes lost property until a person confirms it."
 
-### 1:25–1:45 · The owner arrives
-**Do:** Owner tab: "I'm here", right at 1:25, not later. The full notice is 5 policy minutes, about 30 real seconds at ×10, and the walkout at 1:45 must complete inside it.
-**Screen:** Cam 2 shows RUECKGABE / HAND BACK: blue, striped, "please hand back by" a time, a chime, and the signpost "free · step-free (fixture)".
-**Board (real):** `owner_arrived` in LENT always starts RETURN_NOTICE for the full `notice_s`, even with presence `person`.
-**Say:**
-> **CHRISTO:** "Leon finally arrives. Nobody gets thrown out. Mira gets her full five minutes, right on the door, with a chime, and a signpost to a free, step-free room. That room is a labelled fixture. This one is real."
+### 1:50–2:20 · Beat 3 · Leon leaves at half past
+**Do:** drawer → Policy clock **14:30**, **×20** → **Set clock**. (The story: Leon worked, then left at 14:30. The desk is empty.)
+**Expect:** footer 14:30 ×20; still red (claimed).
+**Rule:** R13: a claimed booking with nobody in the zone for `early_leave_s` (600 policy s = 30 real s at ×20) → the desk check first → `early_leave_suspected`. A clock jump is not elapsed time.
+> **CHRISTO:** "Leon leaves at half past. Watch the clock: ×20, so ten minutes take thirty seconds."
+> **CHRISTO:** "The camera never says who: only whether there's a person in the camera's desk zone, and whether a desk changed."
+> **CHRISTO [BOARD]:** "While we wait: every decision so far was made by the chip at the door. Phones and the server can only ask; the board answers."
+> **ALT [BOARD failed]:** "While we wait: these rules are written to run on the door's chip. Phones and the server can only ask."
 
-### 1:45–2:25 · Climax: the last one out **[1B desk check, 1B speaker]**
-**Do:** Christo says "Mira's done" at 1:45, not later. The TEAMMATE stands and walks out of frame, leaving the umbrella. At the same moment Christo taps leave on the Borrower A tab (`borrower_left`). **Stop talking.** After the alert, the TEAMMATE comes back, takes the umbrella and leaves the frame again. If the card still says CHECK DESK about 5 s after she is out, press USER BTN1 (= `resolve_desk`).
-**Screen:** Cam 2 shows TISCH PRUEFEN / CHECK DESK: coral, pulsing, a desk pictogram (no photo), the LED flashing. The speaker says "Moment! Bitte Fensterplatz prüfen. Please check the window desk!" After she takes the umbrella: "No change detected in checked zones".
-**Board (real):** `borrower_left` arrives, then a fresh absence window, then the desk-zone diff against the human-confirmed baseline (mask pixels excluded) gives DESK_CHECK and the `check_desk_window` clip. Resolution follows.
-**Say:**
-> **CHRISTO:** "Mira's done. She taps leave on her phone and walks out."
+### 2:20–2:25 · Beat 3 · The email
+**Do:** switch to the **Demo inbox** tab.
+**Expect:** the desk check first (clear; with desk sensing off the email says `desk:no_baseline` and no desk check runs) → `early_leave_suspected` → email "Release the remaining 21 min of Z.2.11b?" (21 in the simulator; the board may differ by a minute) [Release] [Keep].
+> **CHRISTO:** "The room asks Leon instead of guessing."
 
-*(Silence. Let the board speak.)*
+### 2:25–2:30 · Beat 3 · Green
+**Do:** click **Release** → the confirmation page opens (GET changes nothing) → click its confirm button (POST).
+**Expect:** board-acked `release` → the R10 green guard → green FREI / FREE, solid frame.
+**Rule:** R10: green only with a fresh absence and a clear desk (a person → red, unknown → grey). §12.3: email links act only on POST, single use, owner-scoped.
+> **CHRISTO [REL]:** "Free. Green only with an empty camera zone and a clear desk."
+> **ALT [REL failed]:** "The email flow runs on the campus server; the board decides the colour."
+> **ALT [DESK not verified]:** "Free. Green only with a fresh, empty camera zone."
 
-> **CHRISTO:** "The board doesn't know that's an umbrella. It knows the window desk changed since a person confirmed it clean, and it said so at the one moment that matters: before the door closes."
+## 2. The close (2:30–3:00)
 
-*(The TEAMMATE takes the umbrella and leaves the frame.)*
+At ×20 the door turns yellow BALD BELEGT / STARTING SOON at about 2:35, because the 15:00 booking is then less than 15 minutes away (shown by the simulator replay in `tests/test_pitch.py`; confirm on the board). That is correct behaviour: don't point at the door during the close.
 
-> **CHRISTO:** "Umbrella back. No change detected in checked zones."
+### 2:30–2:36 · Creativity
+**Line:** *Lend, don't cancel. An authenticated acoustic check-in. A desk call-back at the door.*
+> **CHRISTO [DESK]:** "Creativity: lend, don't cancel. An authenticated acoustic check-in. A desk call-back at the door."
+> **ALT [DESK not verified]:** "Creativity: lend, don't cancel, and an authenticated acoustic check-in at the door."
 
-> **ALT (desk check reverted):** "Our next build compares the desk zones. Today her phone asks her to check her desk before she goes."
+**Evidence:** room panels such as Logitech's, Joan's and Teams Rooms auto-release no-shows (QA Q5); we lend the unclaimed time and hand it back with a notice (R3–R5). The Sound Key checks the booker in with his own phone and the door's own microphone: no face, no badge, no reader (QA Q1–Q3). The desk call-back comes at the one moment that matters, as the last person leaves.
 
-> **ALT (speaker reverted):** "The door, the LED and her phone all say: please check the window desk."
+### 2:36–2:46 · User interaction
+**Line:** *Nothing to do when things go right, one action when they don't.*
+> **TEAMMATE:** "User interaction: nothing to do when things go right, one action when they don't. The room handles the awkward conversation for you."
 
-> **ALT (BTN1 needed):** "One press confirms the desk."
+**Evidence:** Mira borrowed with one tap after reading the terms and left with one tap; Leon checked in with one tap; the release was one link and one confirm. Every alert goes to the card (colour + border pattern + DE/EN words) and the phone; a speaker clip only if [AUDIO] passed (the RGB LED isn't built). Nobody confronts anybody: the door announces the hand-back and shows the countdown.
 
-### 2:25–2:40 · Owner ready
-**Do:** Open the Judge drawer.
-**Screen:** Cam 2 shows BEREIT / OWNER READY: green, striped, "booking protected until 15:00". The Owner tab shows "Room ready". The Staff strip shows reclaimed minutes and resolved desk checks, computed from board events. The drawer shows `infer_ms`, `mask_pct`, `sensor_age_ms`, boot/seq/rev.
-**Board (real):** OWNER_READY. The booking is protected until it ends.
-**Say:**
-> **CHRISTO:** "Leon gets his room back, his booking protected until it ends. The staff view counts reclaimed minutes from the board's own events. For the engineers, the drawer shows live inference time and sensor age."
+### 2:46–3:00 · Use of the board
+**Line:** *Every room decision you saw ran on the board* (only if `[BOARD]` passed).
+> **CHRISTO [BOARD, AUDIO]:** "Use of the board: every room decision you saw ran on it: camera with on-device AI on the Ethos-U55 NPU, microphones and crypto, speaker and screen. Our firmware sends no images."
+> **ALT [AUDIO failed]:** "Use of the board: every room decision you saw ran on it: camera with on-device AI on the Ethos-U55 NPU, microphones and crypto, and the screen. Our firmware sends no images."
+> **ALT [KEY failed]:** "Use of the board: every room decision you saw ran on it: camera with on-device AI on the Ethos-U55 NPU, and the screen. Our firmware sends no images."
+> **ALT [BOARD failed]:** "Every room decision you saw came from our room rules in C, written for the E84; today they ran on our simulator. Our firmware sends no images."
+> **ALT [BOARD failed, Velxio Plan B]:** "Use of the board: today our Plan B, an ESP32-S3 in Velxio, ran the same C room rules, with a camera heuristic instead of the NPU. Our firmware sends no images."
 
-### 2:40–3:00 · The punchline
-**Do:** Optional, only if at least 5 s are left: USER BTN2 (SW4), and the board reads out its status.
-**Screen:** Cam 2 stays OWNER READY.
-**Board (real):** no change (BTN2 does not change state).
-**Say:**
-> **CHRISTO:** "Every room decision you just saw (offer, veto, loan, refusal, hand-back, desk check) was made on that board, from its own camera, NPU, buttons and speaker. Our application exports no raw camera imagery; it processes frames locally. One evaluation kit, at the door."
+**Evidence:** USB camera + U55 (stock YOLACT person segmentation) → presence in the desk zone with a real-time TTL; desk-zone luma diff in C on the CM55, person pixels excluded; PDM mic 1 → Goertzel decoder → HMAC-SHA256 in portable C on the CM55 (not the crypto accelerator); the CM55 policy task is the only authority (board acks, `already_lent`, `wrong_boot`); door card drawn by the CM55 CPU into its own framebuffer on the 4.3" DSI; speaker clips as events (TLV320DAC3100 playback not built yet); BTN1 "still here", BTN2 "desk checked" in CHECK DESK, otherwise a status clip event (spoken status needs the speaker); KitProg3 UART NDJSON. The judge drawer shows `infer_ms`, `mask_pct`, `sensor_age_ms` live.
 
-> **ALT (speaker reverted):** "...from its own camera, NPU and buttons."
+## 3. Q&A egg: "Pull the plug" (Tier 2, only if `[EGG]` passed)
 
-## 2. Criteria close (1:00)
-
-### 3:00–3:15 · Creativity
-**Line:** *Lend, don't cancel, and catch it before it's lost.*
-> **CHRISTO:** "Creativity: room systems today cancel ghost bookings. We lend them, and hand them back fairly. Instead of a lost-item marker, the room calls you back as you leave. One transaction, all three problems, one real room."
-
-**Evidence:** occupancy products such as Logitech's room booking, Joan and Microsoft Teams Rooms auto-release no-shows, and Density and Butlr sell occupancy sensing (QA Q5). The organiser's example only *shows* a ghost booking and a lost-item marker. We *resolve* the first (an opt-in, interruptible loan with a protected hand-back) and *prevent* the second at the moment the last person leaves. A timer never frees or confiscates a room (HANDOVER_CHECK).
-
-### 3:15–3:35 · User interaction
-**Line:** *Zero steps when it works, one step when it doesn't.*
-> **TEAMMATE:** "User interaction: zero steps when it works, one step when it doesn't. Studying needed nothing. Borrowing was one tap after reading the terms, leaving was one tap, and the veto was one button. Every alert reached me as speech, light, text and on my phone."
-
-> **ALT (speaker reverted):** "...Every alert reached me as light, text and on my phone."
-
-**Evidence:** the terms are shown before borrowing. "Requesting…" is shown until the board acks. Refusals point to a free, step-free room. States differ by border pattern, not only colour. The door shows no names and no images. BTN2 reads the status aloud. DE and EN everywhere.
-
-### 3:35–3:55 · Use of the board
-**Line:** *It sees, decides, speaks and shows, all on the board.*
-> **CHRISTO:** "Use of the board: every part has a job. Camera plus Ethos-U55: binary presence. Cortex-M55: the policy, the only authority. 2.5D GPU: the door. BTN1, BTN2, the dial: controls. Speaker: the call-back. UART: every frame."
-
-> **ALT (dial or speaker reverted):** drop "the dial" or "Speaker: the call-back."
-
-**Evidence:** USB camera + U55 (stock YOLACT person segmentation) feed the presence adapter (frame_id, real-time TTL, `unknown` never counts as empty). The CM55 policy task is the sole authority (board ack, `already_lent`, `wrong_boot`). VGLite draws the door card on the 4.3" DSI. Remote BTN1 / BTN2 / potentiometer (ADC). TLV320DAC3100 speaker **[1B]**. KitProg3 UART NDJSON. Live `infer_ms` / `mask_pct` / `sensor_age_ms` in the Judge drawer.
-
-### 3:55–4:00 · Thanks
-> **CHRISTO:** "HANDOVER: the room that hands itself over fairly. Thank you."
-
-## 3. Two-minute cut (2:00)
-
-Use this when the slot is short. It drops the BTN1 veto (offer it in Q&A), the studying beat and BTN2. The TEAMMATE sits down during the borrow beat.
-
-### 0:00–0:10 · Problem
-**Do:** Reset the hero scenario at T–0:20. The desk is empty.
-**Screen:** CHECKING, then evaluated.
-> **CHRISTO:** "The brief's three problems are one: a handover gone wrong. Z.2.11b is booked, empty, and Mira needs twenty minutes."
-
-### 0:10–0:25 · The board notices
-**Screen:** CAN LEND (amber, dashed). The owner is notified.
-> **CHRISTO:** "That board in Infineon's lab films our webcam through its own camera. Its NPU keeps only binary presence, and after seconds of fresh, empty frames it offers the room. The owner is told."
-
-### 0:25–0:50 · Borrow **[1B dial, 1B speaker]**
-**Do:** Potentiometer to 20. Borrower A: Borrow. Borrower B: Borrow. The TEAMMATE sits down with the umbrella at about 0:45.
-**Screen:** The ring follows the dial. "Requesting…", then LENT. Borrower B is refused (`already_lent`).
-> **CHRISTO:** "Mira sets twenty minutes on the real dial, sees the terms (interruptible, five minutes' notice) and borrows. It says 'requesting' until the board says yes. A second tab tries: refused."
-
-> **ALT (dial reverted):** "Twenty minutes is the default."
-
-### 0:50–1:00 · Owner arrives
-**Do:** Owner tab: "I'm here".
-**Screen:** HAND BACK (striped), chime, signpost (fixture).
-> **CHRISTO:** "Leon arrives. Mira gets her full notice, on the door."
-
-### 1:00–1:35 · Last one out **[1B desk check, 1B speaker]**
-**Do:** Say "Mira's done". The TEAMMATE leaves, the umbrella stays. Borrower A: leave. Be silent. Then she takes the umbrella. Use BTN1 only if needed.
-**Screen:** CHECK DESK + "Please check the window desk!", then "No change detected in checked zones".
-> **CHRISTO:** "Mira's done, taps leave, walks out."
-
-> **CHRISTO:** "It doesn't know that's an umbrella. It knows the window desk changed, and it said so before the door closed. Umbrella back: no change detected in checked zones."
-
-> **ALT (desk check reverted):** "Today her phone asks her to check her desk before she goes."
-
-> **ALT (speaker reverted):** "The door, the LED and her phone all say: please check the window desk."
-
-### 1:35–1:45 · Owner ready
-**Screen:** OWNER READY, booking protected. Staff strip.
-> **CHRISTO:** "Owner ready, booking protected. The reclaimed minutes come from the board's own events."
-
-### 1:45–2:00 · Close
-**Screen:** Cam 2 stays OWNER READY.
-> **CHRISTO:** "Every room decision was made on that board: camera, NPU, buttons, speaker. Our application exports no raw camera imagery; it processes frames locally. Lend, don't cancel. Zero steps when it works, one when it doesn't. HANDOVER."
-
-> **ALT (speaker reverted):** "...camera, NPU, buttons."
+**Do:** right after 3:00, drawer → Policy clock: keep the time, **×1** → **Set clock** (otherwise the 15:00 booking starts at about 3:20 and a second no-show email lands in the inbox; even at ×1 it starts about 8 real minutes later, so a long Q&A sees that email too). Then Live Lab **Power Cycle**.
+**Expect:** grey PRUEFE / CHECKING → the bridge rebinds with a fresh nonce → the backend re-syncs → the same colour as before the cut. After the release there is no loan, check-in or notice to restore, so the Staff tab shows no "Restored from log" line; the full restore (loan, check-in, notice, old chime refused) needs a Power Cycle during a loan, which our simulator replay covers. Time it: [[MEASURED: seconds from Power Cycle to the restored colour]].
+**Rule:** §12.4: restore only in CHECKING within 60 real s of the bind; the desk alert re-runs; pending requests fail and are never resent.
+> **CHRISTO [EGG]:** "It recovers to the last confirmed state. A change in the last second before the cut can be lost, and we say so."
+> **ALT [EGG failed]:** "We built the restore and test it on our simulator. On the board it isn't verified, so we won't pull the plug today."

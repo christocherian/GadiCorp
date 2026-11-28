@@ -144,6 +144,9 @@ class Hub:
         self.ws = None
         self.bridge_status = "disconnected"  # last {"bridge": ...} value, or "disconnected"
         self.bridge_msg: dict = {"bridge": "disconnected"}
+        # The bridge's link mode (serial|tcp|tcp-listen|mqtt) from its last status that named one.
+        # Sticky: "bound"/"board_unbound" carry no link, so bridge_msg alone loses it (§12.9 item 8).
+        self.board_link: str | None = None
 
         # board session
         self.boot: str | None = None          # current bound boot (never "unbound")
@@ -230,12 +233,14 @@ class Hub:
                 pass
         # Backend-originated status: the bridge process reached us; it has not yet
         # reported the UART/board ("connected" etc. come from the bridge itself).
+        self.board_link = None  # the new bridge re-sends connected/serial_lost (with link) on (re)connect
         self._set_bridge({"bridge": "ws_open"})
 
     def detach_bridge(self, ws) -> None:
         if ws is not self.ws:
             return  # an old, replaced connection
         self.ws = None
+        self.board_link = None
         self._set_bridge({"bridge": "disconnected"})
         # Open requests stay open: the frame may have reached the board. Their ack
         # timers move them to "checking"; nothing is marked as success or failure.
@@ -266,6 +271,8 @@ class Hub:
         if status not in BRIDGE_STATUSES:
             log.warning("ignored unknown bridge status %r", status)
             return
+        if isinstance(msg.get("link"), str):
+            self.board_link = msg["link"]
         data = {k: v for k, v in msg.items() if k != "dir"}
         boot = msg.get("boot")
         if status == "board_unbound" or (status in ("connected", "bound") and boot == UNBOUND):
@@ -689,6 +696,10 @@ class Hub:
             "stale": age is None or age > self.s.stale_after_ms,
             "next_cmd_id": self.next_cmd_id,
             "id_origin": self.id_origin,
+            # how the bridge reaches the board ("serial" | "tcp" | "tcp-listen" | "mqtt"), from its last
+            # status message that named one (sticky across bound/board_unbound); the web uses it so the
+            # Velxio target (mqtt, heuristic, no NPU) is not labelled "+U55"
+            "board_link": self.board_link,
         }
 
     def instrumented_view(self) -> dict:

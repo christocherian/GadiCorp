@@ -131,7 +131,7 @@ $P = .\.venv\Scripts\python bridge\serial_bridge.py --new-topic-prefix          
 $env:BRIDGE_TOKEN = 'local-dev-bridge-token-0123456789'
 .\.venv\Scripts\python bridge\serial_bridge.py --mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P --local
 ```
-Then import the zip in Velxio, feed the camera with `esp32_velxio\demo_images\*.png` or the webcam, turn the mic on, Run. Exact steps, wiring and troubleshooting: `esp32_velxio/README.md` §2–§3. Honest scope: no NPU on this target (presence is a change-detection heuristic, labelled `"algorithm":"heuristic","npu":false`), no speaker (clip words on the card), a public broker (demo data only). **The `.ino` has never been compiled** (no ESP32 toolchain here) and Velxio itself has not been tried yet.
+Then import the zip in Velxio, feed the camera with `esp32_velxio\demo_images\*.png` or the webcam, turn the mic on, Run. Exact steps, wiring and troubleshooting: `esp32_velxio/README.md` §2–§3. Honest scope: no NPU on this target (presence is a change-detection heuristic, labelled `"algorithm":"heuristic","npu":false`), no speaker (clip words on the card), a public broker (demo data only). The `.ino` compiles on Velxio's cloud toolchain (Sat 28 Nov: 0 errors, 0 warnings, `esp32_velxio/README.md` §5); it has not run there yet, and Velxio's anonymous 3-compile limit is used up, so sign in first.
 
 ## Tests
 
@@ -150,7 +150,7 @@ node web\tests\check_web.mjs
 ```
 The C tests need TinyCC in `firmware\tools\tcc\`. It is **not in git** (`firmware/.gitignore`); `firmware/README.md` names the official release and its SHA256. Without it the Sound Key C harness tests are skipped and `build.ps1` stops.
 
-Last real results are in `MORNING_REPORT.md` (Sat 28 Nov) and, per component, in each folder's README and `sim/E2E.md`. Known failure: `pytest pitch` has 5 failing timeline tests, because `pitch/` is still the v1.0 script and the v1.2 simulator refuses its old `sync_policy` (the v1.2 stage script is `demo/CHOREOGRAPHY.md`).
+Last real results are in `MORNING_REPORT.md` (Sat 28 Nov) and, per component, in each folder's README and `sim/E2E.md`. `pytest pitch` passes since `pitch/` moved to v1.2 (it warns about the unfilled [[RESULT]]/[[MEASURED]] placeholders on purpose).
 
 ## Honesty notes
 

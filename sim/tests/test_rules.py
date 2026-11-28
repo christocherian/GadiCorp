@@ -257,6 +257,23 @@ def test_R10_release_green_guard():
     assert r.cmd("release", "owner")["ok"] and r.state == "FREE"
 
 
+def test_R10_release_without_desk_baseline():
+    """§12.9 item 5: with no desk baseline a release goes green on a fresh absence alone, and the
+    frame says no_baseline (nothing may claim the desk was checked; no desk_clear clip)."""
+    r = Rig()
+    r.bind()
+    r.cam.desk_clear()
+    r.empty_room()
+    assert r.sync(policy_time="14:05")["ok"]
+    r.run(500)
+    assert r.state == "BOOKED_HELD"
+    m = r.mark()
+    assert r.cmd("release", "owner")["ok"] and r.state == "FREE" and r.snap()["color"] == "green"
+    st = r.states(m)[-1]
+    assert st["state"] == "FREE" and st["desk"] == {"zone": "none", "status": "no_baseline"}
+    assert "desk_clear" not in r.clips(m)
+
+
 def test_R11_late_email_responses():
     # owner_on_way after grace, room OFFERED (not borrowed) -> the extension applies
     r = Rig()
@@ -277,6 +294,17 @@ def test_R11_late_email_responses():
     assert r.evts("no_show_suspected")
     r.key(r.chime())
     assert r.b.claimed_by == "sound_key"
+    assert r.cmd("release", "owner")["reason"] == "busy"
+    # a SECOND key check-in after a newer early-leave email (claimed_by already sound_key)
+    # still re-claims: the release from that email -> busy (gap found by the fixer, Sat 28 Nov)
+    r = Rig()
+    r.to_claimed()
+    r.run_until(lambda: bool(r.evts("early_leave_suspected")), 40000)
+    assert r.b.claimed_by == "sound_key"
+    r.run(31000)                                          # next Sound Key window: a fresh code
+    m = r.mark()
+    r.key(r.chime())
+    assert r.evts("key_ok", m)
     assert r.cmd("release", "owner")["reason"] == "busy"
     # links after the booking end -> busy
     r = Rig()

@@ -314,3 +314,23 @@ def test_unknown_session_does_not_leak_into_new_session(client, bridge):
     bridge.status("board_unbound", boot="unbound")
     bind(client, bridge, boot=BOOT_B, rev=1, seq=3, state="CHECKING")
     assert hub_of(client).campus.session_synced is False
+
+
+def test_board_link_survives_unbound_and_bound(client, bridge):
+    """§12.9 item 8: only connected/serial_lost name the link; board_unbound and bound must not
+    erase it, or the mqtt (Velxio) target is labelled +U55 in the normal bound state."""
+    bridge.up({"dir": "up", "bridge": "connected", "link": "mqtt"})
+    wait_for(lambda: client.get("/api/health").json()["link"]["board_link"] == "mqtt")
+    bridge.status("board_unbound", boot="unbound")
+    bridge.status("bound", boot=BOOT_A)
+    bridge.frame(state_frame(BOOT_A, 80, 18))
+    probe = bridge.down()
+    assert probe["action"] == "query_state" and probe["boot"] == BOOT_A, probe
+    bridge.frame(ack_frame(BOOT_A, probe["id"], 80, 18))
+    wait_for(lambda: client.get(f"/api/rooms/{ROOM}").json()["link"]["boot"] == BOOT_A)
+    assert client.get("/api/health").json()["link"]["board_link"] == "mqtt"
+    assert client.get(f"/api/rooms/{ROOM}").json()["link"]["board_link"] == "mqtt"
+    inst = [r for r in client.get("/api/rooms").json() if not r["fixture"]]
+    assert len(inst) == 1 and inst[0]["link"]["board_link"] == "mqtt"
+    bridge.up({"dir": "up", "bridge": "serial_lost", "link": "serial"})
+    wait_for(lambda: client.get("/api/health").json()["link"]["board_link"] == "serial")

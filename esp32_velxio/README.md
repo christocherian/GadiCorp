@@ -12,7 +12,7 @@ The board talks to `bridge/serial_bridge.py --mqtt` through a public MQTT broker
 > - **Presence** comes from a change-detection **heuristic** that compares each frame with an empty-room reference (`hx_vision.c`). The state frames say `source:"camera_live_optical"` because a camera really is the input path. Every diagnostics line says `"algorithm":"heuristic","npu":false`.
 > - **No speaker.** The clip's words are shown on the door card instead.
 > - **Public broker.** Anyone who knows the 16-hex topic prefix can read and publish the frames, so send demo data only. The **public test key** is the Sound Key default.
-> - The web app's provenance badge shows "LIVE CAM+U55" for `camera_live_optical`. That label is wrong for this target (see *Open items for other folders*).
+> - The web app's provenance badge shows "LIVE CAM HEURISTIC" (not "+U55") for `camera_live_optical` when the bridge runs `--mqtt` (the backend's `board_link`, CONTRACTS §12.9 item 8).
 
 ---
 ## 1. What is in here
@@ -71,11 +71,11 @@ You should see `board link up: mqtt://broker.hivemq.com:1883 (sub <P>/up, pub <P
 ---
 ## 3. Velxio steps (exact)
 
-The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 hours stops by itself. No account is needed to run, though Velxio may ask you to sign in to save.
+The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 hours stops by itself. **Anonymous users get only 3 compiles** (seen Sat 28 Nov: "Anonymous compile limit reached (3). Please sign in to keep building."), and all 3 were used for the compile check on Sat 28 Nov, so **sign in (free account) first**.
 
 1. **Open** https://velxio.dev/xiao-esp32s3-sense-simulator/ in Chrome. The XIAO ESP32-S3 Sense is pre-placed.
 2. **Import the project.** Click the **open-project icon above the file tree** and pick `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Velxio imports Wokwi zips: `diagram.json` (circuit), `sketch.ino` + every `.c/.h/.cpp` (its importer keeps `.c`), and `libraries.txt`. It **offers to install the libraries**: accept.
-   - If the import says **"No board recognised"**, the board kind `board-velxio-xiao-esp32s3-sense` is a guess from Velxio's URLs and could not be checked. Add **XIAO ESP32S3 Sense** yourself (Add Component → search "XIAO ESP32S3 Sense"). The wires name the same part id and should attach. If they don't, wire by hand (step 4).
+   - Confirmed Sat 28 Nov: Velxio recognised `board-velxio-xiao-esp32s3-sense` (§5). Only if a later Velxio version says **"No board recognised"**: add **XIAO ESP32S3 Sense** yourself (Add Component → search "XIAO ESP32S3 Sense"). The wires name the same part id and should attach. If they don't, wire by hand (step 4).
    - If the import is not possible at all, use the manual way: in the file tree, create each file of `esp32_velxio\velxio_bundle\files\` with **exactly the same name** and paste its content. `sketch.ino` replaces the default sketch. Then do steps 3 and 4.
 3. **Libraries** (only if they were not installed by the import). Click **Libraries** in the toolbar, then search and add **PubSubClient** (Nick O'Leary), **Adafruit ILI9341**, **Adafruit GFX Library** and **Adafruit BusIO**. esp32-camera (`esp_camera.h`, `img_converters.h`) and `ESP_I2S.h` ship with the ESP32 core.
 4. **Wiring on the canvas** (only if it was not imported). Add Component → **ILI9341**, 2 × **Pushbutton**, **LED**, **Resistor** (220 Ω), and optionally a **Potentiometer**. To wire, click a pin, then the destination pin.
@@ -167,18 +167,26 @@ If the acoustic path fails (browser echo cancellation or noise suppression can d
   - `desk_resolved by diff` → OWNER_READY;
   - the heuristic diagnostics line in the bridge log.
 
-**Not verified (no ESP32 toolchain or emulator on this PC; `arduino-cli` is not installed, and installing a C++ compiler was not permitted):**
-- The Arduino C++ in `handover_xiao.ino` has **never been compiled**. That covers Wi-Fi, PubSubClient, esp32-camera config and `jpg2rgb565`, ESP_I2S PDM, Adafruit_ILI9341, FreeRTOS tasks and the queue. It was reviewed by hand against the arduino-esp32 3.x APIs; a 2.x I2S branch is included. Expect possibly a few compile fixes on the first Velxio build. The compiler output names the line.
+**Compiled on Velxio itself (Sat 28 Nov overnight, lead, via Claude in Chrome):**
+- The import works as described in §3. `handover_xiao_velxio.zip` → Open project: Velxio recognised the board (**XIAO ESP32S3 Sense**) and placed the ILI9341, BTN1 "still here", BTN2 "desk ok", the LED and the resistor, all wired. The `board-velxio-xiao-esp32s3-sense` kind and the `D0…D10` pin names are therefore right.
+- **Velxio's cloud compiler** (`esp32:esp32:XIAO_ESP32S3`, PSRAM OPI, 8 MB flash, GCC 14.2 / ESP-IDF toolchain) went through 3 builds:
+  1. **14 errors**, all inside the auto-added `TensorFlowLite_ESP32` library (`portTICK_RATE_MS`, `gpio_pad_select_gpio`). Velxio's library resolver scans every `#include`, even inside `#if HX_USE_TFLM`. **Fix:** `make_velxio_bundle.py` leaves `hx_tflm_person.cpp` out unless `--with-tflm`.
+  2. **2 errors** in `sketch.ino`: `jpg_scale_t` is not declared in Velxio's esp32-camera version. **Fix:** the scale enum type is now taken from `jpg2rgb565`'s own signature (`hxJpgScale`), so it builds with either name.
+  3. **SUCCESS: 0 errors, 0 warnings, a 1.04 MB firmware image.** PubSubClient, Adafruit ILI9341/GFX/BusIO, ESP_I2S, esp32-camera, FreeRTOS and all our C files compiled and linked.
+- **Not run yet:** the 4th compile (with a real topic prefix, for the live run) was refused with "Anonymous compile limit reached (3). Please sign in to keep building." **Sign in to Velxio (free account) before the live run.** Each change to `hx_config.h` (prefix) costs one compile, so build the zip with `--topic-prefix` once and keep it.
+
+**Not verified yet (needs the live Velxio run):**
+- Wi-Fi + MQTT at runtime, the camera task, the PDM mic task, the door card drawing, button timing.
 - Whether Velxio's emulated OV2640 supports `PIXFORMAT_GRAYSCALE`. Velxio's own examples use JPEG; auto mode falls back to JPEG.
 - The RGB565 byte order of `jpg2rgb565`. It is auto-detected from image smoothness, and a wrong guess only lowers contrast.
 - Whether Velxio's PDM emulation delivers clean 16-bit PCM in real time, and whether the browser mic path (echo cancellation, noise suppression) keeps the 1–2.6 kHz tones. The decoder tolerates ±2 % speed, AGC steps, 10 dB SNR and a 3.4 kHz band-limit (T25).
-- The Velxio project import: the board kind string `board-velxio-xiao-esp32s3-sense` and XIAO pin names `D0…D10` in `diagram.json` are educated guesses (fallbacks in §3).
 - Emulator CPU headroom for JPEG decode + vision at ~5 fps + Goertzel at 16 kHz + MQTT. On real silicon this is small; under QEMU it is unknown.
 - `HX_USE_TFLM` (§6) is not compiled anywhere.
 
 ---
 ## 6. Optional: TFLite Micro person detection (`HX_USE_TFLM 1`), UNVERIFIED
 `hx_tflm_person.cpp` follows the classic TFLM `person_detection` example as shipped by the Arduino library **TensorFlowLite_ESP32**. Other registry ports (Chirale_TensorFlowLite, tflm_esp32) differ in headers and constructors, and it is unknown which one Velxio's library registry offers and whether it builds with the current ESP32 core. To try it:
+0. build the bundle with `python esp32_velxio\tools\make_velxio_bundle.py --with-tflm` (without it `hx_tflm_person.cpp` is left out, see §5);
 1. add the library;
 2. copy `person_detect_model_data.cpp/.h` (~300 KB) from its `examples/person_detection` into the sketch;
 3. set `HX_USE_TFLM 1`.
@@ -187,11 +195,11 @@ The 96×96 score (≥ 60 person, < 40 none) then replaces the blob decision, and
 
 ---
 ## 7. Core versions and re-sync (for the integrator)
-These were copied at **00:38 Sat 28 Nov**, right after the firmware agent wrote the v1.2 core (`ho_core.c` 00:37:42, `ho_core.h` 00:30:18). The exact hashes are in `handover_xiao/SYNC_MANIFEST.txt`:
+Last synced **03:37:36 Sat 28 Nov** by `tools/sync_core.py` (after the R11 re-claim fix; `ho_core.c` source 03:37:20, `ho_core.h` 00:30:18). The exact hashes are in `handover_xiao/SYNC_MANIFEST.txt`; `sync_core.py --check` reports any drift:
 
 | File | Source SHA-256 (first 16) | Source |
 |---|---|---|
-| ho_core.c | a20e75f891a5ee90 | firmware/…/handover/ho_core.c (v1.2) |
+| ho_core.c | e07479916a080010 | firmware/…/handover/ho_core.c (v1.2 + v1.2.1 R11 re-claim fix) |
 | ho_core.h | a758561d0caf9467 | firmware/…/handover/ho_core.h (v1.2; `#include "soundkey/sk_verify.h"` flattened to `"sk_verify.h"`) |
 | ho_json.c / .h | c2ee718d30aa820b / 40534e8b2582c757 | firmware/…/handover/ |
 | sk_*.c / .h | identical to `soundkey/c` and to firmware's vendored copy (VERSION.txt) | soundkey/c |
@@ -225,5 +233,5 @@ The glue uses only the public `ho_core.h` API (`ho_init`, `ho_line`, `ho_observe
 | `key_bad clock_stale` | No `sync_policy`/`time_sync` from the backend in 5 min. Check the bridge/backend link. |
 
 ## 10. Open items for other folders (not edited from here)
-- **web/**: `app.js` shows "LIVE CAM+U55" for every `camera_live_optical` frame. For this target the honest label is "CAM HEURISTIC (ESP32, no NPU)". Suggestion: show the badge from a board diagnostics/identity field, or add an additive state field such as `"algorithm"`, if the contract owner agrees.
+- **web/**: done Sat 28 Nov. `app.js` shows "LIVE CAM HEURISTIC" for `camera_live_optical` when the backend's `board_link` is `mqtt` (this target), and no NPU suffix while the link mode is unknown. A board identity field (e.g. an additive `"algorithm"` state field) would still be more direct, if the contract owner agrees.
 - **bridge/**: `#` diagnostics are logged but not forwarded by default (`--forward-diag` exists). Forwarding the vision diag line would let the judge drawer show "heuristic" live.

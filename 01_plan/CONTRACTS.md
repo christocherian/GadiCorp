@@ -281,7 +281,7 @@ Also:
 - **Not restored:** the desk alert (the desk check re-runs at the next last-out), the eco state, and the result cache.
 - **Pending requests** → `failed:board_reset`; the user retries explicitly.
 - **Lost window:** anything the board committed in the last ≤ 1 real s before the power loss, whose ack/state never reached the backend, is lost. Restore reinstates the last logged state, and the staff view shows "restored from log at hh:mm:ss".
-- **Never claim "no lost state"** in the pitch. The claim is *"recovers to the last confirmed state within seconds"*.
+- **Never claim "no lost state"** in the pitch. The claim is *"recovers to the last confirmed state"* (add a restore time only once it is measured).
 
 ### 12.5 Normative transition rules (summary diagram = blueprint p.8; reference implementation = `sim/policy.py`; this table wins)
 **Event precedence within one policy tick:**
@@ -336,3 +336,22 @@ v1.2 adds §12. Contract items that change behaviour vs v1.1 (all need the Codex
 4. The R10 green guard.
 5. The R4 loan cap at the booking end.
 6. `time_sync`.
+
+### 12.9 v1.2.1 clarifications (Sat 28 Nov ~04:00, lead; from the overnight contract + security reviews)
+These record what the reviewed and tested code now does (sim/policy.py = ho_core.c, backend, bridge). They don't change §12's intent.
+1. **Restore (§12.4), full field list:** `restore{claimed, claimed_by, lease{id,session,until}, local_hold, hold_session, notice_until, on_way_used, last_key_window}`. Fields are sent only when the backend log knows them. `policy_time` and `notice_until` accept `HH:MM:SS`. The notice is re-based on the time actually sent, so R5 is never lengthened by a restore.
+   - **Not restored, in addition to §12.4:** the desk **baseline**. The staff view gets the notice `desk_baseline_lost`, and staff re-capture it.
+   - **Fallback:** if no restore or sync was acked within `UNSYNCED_SYNC_S` (60 real s) after a reset, the backend sends a plain `sync_policy` (at most one per resync period, until one is acked or the board leaves CHECKING; notice `resynced_after_reset` on the ack). With no clock reference it shows `board_unsynced` and waits for the director.
+2. **R11 hardening:**
+   - **(a)** Any booker proof (key_ok / owner tap) after a no-show or early-leave email marks the booking re-claimed, **even when it was already claimed by an earlier proof**. A release from that older email then gives `busy`. Fixed in both cores Sat 28 Nov; covered by the "second key check-in after a newer early-leave email" sub-case in `test_R11_late_email_responses`.
+   - **(b)** Across a reset, the backend itself refuses such a release when the proof came after the email and the email was from an earlier board session.
+3. **§11.3 weak claim:** a weak presence claim followed by key_ok or an owner tap gives `key_welcome`. The claim is upgraded and no notice is sent. Trade-off: a non-booker who walked in during grace isn't told to leave by the door.
+4. **Attempt limit (§12.2):** `crc` **counts** as a non-ok result toward the 5-per-60-s limit. `cooldown` and `clock_stale` themselves are not counted.
+5. **No desk baseline (desk sensing off):** this covers the default E84 build (`HO_DESK_ENABLED=0` until Slot 1 validates the zones) and the Velxio target before its baseline is captured. The desk check is "not run", and R10's "desk check clear" counts as satisfied, so a release can reach FREE (green). Nothing may claim the desk was checked; the §12.7 no-baseline wording applies. **Open for the team:** the strict alternative is never green without a baseline.
+6. **§6 auth:** the bridge sends `BRIDGE_TOKEN` as `Authorization: Bearer …` by default (`--token-in-url` keeps the old `?token=` form for old backends). The backend still accepts `?token=` on `/ws/bridge` only; it is removed from every role endpoint, including `chime.wav`.
+   - `DEMO_MODE=0` refuses `demo_only` actions (`403 demo_only`).
+   - Every response carries `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'` and `nosniff`.
+7. **§12.3 extra row, Bridge ↔ board over MQTT (Velxio target only):** a public broker is refused unless `--allow-public-broker` is given, and then the topic prefix must contain 16 hex characters (the bridge checks the format only; use a random one from `--new-topic-prefix`).
+   - Unauthenticated, no TLS on the board side: whoever knows the prefix can read and inject.
+   - **Demo data only**; stop the bridge after the demo.
+8. **Provenance badge:** the backend's link view adds `board_link` (the bridge's link mode, kept from the last bridge status that named one, so `bound`/`board_unbound` do not clear it). The web shows `LIVE CAM HEURISTIC` instead of `LIVE CAM+U55` when `board_link = "mqtt"` (the Velxio target has no NPU).

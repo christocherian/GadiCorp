@@ -27,11 +27,16 @@ SKETCH = os.path.join(ESP, "handover_xiao")
 OUT = os.path.join(ESP, "velxio_bundle")
 CODE_EXT = (".c", ".h", ".cpp", ".ino")
 NEVER = {"sk_room_key.h"}
+# Velxio's library resolver scans every #include line, even inside "#if 0" blocks, so bundling the
+# optional TFLM file pulls in the TensorFlowLite_ESP32 library, which does not build on Velxio's
+# current ESP-IDF (portTICK_RATE_MS / gpio_pad_select_gpio errors, seen in a real Velxio compile on
+# Sat 28 Nov). Leave it out unless --with-tflm is given.
+OPTIONAL_TFLM = "hx_tflm_person.cpp"
 LIBRARIES = ["PubSubClient", "Adafruit ILI9341", "Adafruit GFX Library", "Adafruit BusIO"]
 
-# Velxio board kind of the XIAO ESP32-S3 Sense (best guess from its URLs: /docs/boards/reference/
-# xiao-esp32s3-sense/). If Velxio does not recognise it, the import says "No board recognised":
-# place the board yourself; the wires name the same part id and attach (README).
+# Velxio board kind of the XIAO ESP32-S3 Sense (from its URLs: /docs/boards/reference/
+# xiao-esp32s3-sense/; confirmed Sat 28 Nov: Velxio's import recognised it, README §5). If a later
+# Velxio says "No board recognised": place the board yourself; the wires name the same part id (README).
 BOARD_TYPE = "board-velxio-xiao-esp32s3-sense"
 BOARD_ID = "xiao-esp32s3-sense"
 
@@ -75,6 +80,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--topic-prefix", help="written into the bundle's hx_config.h (16 hex from --new-topic-prefix)")
     ap.add_argument("--with-pot", action="store_true", help="add a potentiometer on D0 (sets HX_PIN_POT 1)")
+    ap.add_argument("--with-tflm", action="store_true",
+                    help=f"also bundle the optional {OPTIONAL_TFLM} (needs HX_USE_TFLM 1 + a model; unverified)")
     a = ap.parse_args(argv)
     if a.topic_prefix and not re.fullmatch(r"[A-Za-z0-9_-]{4,40}", a.topic_prefix):
         print("error: --topic-prefix must be 4..40 of [A-Za-z0-9_-] (use --new-topic-prefix of the bridge)", file=sys.stderr)
@@ -83,6 +90,8 @@ def main(argv=None) -> int:
     files: dict[str, str] = {}
     for name in sorted(os.listdir(SKETCH)):
         if name in NEVER or not name.endswith(CODE_EXT):
+            continue
+        if name == OPTIONAL_TFLM and not a.with_tflm:
             continue
         text = open(os.path.join(SKETCH, name), encoding="utf-8").read()
         if name == "hx_config.h":

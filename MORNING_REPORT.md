@@ -1,10 +1,10 @@
-# Morning report for Christo (Sat 28 Nov 2026, written ~03:20)
+# Morning report for Christo (Sat 28 Nov 2026, final update ~05:40)
 
 ## The short version
-- **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, and a second board target for Velxio. I re-ran all of it myself between 03:05 and 03:20 (numbers below).
+- **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, the pitch, and a second board target for Velxio. I re-ran all of it myself after the last change (Sat 28 Nov 05:19–05:32, numbers below).
 - **Nothing has run on real hardware yet.** No E84 build, no flash, no Velxio run. Your 10:00 Live Lab slot is the first time the board code meets the board, so expect build errors, and treat each error as a result (copy the text, take the fallback, keep the time boxes).
-- **The project is a git repository now** (branch `main`, one commit, nothing pushed). Pushing to your private repo `gadicorp` takes 2 commands (below). Git will open the browser once so you can sign in to GitHub.
-- About "GitHub is connected, right?": no GitHub tool was used tonight and nothing left this laptop. Git for Windows is installed with Git Credential Manager, so your first push handles the sign-in.
+- **New since 03:20:** the Velxio sketch now **compiles on Velxio's own cloud compiler** (0 errors, 0 warnings), a rule gap (R11) is fixed in both policy cores, `pitch/` is rewritten to v1.2 and passes, Antigravity's QA fixes are applied, and an independent review of all of tonight's changes confirmed 41 findings, all applied. The lab kit was re-packed afterwards, so **its hash is new** (below).
+- **Git:** branch `main`, 2 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
 
 ## What was built overnight
 | Part | What it does now |
@@ -12,50 +12,63 @@
 | `soundkey/` | The Sound Key: the phone plays a 2.44 s chime that carries a one-time code, and the door checks it (valid at most 90 s, works once; 5 bad tries in a minute = 60 s cooldown). Python and portable C versions, test vectors. |
 | `sim/` | A simulated board that speaks exactly the COM4 protocol, the reference room rules (`policy.py`), and a 26-step automatic end-to-end test. |
 | `firmware/` | The E84 firmware: the same room rules ported line by line to C, the Sound Key decoder, the door card, the probe firmware for Slot 1, and the lab kit `firmware/handover-lab-source-kit.zip`. |
-| `bridge/` | Connects the board (COM4, TCP or MQTT) to the backend; binds a fresh session after every board boot. Token now in a header, never in the URL. |
+| `bridge/` | Connects the board (COM4, TCP or MQTT) to the backend; binds a fresh session after every board boot. The token goes in an `Authorization: Bearer` header by default (`--token-in-url` keeps the old `?token=` form; the backend still accepts `?token=` on `/ws/bridge` only). |
 | `backend/` | Bookings, roles, the chime WAV for the booker, the no-show and left-early emails with links (GET only shows a page, POST acts), restoring the room after a board reset, live updates. It also serves the web app. |
 | `web/` | The phone app with no install: Booker ("I'm here" plays the chime), Borrower, Corridor, Staff, Demo inbox, and a judge drawer with a director panel for the demo. DE/EN. |
-| `esp32_velxio/` | Plan B board: the XIAO ESP32-S3 Sense in Velxio with the same C room rules and Sound Key, talking MQTT. |
+| `esp32_velxio/` | Plan B board: the XIAO ESP32-S3 Sense in Velxio with the same C room rules and Sound Key, talking MQTT. Compiles on Velxio; not run yet. |
+| `pitch/` | The 3:00 pitch, slides, Q&A and rehearsal plan, v1.2, beat by beat with `demo/CHOREOGRAPHY.md`. Every board claim is gated: if a hardware check hasn't passed, you say the ALT line. |
 | `design/`, `demo/` | Door colours and assets; the 3-beat stage script `demo/CHOREOGRAPHY.md`, OBS setup, voice clips. |
-| Reviews | A contract review and a security review were run, and the fixer applied the findings (details in `01_plan/OVERNIGHT_LOG.md`, 03:00 lines). |
-| Shipping (this step) | Root `.gitignore` and `.gitattributes` (files are stored byte for byte, so the hash checks keep working after a clone), `README.md` for judges and your teammate, this report, the first commit. |
 
-## Real test results (runs I watched, Sat 28 Nov 03:05–03:20, on the final code)
+## What changed between 03:20 and now
+1. **Velxio compile (real, on velxio.dev in your Chrome):** the import of the project zip worked and Velxio recognised the board. The first two compiles failed, and I fixed both: the optional TFLite file pulled in a library that does not build on Velxio's toolchain, so it is now left out by default, and a JPEG scale constant whose type changed in the newer ESP32 core. The third compile was clean: **0 errors, 0 warnings, 1.04 MB**. That used up Velxio's 3 anonymous compiles. A live run needs a free Velxio account, and **signing in is yours to do** (I don't create accounts for you).
+2. **R11 fix (both cores, Python and C, same line):** after a newer left-early or no-show email, a second Sound Key check-in now marks the booker as back, so a "release" from that older email answers `busy` instead of freeing the room under them. New test sub-case; C parity passes.
+3. **`pitch/` v1.2:** rewritten to follow `demo/CHOREOGRAPHY.md`. It no longer claims hardware that no build drives (no speaker playback, no RGB LED, no Helium, no VGLite). Replay, expired and inject now run in the phone's drawer, which is where the chime actually played. There is a desk-off path for when Slot 1 doesn't validate the zones.
+4. **Antigravity's QA findings:** applied the inbox overflow fix, the 3 door-card bugs (pill contrast, Smart Box 1, REC before LIVE), "on my way" in OFFERED, the link hygiene, the slot2 wording and the BTN2 line. The rest are listed at the end.
+5. **Independent review of every change tonight** (code, docs and pitch reviewers, each finding checked by a skeptic, then one fixer): 41 confirmed, 5 rejected, all 41 applied. The important ones:
+   - **Badge:** the web badge for the Velxio target lost its "no NPU" label as soon as the board was bound. The link mode is now kept, so it shows `LIVE CAM HEURISTIC`, never `+U55` (new backend test).
+   - **Stale kit:** the lab kit was stale (old door card inside), which is why it was re-packed.
+   - **Desk hint:** the release hint no longer claims a desk check when there is no desk baseline (new sim test, Python and C).
+   - **"On my way":** the button is disabled once the extension can no longer change anything.
+6. **Docs:** CONTRACTS §12.9 (v1.2.1 clarifications: what the tested code actually does), POLICY_SPEC, QUALIFICATION, both READMEs, and the web cache tokens bumped to `?v=1.2.4`.
+
+## Real test results (runs I watched, Sat 28 Nov 05:19–05:32, on the final tree)
 | What | Result |
 |---|---|
 | `pytest soundkey` | **71 passed** |
-| `pytest sim` | **93 passed** |
-| `pytest backend` | **158 passed** |
+| `pytest sim` | **94 passed** (+1 since 03:20: R10 release without a desk baseline; the R11 test gained a sub-case) |
+| `pytest backend` | **159 passed** (+1: the Velxio badge link survives bound/unbound) |
 | `pytest bridge` | **49 passed** |
 | `pytest esp32_velxio\tests` | **16 passed** |
+| `pytest pitch` | **152 passed, 1 warning** (the warning lists the 21 `[[RESULT]]`/`[[MEASURED]]` slots you fill after the lab slots; on purpose). Was 5 failed at 03:20. |
 | `node web\tests\check_web.mjs` | **43 passed, 0 failed** |
-| `firmware\host\build.ps1` (C core on the PC) | **HOST BUILD + TESTS PASS**: the sim's 93 tests on the C core passed, Sound Key C path 58 passed, 2014 malformed lines rejected, TCP probe PASS, vendor files intact, no room key in the tree |
-| README quick start, exactly as written (sim + backend + bridge), then `web\tests\smoke_stack.py` | bridge bound on the first try; **49/49 checks passed** (no-show email, borrow, refusal, Sound Key ok / replay / expired, desk check, left-early email, magic link, green); the bridge token did not appear in the backend log |
-| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 178 s** (03:11–03:15) |
-| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179 s** (03:15–03:18) |
-| Slot-1 laptop self-check `labtest.py score labtest_10x.wav` | **10/10 decoded, 0 garbled, GO** |
-| Lab kit hash | `firmware\handover-lab-source-kit.zip` = `f60a08f8849568f0423fe7329c31e74e98f8e6a193c2fa0944958f3e11df51e2`, matches the `.sha256` file |
-| `pytest pitch` | **5 failed, 106 passed.** The pitch files are still from Friday 20:21 (v1.0). Their timeline test sends a v1.0 `sync_policy`, and the v1.2 simulator refuses it (`bad_params`). The pitch script needs a v1.2 refresh; the current stage script is `demo/CHOREOGRAPHY.md`. |
+| `firmware\host\build.ps1` (C core on the PC) | **HOST BUILD + TESTS PASS**: the sim's 94 tests on the C core passed, Sound Key C path 58 passed, pure-C 21/21, 19 door cards, 96/96 board-source stub compiles, 2014 malformed lines rejected, TCP probes PASS, vendor files intact, no room key in the tree. Full log: `firmware\reports\native-tests.log` |
+| `sim\run_e2e.py`, 26 steps, Python core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 173.8 s** (05:22–05:25) |
+| `firmware\tests\run_e2e_c.py`, the same 26 steps, C core | **26/26 steps PASS, 232 checks, 0 rev_mismatch, 179.5 s** (05:25–05:28) |
+| `esp32_velxio\tools\sync_core.py --check` | **no drift** (the Velxio copy of the C core is the same file) |
+| Slot-1 laptop self-check `labtest.py score labtest_10x.wav` | **10/10 decoded, 0 garbled, GO** (05:32) |
+| Lab kit | re-packed 05:30: **`eea3e4b6e3e38079311142631736f02f681f5a13638beae301af1143697bd22d`**, matches the `.sha256` file and `Get-FileHash`. All 127 entries are byte-identical to the tree, and nothing secret is inside. |
+| Route A on a fresh extract of the official v1.1.2 example, using the **kit's own** `apply_overlay.ps1` | dry run "stock v1.1.2" → apply "OVERLAY OK: 4 vendor files replaced, 28 files added", every hash verified → dry run again "already HANDOVER" |
+| Velxio cloud compile of the sketch (velxio.dev, ESP32 core with GCC 14.2) | **0 errors, 0 warnings, 1.04 MB** (Sat night, the third attempt, after 2 fixes). Not run. |
 
-Earlier in the night the integrator and the fixer also saw: C core and Python core give **identical** results on the 26 steps (35/35 request verdicts), and the MQTT smoke for the Velxio target passed 19/19 against the real bridge and backend.
+Earlier in the night: the README quick start, run exactly as written, gave `web\tests\smoke_stack.py` **49/49**. The MQTT smoke for the Velxio target passed 19/19 against the real bridge and backend.
 
 ## What works end to end (on the laptop, with the simulated board)
 - **No-show:** 14:00, nobody in the room, so the booker gets an email. Nobody answers, so the door turns purple and the room can be lent. A second borrower is refused ("already lent").
 - **Squatter / borrower inside, the booker arrives:** "I'm here" plays the chime, the board verifies it, and the occupants get 5 minutes (the board picks the hand-back clip and shows a countdown). Playing the same chime again gives "already used"; an old chime gives "expired".
 - **Umbrella:** the last person leaves and the window desk changed, so the door turns coral "check desk". It clears by itself when the desk is clear again (or BTN2).
-- **Left early:** the room is empty, so the booker gets an email "release the remaining time?". Release turns the door green, but only with fresh absence and a clear desk.
+- **Left early:** the room is empty, so the booker gets an email "release the remaining time?". Release turns the door green, but only with fresh absence and a clear desk (or, with desk sensing off, without claiming the desk was checked).
 - **Reset in the middle of a loan:** the board comes back grey, the bridge binds again, the backend restores the loan, the hold, the check-in and the notice, and the old chime is still refused.
 
 ## What is NOT verified
-- **Anything on the E84:** the build with ModusToolbox (only compiled against stub headers on the PC), flashing, the person-mask hook, the desk zones, the PDM microphone driver, the door card on the real screen, the buttons, UART timing, the speaker. Default firmware makes no presence or desk claim until Slot 1 numbers exist.
-- **Velxio:** the `.ino` was never compiled (no ESP32 toolchain here) and Velxio itself was never opened. The import format, board name and grayscale camera are educated guesses with fallbacks in `esp32_velxio/README.md`.
+- **Anything on the E84:** the build with ModusToolbox (only compiled against stub headers on the PC), flashing, the person-mask hook, the desk zones, the PDM microphone driver, the door card on the real screen, the buttons, UART timing. Default firmware makes no presence or desk claim until Slot 1 numbers exist. There is **no speaker playback and no RGB LED driver** in the image; audio clips are events only, so rehearse the pitch's `[AUDIO failed]` lines as the default.
+- **Velxio at runtime:** it compiles, but Wi-Fi, MQTT, camera, mic and the door card have not run there (sign-in needed, see below).
 - A real phone, a screen reader, real SMTP (no real email was sent), the lab PC's internet access.
 
 ## Your 10:00 slot (full runbook: `hardware_checks/slot1.md`; keep it open)
 **Before 10:00, on the laptop (~10 min):**
-1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256` (it did at 03:05).
+1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`eea3e4b6e3e38079311142631736f02f681f5a13638beae301af1143697bd22d`** (re-packed Sat 05:30; the 03:20 hash `f60a08f8…` is obsolete).
 2. Have ready: the webcam scene (empty desk + a bright umbrella), OBS with locked exposure, and the WAVs in `hardware_checks\slot1_audio\`.
-3. `.venv\Scripts\python soundkey\py\labtest.py score hardware_checks\slot1_audio\labtest_10x.wav` must print `10/10 decoded ... GO` (it did at 03:13).
+3. `.venv\Scripts\python soundkey\py\labtest.py score hardware_checks\slot1_audio\labtest_10x.wav` must print `10/10 decoded ... GO` (it did at 05:32).
 
 **During the slot (times from the start):**
 | Min | Step | Pass |
@@ -70,6 +83,16 @@ Earlier in the night the integrator and the fixer also saw: C core and Python co
 
 Rules for the hour: one program on COM4 at a time; never change BOOT SW, QSPI/OSPI, extended boot or security provisioning to fix a build; tag every log and video with the build ID the board prints at boot. Write results into `hardware_checks\runs\slot1-results.md` (template at the end of slot1.md). If the probe build fails inside `ho_pdm.c`, rebuild without the mic (`-HoDefines "HO_PROBE=1"`) and keep going.
 
+## Plan B on Velxio (optional, ~30 min, any time)
+1. Sign in to Velxio (free account) in Chrome: the 3 anonymous compiles are used up.
+2. Make a fresh private topic prefix and the project zip. Don't reuse the one from tonight's compile test:
+```powershell
+cd C:\Users\chris\Desktop\hackathon
+$P = .\.venv\Scripts\python bridge\serial_bridge.py --new-topic-prefix
+.\.venv\Scripts\python esp32_velxio\tools\make_velxio_bundle.py --topic-prefix $P
+```
+3. Then follow `esp32_velxio/README.md` §2b–§3 (backend, bridge with `--mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P`, import the zip, Camera + Mic, Run). The public broker carries **demo data only**. Stop the bridge afterwards.
+
 ## Push to your private GitHub repo `gadicorp`
 In PowerShell (replace `<YOUR-USER>` with your GitHub user name):
 ```powershell
@@ -81,18 +104,63 @@ git push -u origin main
 ```
 Git Credential Manager opens the browser once to authorise; after that pushes just work.
 - If GitHub rejects the push because you created `gadicorp` with a README or licence: `git pull origin main --allow-unrelated-histories`, keep both, then `git push -u origin main`.
-- The first push is about 38 MB (the biggest files are the lab kit and three firmware release zips, 6.5–6.8 MB each; nothing is over 50 MB).
+- The first push is about 25 MB (the biggest files are the lab kit and three firmware release zips, 6.5–6.8 MB each; nothing is over 50 MB).
 - Your teammate must accept the collaborator invite (GitHub email or notification) before the repo shows up for them.
-- **Not in git on purpose:** `.env` files, `sk_room_key.h` (the secret room key), `.venv\`, the 700 MB Infineon docs, `backend\data\`, logs, build outputs, and TinyCC (`firmware\tools\tcc\`; a fresh clone needs it for the C tests, see `firmware/README.md`). A secret scan of every committed file found only placeholders, the documented local dev token and the public Sound Key test key.
+- **Not in git on purpose:** `.env` files, `sk_room_key.h` (the secret room key), `.venv\`, the 700 MB Infineon docs, `backend\data\`, logs, build outputs, `esp32_velxio\velxio_bundle\`, and TinyCC (`firmware\tools\tcc\`; a fresh clone needs it for the C tests, see `firmware/README.md`). A secret scan of every committed file found only placeholders, the documented local dev token and the public Sound Key test key.
 
 ## Decisions needed from you (and the team)
 1. **After Slot 1:** the decision table at the end of `hardware_checks/slot1.md` (mask works or the labelled fallback; desk zones; audio GO or the phone-tap fallback; internet yes/no).
 2. **Book Slot 2 (Sat afternoon) and Slot 3 (Sun 08:00–09:00).** Both are still unbooked. Slot 2 is where the on-board Sound Key (check-in, replay, expired) has to pass before we can say "verified on the chip" on stage.
-3. **Plan B board:** should someone try the Velxio target today (`esp32_velxio/README.md` §2–§3, about 30 min)? Nothing there has run yet.
-4. **Pitch refresh:** `pitch/` is still v1.0 (its timeline test fails 5 of 111 against the v1.2 rules). It needs to follow `demo/CHOREOGRAPHY.md` (v1.2, 3 beats).
-5. **Choreography bookmarks:** `?session=s-mira` / `s-guest2` in `demo/CHOREOGRAPHY.md` are now ignored (each browser tab gets a random session since the security fix). Use two separate tabs or browsers for the two borrowers.
-6. **Contract calls left open by the reviews:** (a) may the door turn green when no desk baseline exists (the default firmware and the Velxio target have no desk check, so a strict rule means they never show green)? (b) should CRC errors count toward the Sound Key cooldown? (c) fix a found corner case in both cores: after a newer left-early email, a second key check-in does not mark the booker as back, so a later "release" from that email is still accepted.
-7. **German voice lines:** 10 DE lines need a human voice (`demo/audio/RECORDING_SCRIPT.md`).
-8. Small known items: demo booking id 7 is reused by every demo reset (an old chime can read "already used" instead of "expired" for ~2 min after a restore, rehearsals only); the desk baseline is not restored after a reset (staff get a notice); `firmware/reports/QUALIFICATION.md` still quotes older test counts; the web badge says "LIVE CAM+U55" also for the Velxio target, which has no NPU.
+3. **Green without a desk baseline:** allowed for now (CONTRACTS §12.9 item 5). With desk sensing off, a release can turn the door green, and nothing claims the desk was checked (the web hint says so). The strict alternative is never green without a baseline, which means the default E84 image never shows green. Keep it as is, or go strict?
+4. **One pitch rule was made stricter (please sign off):** CONTRACTS §12.4 now says "recovers to the last confirmed state". "Within seconds" was dropped until Slot 2/3 measures the restore time.
+5. **German voice lines:** 10 DE lines need a voice (`demo/audio/RECORDING_SCRIPT.md`). Fastest temporary fill: `edge-tts` (voice `de-AT-IngridNeural`) is already installed in the global Python. It sends the 10 demo sentences to Microsoft's online TTS service, so I didn't run it without asking. Say the word and I generate them, or record them yourself.
+6. **Pitch placeholders:** `pitch/` has 21 `[[RESULT: …]]` / `[[MEASURED: …]]` slots to fill after Slot 1/2. The `pytest pitch` warning lists them.
+7. **Not done, open for whoever has time** (none blocks the 10:00 slot):
+   - from Antigravity's list: the web a11y polish (tab underline in Windows Forced Colors, `<dialog>` dismiss on text-drag, duplicate live regions); magic-link POST without an Origin check (low risk: the link token is a single-use secret); 16:9 webcam frames in the Velxio JPEG path (`handover_xiao.ino`: not changed, because I had no compile left to check it); sync-stale badge contrast on the door card; the door QR opens `view=corridor` (should it be `view=borrower`?); the Staff restore button stays enabled outside CHECKING; the corridor tile drops label/seats.
+   - known small item: demo booking id 7 is reused by every demo reset (an old chime can read "already used" instead of "expired" for ~2 min after a restore, rehearsals only); the desk baseline is not restored after a reset (staff get a notice).
 
-Where to read more: `README.md` (overview + quick start), `01_plan/OVERNIGHT_LOG.md` (every agent's own notes), `sim/E2E.md` (the full end-to-end output and open issues).
+Where to read more: `README.md` (overview + quick start), `01_plan/OVERNIGHT_LOG.md` (every agent's own notes), `sim/E2E.md` (the full end-to-end output), `02_debate/night_qa_antigravity.md` (Antigravity's QA).
+
+---
+
+## Antigravity night shift summary (00:27–03:20 CET)
+
+- **Standby & monitoring:** Checked `01_plan/claude_heartbeat.json` and `01_plan/HANDOFF.md` every 10 minutes across the entire overnight run. Claude stayed active (`CLAUDE_WORKING`) through all 12 tasks (`A:soundkey` through `ship`) with zero stalls, so no takeover was needed and **zero project files were modified** by Antigravity during the build.
+- **Final read-only QA on commit `f9d2d8c5` (03:20 CET):**
+  - **Git & secret hygiene PASS:** Single commit on `main` (`HANDOVER team`), no remote configured, nothing pushed; largest tracked file is `firmware/handover-lab-source-kit.zip` (6.48 MB, none > 50 MB); `git ls-files` contains zero `.env` (non-example), `.db`, `.pem`, `.key`, or real `sk_room_key.h` files (only the all-zero `firmware/tests/target_stubs/sk_room_key.h`); `.gitattributes` (`* -text`) preserves SHA-256 manifests across clones.
+  - **Web & live browser QA:** Independently re-ran `node web/tests/check_web.mjs` (**43/43 passed**). Earlier (00:53 CET) ran a live headless Chrome CDP pass against an isolated alternate-port stack (`sim:7101/7102` + `bridge` + `backend:8101`, stopped cleanly afterwards): 0 console errors, 0 JS exceptions, 0 network failures, all touch targets ≥ 48 px, 360 px mobile clean on Booker/Borrower/Corridor/Staff, and verified `?devmock=1` red banner.
+  - **Already resolved by Claude's `integrate`/`fix` passes:** Static `/` `Cache-Control: no-cache`, removal of `?token=` query auth + `Authorization: Bearer` header on the bridge WS, anti-framing headers, masked director inbox, `/api/demo/tokens` origin checks, `OWNER_READY` colour transient fix, and flagging `pitch/` v1.0 drift above.
+
+### Remaining open QA findings (verified against `f9d2d8c5`, details in `02_debate/night_qa_antigravity.md`)
+1. **[HIGH · Mobile overflow] `web/styles.css:352` (`.inbox-body`):** Confirmed in live Chrome at `360×800` — selecting an email with a long magic-link URL widens the viewport to **527 px** (`+167 px`). Fix: add `overflow-wrap: anywhere;` on `.inbox-body` (and `min-inline-size: 0;` on `.inbox-detail`).
+2. **[MEDIUM · Stage/Cam-2 door card] `firmware/app/proj_cm55/source/handover/ho_card.c:231,252,257`:**
+   - `:231` Selected `PURPLE / OFFERED` dial pill draws `white` text on `#D8B4FE` light lavender (~1.7:1 contrast; use `dark` text on the selected pill).
+   - `:252` Footer signpost hardcodes `"Frei (Fix): Smart Box 3"` while `backend/fixtures.py` and `web/` signpost **`Smart Box 1`** (split-screen mismatch).
+   - `:257` Checks `HO_SRC_CAMERA` before `HO_SCENE_RECORDED`, so recorded scenes via the camera draw a green `LIVE` badge instead of blue `REC`.
+3. **[MEDIUM · Contract R11 UX] `web/app.js:502`:** `#btn-on-way` is disabled when `b.state !== "BOOKED_HELD"`, blocking a valid `CONTRACTS.md` §12.5 R11 late-owner grace reclaim in `OFFERED` (allow both `BOOKED_HELD` and `OFFERED` while unclaimed).
+4. **[MEDIUM · Web a11y, `<dialog>`, & link hygiene] `web/styles.css:253,294,358-363`, `web/app.js:658,711,1001-1003`, `web/index.html`:** Active tab underline uses `background` instead of `border-block-end` (invisible in Windows Forced Colors mode); `<dialog>` uses naive `e.target === dlg` dismiss (closes on text-drag release; add `closedby="any"` + `overscroll-behavior: contain`); 9 extra `role="status"`/`aria-live` elements duplicate `#sr-polite`/`#sr-assertive` announcements; `absUrl()` allows protocol-relative `//...` when `api.baseUrl === ""` and omits `noreferrer`.
+5. **[MEDIUM · Backend magic POST CSRF] `backend/app.py:566-569`:** `POST /api/magic/{token}` checks only the single-use path token without `Origin`/`Sec-Fetch-Site` or a per-GET CSRF nonce.
+6. **[MEDIUM · Velxio 16:9 webcams] `esp32_velxio/handover_xiao/handover_xiao.ino:244`:** JPEG `camConvert()` rejects any non-4:3 decoded size (`ow != CAM_W || oh != CAM_H`), which will drop 16:9 laptop webcam frames in Velxio; downsample `ow >= CAM_W && oh >= CAM_H` as the grayscale path already does.
+7. **[LOW-MEDIUM · Stage & doc polish]:**
+   - `pitch/PITCH.md:77` specifically warns presenter to press **`BTN1`** to resolve `DESK_CHECK` — do **not** rehearse from `pitch/` before updating (`BTN2` resolves `DESK_CHECK` in v1.2; use `demo/CHOREOGRAPHY.md`).
+   - `design/generate_assets.py` & `door_card_spec.md:193`: `red_sync_stale` dark `#422006` badge is low-contrast on Cam 2 (amber `#F59E0B` fill + dark ink pops better); `qr_z211b.png` points to `view=corridor` instead of `view=borrower`.
+   - `hardware_checks/slot2.md:18`: S2.3 says `evt key_ok{source:"camera_live_optical"}` instead of `evt key_ok{booking:...}` (audio path, no `injected_observation`).
+   - `web/app.js:535-538,591`: Corridor live tile drops `label`/`seats`; Staff `#btn-restore` stays enabled outside `CHECKING`.
+   - `demo/audio/build_clips.py`: Global Python on this laptop already has `edge-tts 7.3.1` (`de-AT-IngridNeural`) if you want an instant temporary fill for the 10 missing DE clips before recording human takes.
+
+*(Note: appending this night-shift summary left `MORNING_REPORT.md` modified on top of commit `f9d2d8c5`; commit or amend it before pushing `main` to `gadicorp`.)*
+
+### Status of Antigravity's findings (Claude, 05:40)
+- **Fixed:**
+  - 1 (inbox overflow; `overflow-wrap` + `min-inline-size`).
+  - 2 (all three door-card bugs: dark ink on the selected pill, "Smart Box 1", REC before LIVE). They are in the re-packed kit.
+  - 3 ("on my way" in OFFERED, now also disabled once it can no longer change anything).
+  - The `absUrl` and `noreferrer` parts of 4 (`absUrl` now never leaves the backend's origin).
+  - The PITCH BTN2 line and the slot2.md S2.3 wording from 7.
+- **Still open** (listed in "Decisions needed" item 7):
+  - the rest of 4 (forced-colors tab underline, `<dialog>` dismiss, duplicate live regions);
+  - 5 (magic POST Origin check);
+  - 6 (Velxio 16:9 JPEG frames);
+  - from 7: the sync-stale badge contrast, the QR target, the corridor tile label/seats and the Staff restore button.
+- The edge-tts DE fill is offered to you as a decision (item 5 above).
+- The note about committing: this file is now in the second commit on `main`.

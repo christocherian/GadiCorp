@@ -143,7 +143,7 @@
 5. **Knock → the room answers** (mics). Only if everything else is recorded.
 
 ## 10. Easter egg (decision: YES, as Tier 2, built only after the core + Sound Key are recorded on the board)
-**"Pull the plug."** In Q&A, Christo clicks the Live Lab's real **Power Cycle**. The board reboots → safe CHECKING (grey) → the bridge re-binds with a fresh session nonce → the backend **restores the last confirmed state** (booking, loan, hold, notice) → the right colour returns within seconds.
+**"Pull the plug."** In Q&A, Christo clicks the Live Lab's real **Power Cycle**. The board reboots → safe CHECKING (grey) → the bridge re-binds with a fresh session nonce → the backend **restores the last confirmed state** (booking, loan, hold, notice) → the right colour returns (restore time: measured in Slot 2/3).
 - It proves *stable*: watchdog, no stale command survives, recovery to the last confirmed state (changes in the last ≤ 1 s before the cut may be lost, and we say so).
 - **Cost:** about 2.5 h total, plus 2 min of board time.
 - If it isn't ready, the plan doesn't need it.

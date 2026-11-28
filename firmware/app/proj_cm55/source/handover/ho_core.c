@@ -551,11 +551,14 @@ static void reset_booking_flags(ho_core *h) {
 }
 static void claim(ho_core *h, ho_claim by) {
     wr w;
-    if (!h->booking.set || strong(h->claimed_by) || h->claimed_by == by) return;
+    if (!h->booking.set) return;
+    /* before the no-op test: a second booker proof after a newer early-leave email still marks
+     * the booking re-claimed although claimed_by is already strong (R11) [I6] */
+    if (strong(by) && (h->no_show_sent || h->early_leave_sent)) h->reclaimed = true;
+    if (strong(h->claimed_by) || h->claimed_by == by) return;
     h->claimed_by = by;
     h->claimed_at_set = true;
     h->claimed_at_ms = ho_policy_ms(h);
-    if (strong(by) && (h->no_show_sent || h->early_leave_sent)) h->reclaimed = true; /* [I6] */
     w = evt_w(h, E_CLAIMED);
     w_kint(&w, "booking", h->booking.id);
     w_kstr(&w, "by", ho_claim_name(by));
@@ -846,7 +849,7 @@ static const char *arrival(ho_core *h, ho_claim by) {
     st = strong(h->claimed_by);
     someone = ho_presence_now(h) == HO_PERSON || h->local_hold; /* [I9] */
     if (s == HO_BOOKED_HELD || s == HO_OFFERED) {
-        if (st) audio(h, HO_CLIP_KEY_WELCOME);
+        if (st) { claim(h, by); audio(h, HO_CLIP_KEY_WELCOME); } /* no claim change; re-claimed after a newer email (R11) */
         else if (s == HO_BOOKED_HELD && someone && h->claimed_by == HO_CLAIM_NONE) { claim(h, by); start_notice(h, by); } /* [I8] */
         else { /* unclaimed + nobody, or a weak presence claim: welcome + upgrade, no notice [I5] */
             claim(h, by);

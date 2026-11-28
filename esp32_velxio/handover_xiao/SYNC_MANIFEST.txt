@@ -1,8 +1,8 @@
 # SYNC_MANIFEST - files copied into esp32_velxio/handover_xiao/ by tools/sync_core.py
-# synced at 2026-11-28 02:38:51 (local time). Re-run the script to re-sync; never edit the copies by hand.
+# synced at 2026-11-28 03:37:36 (local time). Re-run the script to re-sync; never edit the copies by hand.
 # columns: file  source_sha256  copy_sha256  source_mtime  source_path  include_rewrites
 # include rewrite = '#include "soundkey/x.h"' -> '#include "x.h"' (flat sketch folder)
-ho_core.c d3c707e3eb1d4733a5c75fc508d53ebef44e5fa1c41ef3c28197d4ac4ba7b42c f9dba361a78c97a5406579c123b601eaa3654a3d094c78de1ef2687a05b7ce96 2026-11-28T02:19:42 firmware/app/proj_cm55/source/handover/ho_core.c 1
+ho_core.c e07479916a08001067588c19f6ad77f61ac8f32b99be50bbd00bdeb75d833905 b1594b4f4eba8077b6942370f46743f79b8aebc10a9543b838f5327008755c2a 2026-11-28T03:37:20 firmware/app/proj_cm55/source/handover/ho_core.c 1
 ho_core.h a758561d0caf9467e70e09bc752a6d7186044a032e8ed0f16e767e48f608e0cf 7ba10978e7518644d982cf91b279ade40a562ee6f67044ca13d5aefc7d3344cb 2026-11-28T00:30:18 firmware/app/proj_cm55/source/handover/ho_core.h 1
 ho_json.c c2ee718d30aa820b7c6969839d01cd9cd3c94bdcf95fa19962c5a6f2d8399c89 c2ee718d30aa820b7c6969839d01cd9cd3c94bdcf95fa19962c5a6f2d8399c89 2026-11-28T00:37:42 firmware/app/proj_cm55/source/handover/ho_json.c 0
 ho_json.h 40534e8b2582c7578d5a6babcbf3a9d90acedfe95bbe43077cd9b0f2b8707a1a 40534e8b2582c7578d5a6babcbf3a9d90acedfe95bbe43077cd9b0f2b8707a1a 2026-11-28T00:37:42 firmware/app/proj_cm55/source/handover/ho_json.h 0

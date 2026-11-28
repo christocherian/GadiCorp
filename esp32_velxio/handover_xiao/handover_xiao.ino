@@ -222,6 +222,9 @@ static void camSwitch() {
 }
 
 /* convert one frame buffer into camBuf[camWrite] (160x120 luma); false if unusable */
+template <typename R, typename A, typename B, typename C, typename S>
+static S hxJpgScale(R (*)(A, B, C, S), int idx) { return static_cast<S>(idx); }
+
 static bool camConvert(camera_fb_t *fb) {
   uint8_t *dst = camBuf[camWrite];
   if (fb->format == PIXFORMAT_GRAYSCALE) {
@@ -238,11 +241,13 @@ static bool camConvert(camera_fb_t *fb) {
   if (fb->format == PIXFORMAT_JPEG) {
     if (!jpgRgb) jpgRgb = (uint8_t *)malloc(CAM_W * CAM_H * 2);
     if (!jpgRgb) return false;
-    jpg_scale_t sc = fb->width >= 640 ? JPG_SCALE_4X : fb->width >= 320 ? JPG_SCALE_2X : JPG_SCALE_NONE;
-    int ow = fb->width / (sc == JPG_SCALE_4X ? 4 : sc == JPG_SCALE_2X ? 2 : 1);
-    int oh = fb->height / (sc == JPG_SCALE_4X ? 4 : sc == JPG_SCALE_2X ? 2 : 1);
+    /* Scale index 0 = 1:1, 1 = 1:2, 2 = 1:4. The enum's name differs between esp32-camera versions
+     * (jpg_scale_t / esp_jpeg_image_scale_t), so the type is taken from jpg2rgb565's own signature. */
+    int scIdx = fb->width >= 640 ? 2 : fb->width >= 320 ? 1 : 0;
+    int ow = fb->width >> scIdx;
+    int oh = fb->height >> scIdx;
     if (ow != CAM_W || oh != CAM_H) return false;
-    if (!jpg2rgb565(fb->buf, fb->len, jpgRgb, sc)) return false;
+    if (!jpg2rgb565(fb->buf, fb->len, jpgRgb, hxJpgScale(jpg2rgb565, scIdx))) return false;
     if (rgbBigEndian < 0) rgbBigEndian = hx_rgb565_guess_big_endian(jpgRgb, CAM_W, CAM_H);
     hx_rgb565_to_gray(jpgRgb, CAM_W, CAM_H, rgbBigEndian, dst);
     return true;

@@ -228,7 +228,7 @@ void ho_card_render(uint16_t *p, unsigned stride, const ho_view *v) {
             uint16_t bg = v->dial_min == (int32_t)(i + 1) * 10 ? c->border_565 : CARD_COL_FOOTER_BG;
             rect(p, stride, 28 + (int)i * 180, 250, 168, 64, bg);
             snprintf(b, sizeof b, "%um", (i + 1) * 10);
-            text(p, 60 + (int)i * 180, 262, b, 6, white, bg);
+            text(p, 60 + (int)i * 180, 262, b, 6, bg == c->border_565 ? dark : white, bg); /* dark ink on the light selected pill */
         }
     } else if (v->state != HO_DESK_CHECK) {
         int64_t until = v->state == HO_RETURN_NOTICE && v->notice_set ? v->notice_until_ms : v->lease_until_ms;
@@ -249,12 +249,12 @@ void ho_card_render(uint16_t *p, unsigned stride, const ho_view *v) {
     if (v->sync_stale) {
         rect(p, stride, 20, 412, 300, 48, CARD_COL_STALE_BADGE);
         text(p, 28, 418, "SYNC VERALTET", 16, CARD_COL_STALE_TEXT, CARD_COL_STALE_BADGE);
-    } else text(p, 28, 418, "Frei (Fix): Smart Box 3", 28, 0xE71C, CARD_COL_FOOTER_BG);
+    } else text(p, 28, 418, "Frei (Fix): Smart Box 1", 28, 0xE71C, CARD_COL_FOOTER_BG); /* = the web signpost pick */
     {
         const char *path = v->source == HO_SRC_INJECTED ? "INJ" : v->source == HO_SRC_SIMULATOR ? "SIM" :
                            v->source == HO_SRC_RECORDED ? "MEM" : "CAM";
         const char *scene = v->scene == HO_SCENE_RECORDED ? "REC" : v->scene == HO_SCENE_LIVE ? "LIVE" : "NA";
-        uint16_t badge = v->source == HO_SRC_CAMERA ? CARD_COL_LIVE_BADGE : v->scene == HO_SCENE_RECORDED ? CARD_COL_REC_BADGE : CARD_COL_SIM_BADGE;
+        uint16_t badge = v->scene == HO_SCENE_RECORDED ? CARD_COL_REC_BADGE : v->source == HO_SRC_CAMERA ? CARD_COL_LIVE_BADGE : CARD_COL_SIM_BADGE; /* REC wins */
         rect(p, stride, 480, 410, 176, 52, badge);
         snprintf(b, sizeof b, "%s %s%s", path, scene, v->presence == HO_UNKNOWN ? " ?" : "");
         text(p, 488, 418, b, 10, white, badge);

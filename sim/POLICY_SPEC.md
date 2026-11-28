@@ -104,13 +104,13 @@ Policy keys (all optional; ints unless noted; ranges inclusive): grace_s 0–864
   | state | condition | effect |
   |---|---|---|
   | LENT | — | claim(by); *notice(loan)* |
-  | BOOKED_HELD | STRONG claim already | clip `key_welcome` |
+  | BOOKED_HELD / OFFERED | STRONG claim already | claim(by) (no claim change; marks re-claimed after a newer email, R11 [I6]); clip `key_welcome` |
   | BOOKED_HELD | presence person ∨ hold, and **unclaimed** | claim(by); *notice(occupants)* [I8] |
   | BOOKED_HELD / OFFERED | otherwise (nobody/unknown, or a weak `presence` claim) | claim(by) (upgrades a weak claim); clip `key_welcome`; OFFERED → BOOKED_HELD [I5] |
   | OWNER_READY | — | claim(by) if unclaimed; clip `key_welcome` |
   | RN / HC / DESK_CHECK with BA | sound_key only | claim(by) if unclaimed; clip `key_welcome` |
   | anything else (incl. ¬BA) | — | owner_tap → ack `busy` (a key never gets here: ¬BA = `invalid`) |
-  *claim(by)*: no-op if STRONG or the same; else claimed_by := by, claimed_at := now_P, evt `claimed{booking, by}`; a STRONG claim after a no-show/early-leave evt sets **re-claimed** (R11) [I6].
+  *claim(by)*: first, a STRONG `by` after a no-show/early-leave evt sets **re-claimed** (R11) [I6], **even when claimed_by is already STRONG** (a second key_ok after a newer early-leave email; fixed Sat 28 Nov in both cores); then no-op if claimed_by is STRONG or the same; else claimed_by := by, claimed_at := now_P, evt `claimed{booking, by}`.
   *notice(kind)*: until := now + notice_s; with a loan: until := min(until, lease.until) and lease.until := until (R5, the loan only gets shorter); notice_until := until; → **RETURN_NOTICE**; evt `return_notice{until, notice_for: loan|occupants, by}`; clip `key_handback` (sound_key) / `return_notice` (owner_tap).
 
 ## 6. Automatic transitions: `evaluate()` (one pass, repeated until the state is stable, max 8)

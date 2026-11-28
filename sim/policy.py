@@ -926,12 +926,18 @@ class BoardPolicy:
         downgraded. A proof after a no-show/early-leave email marks the booking re-claimed (R11:
         a release from that older email -> busy) until a newer email is sent. [I6]"""
         b = self.booking
-        if b is None or self.claimed_by in STRONG_CLAIMS or self.claimed_by == by:
+        if b is None:
+            return
+        # Checked before the no-op test: a second booker proof (e.g. key_ok again) after a newer
+        # early-leave email must still mark the booking re-claimed, even though claimed_by is
+        # already strong; otherwise a release from that email would be accepted while the booker
+        # is back (R11). [I6]
+        if by in STRONG_CLAIMS and (self.no_show_sent or self.early_leave_sent):
+            self.reclaimed_after_suspect = True
+        if self.claimed_by in STRONG_CLAIMS or self.claimed_by == by:
             return
         self.claimed_by = by
         self.claimed_at_p = self.clock.policy_s()
-        if by in STRONG_CLAIMS and (self.no_show_sent or self.early_leave_sent):
-            self.reclaimed_after_suspect = True
         self._evt("claimed", booking=b.id, by=by)
 
     def _clear_hold(self, by: str) -> None:
@@ -1254,6 +1260,7 @@ class BoardPolicy:
         someone = self.presence() == "person" or self.local_hold
         if s in (BOOKED_HELD, OFFERED):
             if strong:
+                self._claim(by)                   # no claim change; marks re-claimed after a newer email (R11)
                 self._audio("key_welcome")
             elif s == BOOKED_HELD and someone and self.claimed_by is None:
                 self._claim(by)

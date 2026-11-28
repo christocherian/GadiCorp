@@ -1,16 +1,16 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.3 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.4 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.3";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.3";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.4";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.4";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.3";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.3";
+} from "./model.js?v=1.2.4";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.4";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
@@ -76,6 +76,7 @@ const S = {
   boardSeen: false,
   lastStateRx: 0,
   link: null,
+  policy: null,
   rooms: [],
   roomsAt: 0,
   pending: null,
@@ -284,7 +285,10 @@ function renderDoor() {
     prov.dataset.mock = "true";
   } else {
     const src = b.source || "—";
-    prov.textContent = src === "camera_live_optical" ? (b.scene === "recorded_scene" ? "REC SCENE+U55" : "LIVE CAM+U55")
+    // The Velxio ESP32-S3 target (bridge --mqtt) uses a change-detection heuristic, no NPU: never "+U55".
+    // While the link mode is unknown (no rooms fetch yet, or an old bridge) no NPU suffix is claimed.
+    const npu = !S.link || !S.link.board_link ? "" : S.link.board_link === "mqtt" ? " HEURISTIC" : "+U55";
+    prov.textContent = src === "camera_live_optical" ? (b.scene === "recorded_scene" ? `REC SCENE${npu}` : `LIVE CAM${npu}`)
       : src === "recorded_input_on_board" ? "ONBOARD REC"
       : src === "injected_observation" ? "INJECTED OBS"
       : src === "simulator" ? "HOST SIM" : String(src).toUpperCase();
@@ -357,7 +361,9 @@ function renderBooker() {
   claimed.dataset.on = String(Boolean(b.claimed));
   $("booker-handover").hidden = b.state !== "HANDOVER_CHECK";
   const inLoan = LOAN_STATES.has(b.state);
-  $("release-hint").textContent = inLoan ? t("releaseBlockedLoan") : t("releaseHint");
+  // §12.9 item 5: without a desk baseline nothing may claim the desk was checked.
+  $("release-hint").textContent = inLoan ? t("releaseBlockedLoan")
+    : (b.desk && b.desk.status === "no_baseline" ? t("releaseHintNoDesk") : t("releaseHint"));
   renderKeyStatus();
 }
 
@@ -499,7 +505,13 @@ function renderControls() {
 
   $("btn-im-here").disabled = MOCK || keyBusy || !booking;
   $("btn-no-sound").disabled = busy || !booking;
-  $("btn-on-way").disabled = busy || b.state !== "BOOKED_HELD" || Boolean(b.claimed);
+  // R11: "on my way" also counts while the room is OFFERED but not yet borrowed (late reply to the email).
+  // R2/R11: the extension is anchored at the booking start; past start + grace_s + on_way_s it changes nothing.
+  const pol = S.policy || {};
+  const nowMin = hhmmToMin(b.policy_time), startMin = hhmmToMin(b.booking && b.booking.start);
+  const onWayOver = b.state === "OFFERED" && nowMin !== null && startMin !== null
+    && nowMin >= startMin + ((pol.grace_s ?? 600) + (pol.on_way_s ?? 600)) / 60;
+  $("btn-on-way").disabled = busy || !["BOOKED_HELD", "OFFERED"].includes(b.state) || Boolean(b.claimed) || onWayOver;
   $("btn-release").disabled = busy || !booking || inLoan || !["BOOKED_HELD", "OFFERED", "OWNER_READY"].includes(b.state);
   $("btn-take-over").disabled = busy || b.state !== "HANDOVER_CHECK";
   $("btn-extend").disabled = busy || b.state !== "HANDOVER_CHECK";
@@ -655,7 +667,17 @@ function msgTime(m) {
   return Number.isNaN(ms) ? String(v) : clockTime(ms);
 }
 function msgBody(m) { return m.body ?? m.text ?? m.text_body ?? m.plain ?? ""; }
-function absUrl(u) { return /^https?:\/\//i.test(u) ? u : `${api.baseUrl}${u.startsWith("/") ? "" : "/"}${u}`; }
+// Absolute http(s) links pass through unchanged (links come from the backend). A relative link
+// never leaves the backend's origin: "//host", "\host", "\t//host" etc. resolve to a same-origin
+// path, and anything that would leave the origin (or fails to parse) becomes "#".
+function absUrl(u) {
+  const s = String(u);
+  if (/^https?:\/\//i.test(s)) return s;
+  const base = new URL(api.baseUrl || location.origin, location.href);
+  let url;
+  try { url = new URL(s.replace(/^[\s\/\\]+/, ""), base.href.replace(/\/?$/, "/")); } catch { return "#"; }
+  return url.origin === base.origin ? url.href : "#";
+}
 function msgLinks(m) {
   const links = [];
   const raw = Array.isArray(m.links) ? m.links : (m.actions && Array.isArray(m.actions) ? m.actions : []);
@@ -708,7 +730,7 @@ function renderInbox() {
   const links = msgLinks(m);
   if (links.length) {
     const row = el("div", { class: "inbox-links" });
-    for (const l of links) row.append(el("a", { class: "link-btn", href: absUrl(l.url), target: "_blank", rel: "noopener", text: l.used ? `${l.label} (${t("linkUsed")})` : l.label }));
+    for (const l of links) row.append(el("a", { class: "link-btn", href: absUrl(l.url), target: "_blank", rel: "noopener noreferrer", text: l.used ? `${l.label} (${t("linkUsed")})` : l.label }));
     detail.append(row, el("p", { class: "hint-text", text: t("inboxLinkNote") }));
   }
 }
@@ -901,6 +923,7 @@ async function refreshRooms() {
     const live = rooms.find((r) => (r.room || r.id) === ROOM);
     if (live) {
       S.link = { ...(live.link || {}), step_free: live.step_free };
+      S.policy = (live.policy && live.policy.policy) || null;   // the acked sync_policy's policy params
       S.syncStale = Boolean(live.sync && live.sync.sync_stale);
       if (!S.boardSeen && live.state && typeof live.state === "object" && live.link && !live.link.stale) onState(live.state);
     }

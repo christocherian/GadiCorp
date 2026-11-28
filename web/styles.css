@@ -349,7 +349,8 @@ th { color: var(--text-soft); }
 .inbox-item .subj { font-weight: 700; }
 .inbox-item .meta { font-size: 0.8rem; color: var(--text-soft); }
 .inbox-item[data-unread="true"] .subj::before { content: "● "; color: #facc15; }
-.inbox-body { white-space: pre-wrap; margin: 0; font-family: inherit; }
+.inbox-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-family: inherit; }
+.inbox-detail, .inbox-grid > * { min-inline-size: 0; } /* long magic-link URLs must not widen a 360 px phone */
 .inbox-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .link-btn { display: inline-flex; align-items: center; min-block-size: var(--target); padding: 0.6rem 1rem; border-radius: var(--radius-sm); background: #2563eb; color: #fff; border: 2px solid #93c5fd; font-weight: 700; text-decoration: none; }
 .link-btn:hover { background: #1d4ed8; }
