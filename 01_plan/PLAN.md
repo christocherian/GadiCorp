@@ -77,10 +77,10 @@ Host side: `bridge/` (Python, lab PC: COM4 ↔ WSS backend; closes Tera Term fir
 | **Slot 1** (as early as bookable) | Codex's **S1.1–S1.6**: identify the kit/boot, the mask hook person→empty with the custom card in place, the renderer keeps frames advancing, the COM4 round trip, the BTN1 veto + one loan, save a restorable milestone. Test lab-PC internet. |
 | Sat 02:00 | Tier-1 firmware complete against injected observations; web complete against sim; sleep (humans) |
 | Sat AM | Tier-1B spikes in separate builds (desk diff, audio, dial), compiled and tested offline as far as possible |
-| **Slot 2** (Sat) | Flash `core.hex` → **S2.1–S2.4 + S2.7 → record Backup Video #1**; only then the Tier-1B image → S2.5/S2.6 → **record Backup Video #2**; revert if a spike fails within 20 min |
+| **Slot 2** (Sat; not available) | Flash `core.hex` → **S2.1–S2.4 + S2.7 → record Backup Video #1**; only then the Tier-1B image → S2.5/S2.6 → **record Backup Video #2**; revert if a spike fails within 20 min |
 | Sat PM/eve | Pitch rehearsal ×3 against a recorded run; Q&A drill; polish |
-| **Slot 3** (Sun AM) | cold-boot restore, a full timed live rehearsal, final recording **before 10:00**; optional power CSV |
-| Sun 11:00 | Submission / presentation |
+| Slot 3 (Sun AM): **not available** (booked until 09:30) | a full timed rehearsal and the final recording on Velxio **before 10:00** |
+| Sun 10:00 | **Submission deadline** (Christo, Sat 28 Nov; was 11:00 here). Presentation time: to confirm |
 
 ## 9. Honesty & claims policy (everyone, in code + pitch)
 Labels (CONTRACTS §2): `source` = `camera_live_optical` / `recorded_input_on_board` / `injected_observation` / `simulator`, plus `scene` = `live_webcam` / `recorded_scene`, plus "recorded hardware run" for any video. Approved wording: "**Our application exports no raw camera imagery; it processes frames locally.**" · "Please check the window desk" / "No change detected in checked zones" · "binary presence". **Never claim:** a head count, object names, signing/attestation, voice control, CO₂/HVAC savings, "proof" of privacy from a power trace, or a product BOM from a dev-kit price. Latency and power figures only after we've measured them.

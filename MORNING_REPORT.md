@@ -1,8 +1,21 @@
-# Morning report for Christo (Sat 28 Nov 2026, final update ~07:00)
+# Morning report for Christo (Sat 28 Nov 2026; overnight report ~07:00, update after the Velxio run ~11:40)
 
-## The short version
+## Update Sat 28 Nov ~11:40 (after you woke up)
+- **The Live Lab slot was lost.** At 10:45 the lab said "Board is already reserved by other user", and your account showed "No slots reserved currently". If your teammate booked the 10:00 slot on their account, that is where it went. All of Saturday is booked, and Sunday until 09:30. The submission deadline is **Sun 10:00**: you corrected it, and the current planning docs that said 11:00 are fixed (the debate history, the old blueprint PDF and the kickoff prompts still say 11:00). So **there is no E84 slot before the deadline**.
+- **So I ran the board code on Velxio instead (Plan B), live, end to end.** The XIAO ESP32-S3 sketch booted in Velxio (your sign-in), joined Wi-Fi and MQTT, and our laptop bridge bound it. Then the whole story ran on it:
+  - booked → no-show → offered → lent → someone inside → owner checks in → 5-minute return notice. This one check-in used the labelled director inject, because Velxio's own mic path failed;
+  - umbrella left on the window desk → desk check → resolved by the camera's own diff → owner ready;
+  - left early → release → free.
+
+  In a second run, the **Sound Key also passed through the board's own decoder**. The chime WAV was fed digitally into its microphone input, with no air path. The board answered `key_ok` with source `camera_live_optical` (not `injected_observation`), refused the next 5 feeds as replays, then its cooldown kicked in. A page reload (the simulator's power cut) showed the restore: the loan came back. Full real output: `hardware_checks/runs/velxio-live-2026-11-28.md`.
+- **Two workarounds, now a tool.** Your laptop has **no webcam**, and Velxio's **microphone path has a bug**: it reads its 16 kHz buffer at 64 kHz, so a real mic reaches the board garbled. `esp32_velxio/tools/velxio_page_helpers.js` feeds the synthetic demo scenes in as the camera, and the chime WAV straight into the board's mic input. Both are demo inputs, so say that on stage.
+- **Fixed from the run:** the web app called the Velxio board "ECHTES BOARD / REAL BOARD", and its header said "PSOC™ Edge E84". With the Velxio link it now says "VELXIO-SIM" and "XIAO ESP32-S3 im Velxio-Simulator" (web `?v=1.2.6`). The corridor text follows too, and the host simulator says HOST-SIM. A new director button **Szene: Aufnahme** makes the camera badge read REC SCENE instead of LIVE CAM while the synthetic scenes are fed: press it after every board boot.
+- **Tests after these changes:** `node web/tests/check_web.mjs` 45/45 (2 new label guards), `pytest pitch` 152 passed, `pytest esp32_velxio/tests` 16 passed. Backend, bridge, sim and firmware code are unchanged since 07:00.
+- **The biggest open item:** the pitch still tells the E84 story. It needs a Velxio version: what really ran, and what did not.
+
+## The short version (overnight, ~07:00)
 - **The whole HANDOVER software stack is built and passes every test on the laptop**: the board simulator, the board's policy core in C, the Sound Key, the bridge, the backend, the phone web app, the pitch, and a second board target for Velxio. I re-ran all of it myself after the last change (Sat 28 Nov 06:10–06:24, numbers below).
-- **Nothing has run on real hardware yet.** No E84 build, no flash, no Velxio run. Your 10:00 Live Lab slot is the first time the board code meets the board, so expect build errors, and treat each error as a result (copy the text, take the fallback, keep the time boxes).
+- **Nothing has run on real hardware yet.** No E84 build, no flash: the 10:00 slot was lost (see the update above). Since 10:57 the board code has run on the Velxio simulator.
 - **New since 03:20:** the Velxio sketch now **compiles on Velxio's own cloud compiler** (0 errors, 0 warnings), a rule gap (R11) is fixed in both policy cores, `pitch/` is rewritten to v1.2 and passes, Antigravity's QA fixes are applied, and an independent review of all of tonight's changes confirmed 41 findings, all applied. A last read-only check (06:00) walked your 10:00 runbook against the kit and found 12 real problems, incl. one blocker: `build_target.ps1` would have died on the first compiler warning under Windows PowerShell 5.1. All are fixed and tested. The lab kit was re-packed afterwards, so **its hash is new** (below).
 - **Git:** branch `main`, 4 commits, nothing pushed, no remote. Pushing to `gadicorp` takes 2 commands (below).
 
@@ -15,7 +28,7 @@
 | `bridge/` | Connects the board (COM4, TCP or MQTT) to the backend; binds a fresh session after every board boot. The token goes in an `Authorization: Bearer` header by default (`--token-in-url` keeps the old `?token=` form; the backend still accepts `?token=` on `/ws/bridge` only). |
 | `backend/` | Bookings, roles, the chime WAV for the booker, the no-show and left-early emails with links (GET only shows a page, POST acts), restoring the room after a board reset, live updates. It also serves the web app. |
 | `web/` | The phone app with no install: Booker ("I'm here" plays the chime), Borrower, Corridor, Staff, Demo inbox, and a judge drawer with a director panel for the demo. DE/EN. |
-| `esp32_velxio/` | Plan B board: the XIAO ESP32-S3 Sense in Velxio with the same C room rules and Sound Key, talking MQTT. Compiles on Velxio; not run yet. |
+| `esp32_velxio/` | Plan B board: the XIAO ESP32-S3 Sense in Velxio with the same C room rules and Sound Key, talking MQTT. Ran end to end on Velxio, Sat 10:57–11:28 (`hardware_checks/runs/velxio-live-2026-11-28.md`). |
 | `pitch/` | The 3:00 pitch, slides, Q&A and rehearsal plan, v1.2, beat by beat with `demo/CHOREOGRAPHY.md`. Every board claim is gated: if a hardware check hasn't passed, you say the ALT line. |
 | `design/`, `demo/` | Door colours and assets; the 3-beat stage script `demo/CHOREOGRAPHY.md`, OBS setup, voice clips. |
 
@@ -77,10 +90,10 @@ Earlier in the night: the README quick start, run exactly as written, gave `web\
 
 ## What is NOT verified
 - **Anything on the E84:** the build with ModusToolbox (only compiled against stub headers on the PC), flashing, the person-mask hook, the desk zones, the PDM microphone driver, the door card on the real screen, the buttons, UART timing. Default firmware makes no presence or desk claim until Slot 1 numbers exist. There is **no speaker playback and no RGB LED driver** in the image; audio clips are events only, so rehearse the pitch's `[AUDIO failed]` lines as the default.
-- **Velxio at runtime:** it compiles, but Wi-Fi, MQTT, camera, mic and the door card have not run there (sign-in needed, see below).
+- **Velxio at runtime:** Wi-Fi, MQTT, the camera, the board's Sound Key decoder and the door card ran live on Sat 10:57–11:28 (see the update at the top). Still open on Velxio: BTN1/BTN2 timing, the LED code, a real webcam, and a real air path for the mic (Velxio's pump bug).
 - A real phone, a screen reader, real SMTP (no real email was sent), the lab PC's internet access.
 
-## Your 10:00 slot (full runbook: `hardware_checks/slot1.md`; keep it open)
+## Live Lab slot runbook (the 10:00 slot was lost; kept in case a slot frees up; full runbook: `hardware_checks/slot1.md`)
 **Before 10:00, on the laptop (~10 min):**
 1. `Get-FileHash firmware\handover-lab-source-kit.zip -Algorithm SHA256` must equal `firmware\handover-lab-source-kit.sha256`, which is now **`256fc9d83fc11e077c90018037edab21ad795d2d7d2b8c6a587920424395abe8`** (re-packed Sat 06:56; the older hashes `f60a08f8…`, `eea3e4b6…` and `810d97a0…` are obsolete).
 2. Have ready: the webcam scene (empty desk + a bright umbrella), OBS with locked exposure, and the WAVs in `hardware_checks\slot1_audio\`.
@@ -99,7 +112,7 @@ Earlier in the night: the README quick start, run exactly as written, gave `web\
 
 Rules for the hour: one program on COM4 at a time; never change BOOT SW, QSPI/OSPI, extended boot or security provisioning to fix a build; tag every log and video with the build ID the board prints at boot. Write results into `hardware_checks\runs\slot1-results.md` (template at the end of slot1.md). If the probe build fails inside `ho_pdm.c`, rebuild without the mic (`-HoDefines "HO_PROBE=1"`) and keep going. If PowerShell refuses a `.ps1` ("running scripts is disabled on this system" or "is not digitally signed"), run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force` in that window. It applies to that window only, so repeat it in each new PowerShell window, including the one opened from modus-shell; slot1.md now has this step.
 
-## Plan B on Velxio (optional, ~30 min, any time)
+## Plan B on Velxio (ran Sat 10:57–11:28; how to repeat it)
 1. Sign in to Velxio (free account) in Chrome: the 3 anonymous compiles are used up.
 2. Make a fresh private topic prefix and the project zip. Don't reuse the one from tonight's compile test:
 ```powershell
@@ -107,7 +120,8 @@ cd C:\Users\chris\Desktop\hackathon
 $P = .\.venv\Scripts\python bridge\serial_bridge.py --new-topic-prefix
 .\.venv\Scripts\python esp32_velxio\tools\make_velxio_bundle.py --topic-prefix $P
 ```
-3. Then follow `esp32_velxio/README.md` §2b–§3. Start the backend (§2b) in a **second** PowerShell window (`cd C:\Users\chris\Desktop\hackathon` first). Run the bridge (§2c, `--mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P`) in **this** window: only this window has `$P`, and in a new window the bridge stops with "--topic-prefix: expected one argument". Then import the zip, Camera + Mic, Run. The public broker carries **demo data only**. Stop the bridge afterwards.
+3. Then follow `esp32_velxio/README.md` §2b–§3. Start the backend (§2b) in a **second** PowerShell window (`cd C:\Users\chris\Desktop\hackathon` first). Run the bridge (§2c, `--mqtt broker.hivemq.com:1883 --allow-public-broker --topic-prefix $P`) in **this** window: only this window has `$P`, and in a new window the bridge stops with "--topic-prefix: expected one argument". Then import the zip, do step 4, and only then press Run and turn Camera + Mic on. The public broker carries **demo data only**. Stop the bridge afterwards.
+4. **This laptop has no webcam, and Velxio's mic path is broken for our chime:** after importing the zip and before pressing Run, paste `esp32_velxio\tools\velxio_page_helpers.js` into the Velxio tab's DevTools console (F12 → Console), pick the 3 scene PNGs in its panel, then turn Camera and Mic on (details: `esp32_velxio/README.md` §3 step 6). Velxio forgets the imported project on every page reload, so import the zip and paste the helper again after a reload (the compile then comes from Velxio's cache in seconds). If Chrome warns about pasting into the console, type `allow pasting` and press Enter first. After the board is bound, press **Szene: Aufnahme** in the web app's director panel.
 
 ## Push to your private GitHub repo `gadicorp`
 In PowerShell (replace `<YOUR-USER>` with your GitHub user name):
@@ -129,8 +143,9 @@ Git Credential Manager opens the browser once to authorise; after that pushes ju
 - **Not in git on purpose:** `.env` files, `sk_room_key.h` (the secret room key), `.venv\`, the 700 MB Infineon docs, `backend\data\`, runtime logs (`logs\` folders; the evidence logs under `firmware\reports\` and `hardware_checks\runs\` are committed on purpose), build outputs, `esp32_velxio\velxio_bundle\`, and TinyCC (`firmware\tools\tcc\`; a fresh clone needs it for the C tests, see `firmware/README.md`). A secret scan of every committed file found only placeholders, the documented local dev token, the public Sound Key test key, and one throwaway per-run bridge token from a Fri 20:32 localhost test in `firmware\reports\stack-backend.log`. It is redacted in the latest commit but still in the first commit's history; it is not in any `.env`, and that test backend no longer exists.
 
 ## Decisions needed from you (and the team)
-1. **After Slot 1:** the decision table at the end of `hardware_checks/slot1.md` (mask works or the labelled fallback; desk zones; audio GO or the phone-tap fallback; internet yes/no).
-2. **Book Slot 2 (Sat afternoon) and Slot 3 (Sun 08:00–09:00).** Both are still unbooked. Slot 2 is where the on-board Sound Key (check-in, replay, expired) has to pass before we can say "verified on the chip" on stage.
+1. **Slot 1 decisions:** none to make. The slot was lost, so the decision table at the end of `hardware_checks/slot1.md` only applies if a Live Lab slot frees up.
+2. **Live Lab:** there is nothing to book before the Sun 10:00 deadline (checked Sat 10:45: all of Saturday and Sunday until 09:30 are taken). So on stage, never say "verified on the chip" about the E84. What ran is the Velxio XIAO. I can check the calendar again whenever you like, in case a slot frees up.
+2b. **Pitch for Velxio:** `pitch/` still tells the E84 story (with ALT lines for failed gates). With no E84 run before the deadline, it needs a Velxio version: what ran live, the heuristic camera, the chime fed digitally, the E84 firmware built but untested. Shall I rewrite it?
 3. **Green without a desk baseline:** allowed for now (CONTRACTS §12.9 item 5). With desk sensing off, a release can turn the door green, and nothing claims the desk was checked (the web hint says so). The strict alternative is never green without a baseline, which means the default E84 image never shows green. Keep it as is, or go strict?
 4. **One pitch rule was made stricter (please sign off):** CONTRACTS §12.4 now says "recovers to the last confirmed state". "Within seconds" was dropped until Slot 2/3 measures the restore time.
 5. **German voice lines:** 10 DE lines need a voice (`demo/audio/RECORDING_SCRIPT.md`). Fastest temporary fill: `edge-tts` (voice `de-AT-IngridNeural`) is already installed in the global Python. It sends the 10 demo sentences to Microsoft's online TTS service, so I didn't run it without asking. Say the word and I generate them, or record them yourself.

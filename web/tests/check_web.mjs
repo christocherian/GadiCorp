@@ -118,6 +118,8 @@ check("devmock shows the red MOCK banner", /devmock/.test(app) && /mock-banner/.
 check("app never synthesises an ack frame", !/kind:\s*"ack"/.test(app) && !/onAck\(\{/.test(app));
 check("no token in URLs", !/[?&]token=/.test(read("api.js") + app));
 check("mock mode never shows the REAL BOARD badge", /door-kind"\)\.textContent = MOCK \? "MOCK"/.test(app));
+check("mock mode never shows REAL BOARD in the corridor tile either", /function boardKind\(\) \{\s*if \(MOCK\) return "mock";/.test(app) && /text: r\.fixture \? t\("fixtureTag"\) : boardKindLabel\(\)/.test(app));
+check("the Velxio link (board_link mqtt) is never labelled the real board", /if \(link === "mqtt"\) return "velxio";/.test(app) && /velxio: \{ badge: "simBoardBadge"/.test(app));
 // ---- security review (Sat): random borrower sessions, ?api= limited, the board's own sync_stale first
 check("borrower sessions: 96 bits from crypto.getRandomValues, no Math.random",
   /new Uint8Array\(12\)/.test(app) && /crypto\.getRandomValues/.test(app) && !/Math\.random/.test(app));

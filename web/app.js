@@ -1,16 +1,16 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.5 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.6 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.5";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.5";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.6";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.6";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.5";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.5";
+} from "./model.js?v=1.2.6";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.6";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
@@ -252,6 +252,31 @@ function logEvent(type, detail, seq, rev) {
 }
 
 // ---------------------------------------------------------------- render: door
+// What feeds this page? Never claim the real board / the E84 unless the link says so (found in the
+// live Velxio run, Sat 28 Nov). board_link: "mqtt" = the Velxio XIAO simulator; "tcp" (or source
+// "simulator") = the host simulator sim/ or firmware/host; "serial" / "tcp-listen" = a real board;
+// unknown (no rooms fetch / bridge message yet) = no claim.
+function boardKind() {
+  if (MOCK) return "mock";
+  const link = S.link && S.link.board_link;
+  if (link === "mqtt") return "velxio";
+  if (link === "tcp" || (S.board && S.board.source === "simulator")) return "hostsim";
+  if (link === "serial" || link === "tcp-listen") return "real";
+  return "unknown";
+}
+const KIND_TEXT = {
+  real: { badge: "liveBoardBadge", tag: "campusTag", explain: "fixtureExplain", here: "hereLive" },
+  velxio: { badge: "simBoardBadge", tag: "campusTagSim", explain: "fixtureExplainSim", here: "hereSim" },
+  hostsim: { badge: "hostSimBadge", tag: "campusTagHostSim", explain: "fixtureExplainHostSim", here: "hereHostSim" },
+  unknown: { badge: "unknownBoardBadge", tag: "campusTagNeutral", explain: "fixtureExplainUnknown", here: "hereUnknown" },
+  mock: { badge: null, tag: "campusTagNeutral", explain: "fixtureExplainMock", here: "hereMock" },
+};
+function kindText(field, vars) {
+  const key = KIND_TEXT[boardKind()][field];
+  return key ? t(key, vars) : "MOCK";
+}
+function boardKindLabel() { return kindText("badge"); }
+
 function renderDoor() {
   const b = S.board;
   const { color } = colorOf(b);
@@ -265,8 +290,10 @@ function renderDoor() {
   $("door-word-alt").lang = other();
   $("door-room").textContent = b.room || ROOM;
   // Never claim "real board" for sample data.
-  $("door-kind").textContent = MOCK ? "MOCK" : t("liveBoardBadge");
+  $("door-kind").textContent = MOCK ? "MOCK" : boardKindLabel();
   $("door-kind").dataset.mock = String(MOCK);
+  const tag = document.querySelector(".brand-sub");
+  if (tag) tag.textContent = kindText("tag");
   $("door-sub").textContent = sublineOf(b, S.lang);
 
   const bk = b.booking;
@@ -542,10 +569,10 @@ function renderControls() {
 
 // ---------------------------------------------------------------- render: corridor
 function renderCorridor() {
-  $("fixture-explain").textContent = t("fixtureExplain", { room: ROOM });
+  $("fixture-explain").textContent = kindText("explain", { room: ROOM });
   const stepOnly = $("chk-stepfree").checked;
   const live = {
-    room: ROOM, label: "", seats: null, fixture: false, distance: t("hereLive"),
+    room: ROOM, label: "", seats: null, fixture: false, distance: kindText("here"),
     step_free: Boolean(S.link && S.link.step_free === true), st: S.board,
   };
   const all = [live, ...S.rooms.filter((r) => r.room !== ROOM)].filter((r) => !stepOnly || r.step_free);
@@ -561,7 +588,7 @@ function renderCorridor() {
     const body = el("div", { class: "room-tile-body" },
       el("div", { class: "room-tile-top" },
         el("strong", { class: "mono", text: r.room }),
-        el("span", { class: `pill ${r.fixture ? "pill-fixture" : "pill-live"}`, text: r.fixture ? t("fixtureTag") : t("liveBoardBadge") })),
+        el("span", { class: `pill ${r.fixture ? "pill-fixture" : "pill-live"}`, text: r.fixture ? t("fixtureTag") : boardKindLabel() })),
       el("span", { text: sublineOf(r.st, S.lang) }),
       el("div", { class: "room-tile-top" },
         el("span", { class: "muted", text: [r.distance, r.seats ? `${r.seats} ${t("seats")}` : ""].filter(Boolean).join(" · ") }),
@@ -905,6 +932,8 @@ function onNotice(n, replayed = false) {
 function onBridge(msg) {
   if (!msg || typeof msg !== "object") return;
   S.bridge = msg.bridge || S.bridge;
+  // The bridge names its board link in "connected"/"serial_lost": use it at once, not on the next rooms poll.
+  if (typeof msg.link === "string") S.link = { ...(S.link || {}), board_link: msg.link };
   if (msg.bridge === "board_unbound") {
     if (S.pending) {
       setPending(null);
@@ -932,6 +961,7 @@ async function refreshRooms() {
   } catch { /* SSE + the next poll will retry */ }
   if (S.view === "corridor") renderCorridor();
   renderSignposts();
+  renderDoor();   // the badge/header follow the link mode
 }
 
 async function refreshMetrics() {
@@ -1103,6 +1133,8 @@ function bindControls() {
   $("btn-dir-reset").addEventListener("click", () => dispatch("reset_scenario", "director", {}));
   $("btn-dir-clock").addEventListener("click", () => directorCall(() => api.setClock($("dir-time").value || "14:00", Number($("dir-scale").value)), "set_clock"));
   $("btn-dir-source").addEventListener("click", () => dispatch("set_source_mode", "director", { source: "injected_observation", scene: "na" }));
+  // Scenes played into a real camera path (Velxio helper, OBS clip): the badge then says REC SCENE, never LIVE CAM.
+  $("btn-dir-recscene").addEventListener("click", () => dispatch("set_source_mode", "director", { source: "camera_live_optical", scene: "recorded_scene" }));
   for (const [id, presence] of [["btn-dir-none", "none"], ["btn-dir-person", "person"], ["btn-dir-unknown", "unknown"]]) {
     $(id).addEventListener("click", () => dispatch("inject_observation", "director", { presence, ttl_ms: 5000 }));
   }

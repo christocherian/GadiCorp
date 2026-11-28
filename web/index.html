@@ -8,7 +8,7 @@
   <title>HANDOVER · Z.2.11b</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=1.2.5">
+  <link rel="stylesheet" href="./styles.css?v=1.2.6">
 </head>
 <body>
   <a href="#main-heading" class="skip-link" data-i18n="skipToMain">Zum Hauptinhalt springen</a>
@@ -31,7 +31,7 @@
       </svg>
       <div>
         <span class="brand-name">HANDOVER</span>
-        <span class="brand-sub" data-i18n="campusTag">AAU Klagenfurt · PSOC™ Edge E84</span>
+        <span class="brand-sub" data-i18n="campusTagNeutral">AAU Klagenfurt · Raum-Assistent</span>
       </div>
     </div>
     <div class="topbar-actions">
@@ -64,7 +64,7 @@
         </div>
         <div class="door-room">
           <span class="room-code" id="door-room">Z.2.11b</span>
-          <span class="room-kind-badge" id="door-kind">ECHTES BOARD</span>
+          <span class="room-kind-badge" id="door-kind">BOARD</span>
         </div>
       </div>
 
@@ -421,6 +421,7 @@
           <div class="dir-row">
             <span class="dir-label" data-i18n="dirInject">Beobachtung</span>
             <button type="button" id="btn-dir-source" class="btn-outline" data-i18n="btnSourceInjected">Modus</button>
+            <button type="button" id="btn-dir-recscene" class="btn-outline" data-i18n="btnSourceRecScene">Szene: Aufnahme</button>
             <button type="button" id="btn-dir-none" class="btn-outline" data-i18n="btnInjectNone">niemand</button>
             <button type="button" id="btn-dir-person" class="btn-outline" data-i18n="btnInjectPerson">Person</button>
             <button type="button" id="btn-dir-unknown" class="btn-outline" data-i18n="btnInjectUnknown">unklar</button>
@@ -491,6 +492,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="./app.js?v=1.2.5"></script>
+  <script type="module" src="./app.js?v=1.2.6"></script>
 </body>
 </html>

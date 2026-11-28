@@ -1,10 +1,10 @@
 # HANDOVER: rehearsal and stage checklist (Christo + teammate, v1.2)
 
-Script: `PITCH.md`, which follows `demo/CHOREOGRAPHY.md` beat by beat. Questions: `QA.md`. Backup slides: `SLIDES.md`. Deadline: Sun 29 Nov 11:00. The final recording must be done **before 10:00** (Slot 3, Sun 08:00–09:00, not booked yet).
+Script: `PITCH.md`, which follows `demo/CHOREOGRAPHY.md` beat by beat. Questions: `QA.md`. Backup slides: `SLIDES.md`. Deadline: **Sun 29 Nov 10:00 = project submission** (corrected Sat 28 Nov; was 11:00). The final recording must be done **before 10:00**. Live Lab check, Sat 28 Nov 10:45: the E84 is booked all of Saturday and Sunday until 09:30, so there is no board slot before the deadline; the recording comes from the Velxio run (label it as the Velxio simulator, never as the E84).
 
 ## 1. Before Sunday (Sat)
-- [ ] **Slot 1** (Sat 10:00–11:00, booked): run `hardware_checks/slot1.md`. Note the outcome: [[RESULT: mask hook, desk zones, audio path, lab internet]].
-- [ ] **Book Slot 2** (Sat afternoon) and **Slot 3** (Sun 08:00–09:00); both are still unbooked (owner: Christo). Slot 2 decides the gates `[KEY]`, `[DESK]`, `[REL]`, `[AUDIO]` and `[EGG]`. Write each result into the gate table in PITCH §0 and strike the lines that no longer apply.
+- [x] **Slot 1** (Sat 10:00–11:00): **lost**. At 10:45 the board was reserved by another user, and our account had no reservation. The board code ran on the Velxio simulator instead (`hardware_checks/runs/velxio-live-2026-11-28.md`). E84 outcome, open with no E84 run: [[RESULT: mask hook, desk zones, audio path, lab internet]].
+- [ ] **Slot 2 / Slot 3: not available.** Checked Sat 10:45: the Live Lab is booked all of Saturday and Sunday until 09:30, and the submission deadline is Sun 10:00. So the E84 gates `[KEY]`, `[DESK]`, `[REL]`, `[AUDIO]` and `[EGG]` stay unpassed: use the ALT lines, and say what ran on Velxio. Write each result into the gate table in PITCH §0 and strike the lines that no longer apply.
 - [ ] Backup videos #1 (core) and #2 (Sound Key), only if Slot 2 recorded them, each opening with a title card "RECORDED HARDWARE RUN · <date, time> · build <id>". Open them in a player, paused at 0:00.
 - [ ] Rehearse 3 times (Sat evening): on the board if a slot allows, else against the recorded run, else against the laptop stack (repository README, quick start). Time every run: ____ / ____ / ____ (target 3:00 including the close).
 - [ ] Q&A drill: each of you answers 10 questions from `QA.md` in 30 s or less; the other times and flags any guess. Start with Q1 (security camera), Q3 (record or relay the chime) and Q5 (is this common already?) until both of you can give them without notes.
@@ -67,7 +67,7 @@ Acting cues come from Christo, never from the stream (it lags). "Mira's done." (
 | F4 | the card stays coral 5 s after the umbrella is gone | "One press confirms the desk." | Live Lab **BTN2** (v1.2: BTN2 = desk checked; BTN1 is "still here" and never resolves the desk) or **Desk checked** on Mira's phone |
 | F5 | a request shows "No answer yet… checking" | — | wait; if it persists, **Resend the same request** (same id, never a new one) |
 | F6 | the loan ended before beat 1 (clock left at ×20) | — | Load scenario again and borrow again (about 1 min), or go to the recorded run |
-| F7 | Live Lab slot unavailable | the switch line in section 6 | play Backup Video #2 (or #1), badged RECORDED HARDWARE RUN, only if Slot 2 recorded one; show the web app against `sim/` only if asked |
+| F7 | Live Lab slot unavailable (the case for this event) | the switch line in section 6 | show the Velxio run: web badge VELXIO-SIM, scenes marked REC SCENE. A backup video only if one was recorded, and titled as what it shows (never RECORDED HARDWARE RUN without an E84 run). Show `sim/` only if asked |
 | F8 | grey PRUEFE / CHECKING mid-demo (a reset) | "That's a reset. Grey, never green, and our old requests can't come back." | wait for the bind; the backend restores the last confirmed state; if it takes over 30 s, F7 |
 | F9 | amber KLAEREN / PLEASE RESOLVE | "The notice ran out before Mira left, so the board refuses to guess. The booking stays protected." | her "I've left" plus a fresh absence still completes the hand-back; else the Staff tab (or Leon's Booker tab) → **I take over the room** (`resolve_handover` owner_takes_over) |
 

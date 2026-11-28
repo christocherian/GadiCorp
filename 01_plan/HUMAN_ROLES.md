@@ -6,11 +6,12 @@ The AIs write the code. **You two own hardware access, the physical demo, the vo
 |---|---|---|
 | Now | Finish the ModusToolbox install (the launcher is still running) | needs your Infineon login |
 | Tonight | **Register the team** (captain form, both Luma emails), check in | organizer rule |
-| Tonight | **Book Live Lab slots**: ① tonight/early Sat (gate), ② Sat midday (full run + backup video), ③ Sun 08:00–09:00 (rehearsal) | your account |
+| Tonight | **Book Live Lab slots**: ① tonight/early Sat (gate), ② Sat midday (full run + backup video), ③ Sun 08:00–09:00 (rehearsal). Status Sat 10:45: ① lost; ② and ③ not available (booked until Sun 09:30) | your account |
 | Tonight | Post the 2 Discord questions (`PROMPTS/DISCORD_question.txt`) | your Discord account |
 | Every slot | **Operate the Live Lab**: log in → Plug In → Developer Workspace → upload `firmware/releases/<build>` → flash → run `hardware_checks/slotN.md` step by step, with Codex + Claude telling you exactly what to type and check | only a human can hold the session |
 | Sat | **Usability test** the phone app as a real student: is anything confusing? Tell us (this is the "user interaction" score) | real human feedback |
-| Sun 11:00 | **Present** the 3-minute pitch + lead Q&A (script: `pitch/PITCH.md`) | the jury wants people |
+| Sun 10:00 | **Submit** the project (deadline, per Christo Sat 28 Nov) | the team |
+| Sun (time to confirm) | **Present** the 3-minute pitch + lead Q&A (script: `pitch/PITCH.md`) | the jury wants people |
 | Always | Approve permission prompts in Codex/Antigravity; keep the laptop plugged in and awake | — |
 
 ## Teammate: demo actor · scene producer · co-presenter

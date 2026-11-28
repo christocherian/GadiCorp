@@ -32,7 +32,7 @@
     - the Slot-1 audio test proves **the signal path**, while **Sound Key GO** needs on-board decode + verify, including a replay and an expired rejection (Slot 2);
     - Slot 2 adds on-board gates for stale sensing, concurrent borrowing and reset recovery.
 13. **Pixel format:** 16-bit 5-6-5 with red in the high bits (VGLite enum `VG_LITE_BGR565`; our header is named `*_rgb565.h`).
-14. **Slots:** Slot 1 = **Sat 28 Nov 10:00–11:00 CET, booked (owner: Christo)**. Slot 2 (Sat afternoon) and Slot 3 (Sun 08:00–09:00) are **not yet booked (owner: Christo)**.
+14. **Slots:** Slot 1 (Sat 28 Nov 10:00–11:00 CET) was **lost**: at 10:45 the board was reserved by another user, and our account had no reservation. Slots 2 and 3 are **not available**: the Live Lab is booked until Sun 09:30, and submission is Sun 10:00. The board code ran on the Velxio simulator instead (`hardware_checks/runs/velxio-live-2026-11-28.md`).
 
 ---
 ## 1. The product in one paragraph
@@ -188,17 +188,17 @@
 | 58–60 | Christo | unplug cleanly | — |
 **Decision rules right after the slot:** the mask hook works → full plan. It fails → the Face-ID fallback or a labelled injection. Audio works → Sound Key is real. It fails → the phone-tap fallback + a host demo. Internet yes → the jury race + hosted backend. No → the local mode on the lab PC.
 
-## 15. Timeline to Sun 11:00
+## 15. Timeline to the Sun 10:00 submission
 | When | What |
 |---|---|
 | Fri 22:00 | blueprint agreed (Codex + Antigravity review) → building resumes |
 | Fri night | Tier 1 firmware (built locally), the probe firmware, the Sound Key library + tests, the v1.1 host features, the web app; humans sleep by 01:30 |
-| **Sat 10:00** | **Slot 1 (runbook above)** |
-| Sat 11–16 | integrate the results; Tier 1B; book Slot 2 |
-| Sat ~16–18 | **Slot 2:** flash `core.hex` → record Backup Video #1 → flash the 1B image (Sound Key) → record Backup Video #2 |
+| Sat 10:00 | Slot 1: **lost**. 10:48–11:30: the live run on Velxio instead |
+| Sat 11–16 | integrate the Velxio results (no Slot 2 available) |
+| Sat ~16–18 | (not available) **Slot 2:** flash `core.hex` → record Backup Video #1 → flash the 1B image (Sound Key) → record Backup Video #2 |
 | Sat evening | rehearsals ×3, Q&A drill, Tier 2 if green |
-| Sun 08:00–09:00 | **Slot 3:** final rehearsal + final recording **before 10:00** |
-| Sun 11:00 | present |
+| Sun, before 10:00 | final rehearsal + final recording on Velxio (no Slot 3 available) **before 10:00** |
+| Sun 10:00 | submit (presentation time: to confirm) |
 
 ## 16. Who does what
 - **Codex:** firmware + probe firmware + slot checklists.

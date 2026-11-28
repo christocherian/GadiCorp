@@ -6,7 +6,7 @@ Shared campus rooms are hard to manage. Build an interactive room assistant usin
 |---|---|---|
 | Students and staff struggle to find free rooms, deal with ghost bookings, and lost items. | An interactive assistant that solves a shared campus room problem using the board's capabilities. | One practical scenario, working end to end, demonstrated with the board. |
 
-Tags on slide: `infineon-live-lab` · `simulated signals OK` · `remote hardware`  — event: campus_compile (AAU AI Hackathon, Klagenfurt, 27–29 Nov 2026). Deadline: **Sun 29 Nov 11:00**.
+Tags on slide: `infineon-live-lab` · `simulated signals OK` · `remote hardware`  — event: campus_compile (AAU AI Hackathon, Klagenfurt, 27–29 Nov 2026). Deadline: **Sun 29 Nov 10:00 = project submission** (corrected by Christo, Sat 28 Nov; earlier notes said 11:00). Presentation time: to confirm.
 
 Organizer's example UI on the slide ("// building 2, floor 1, live"): room tiles 2.1.06 occupied, 2.1.07 "booked · 0 people" (ghost booking, dashed), 2.1.10 free, 2.1.11 occupied, 2.1.12 free + "lost item" marker. Legend: occupied / ghost booking / free now.
 → Expect many teams to rebuild exactly this dashboard. We must go beyond it.

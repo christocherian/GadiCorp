@@ -71,7 +71,7 @@ You should see `board link up: mqtt://broker.hivemq.com:1883 (sub <P>/up, pub <P
 ---
 ## 3. Velxio steps (exact)
 
-The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 hours stops by itself. **Anonymous users get only 3 compiles** (seen Sat 28 Nov: "Anonymous compile limit reached (3). Please sign in to keep building."), and all 3 were used for the compile check on Sat 28 Nov, so **sign in (free account) first**.
+The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 hours stops by itself. **Anonymous users get only 3 compiles** (seen Sat 28 Nov: "Anonymous compile limit reached (3). Please sign in to keep building."), and all 3 were used for the compile check on Sat 28 Nov, so **sign in (free account) first**. Velxio does **not** keep an imported workspace across a page reload (seen Sat 28 Nov, even after Ctrl+S): after a reload, import the zip again; the compile then comes from Velxio's build cache in seconds.
 
 1. **Open** https://velxio.dev/xiao-esp32s3-sense-simulator/ in Chrome. The XIAO ESP32-S3 Sense is pre-placed.
 2. **Import the project.** Click the **open-project icon above the file tree** and pick `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Velxio imports Wokwi zips: `diagram.json` (circuit), `sketch.ino` + every `.c/.h/.cpp` (its importer keeps `.c`), and `libraries.txt`. It **offers to install the libraries**: accept.
@@ -98,7 +98,7 @@ The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 
 
    Rotate the ILI9341 by 90° if its text is sideways (the sketch uses `setRotation(1)` = landscape 320×240).
 5. **Topic prefix.** If you built the zip with `--topic-prefix $P`, `hx_config.h` already holds it. Otherwise set `#define HX_TOPIC_PREFIX "<P>"` in `hx_config.h`. The door card shows "SETUP: Set HX_TOPIC_PREFIX" until you do.
-6. **Camera + mic.** Click **Camera** in the canvas toolbar and point it at the **empty room**: upload `esp32_velxio\demo_images\empty.png`, or use your webcam with nobody in view. Click **Mic** to stream the laptop microphone into the PDM mic. Without Mic, Velxio feeds a 440 Hz test tone, which the decoder ignores.
+6. **Camera + mic.** Velxio's **Camera** button needs a real webcam, and its **Mic** path is broken for this sketch (see §5, live run). So, after importing the zip and **before pressing Run**, paste `esp32_velxio\tools\velxio_page_helpers.js` into the DevTools console (F12 → Console) of the Velxio tab. If Chrome warns about pasting, type `allow pasting`, press Enter and paste again; it prints `HANDOVER helpers loaded`. A small panel appears: pick `demo_images\empty.png`, `person.png` and `umbrella.png` together. Then press **Run** and turn **Camera** and **Mic** on (Velxio gets the synthetic scenes as its camera and silence as its microphone, so there is no permission prompt; it turns Camera and Mic back on by itself at the next Run if they were on). The panel's Empty / Person / Umbrella buttons switch the scene (never touch Velxio's Camera button during the demo), and **Feed chime** writes a chime WAV straight into the board's PDM input. After the board is bound (and after every reboot), press **Szene: Aufnahme / Scene: recorded** in the web app's director panel, so the camera badge reads `REC SCENE HEURISTIC`, not `LIVE CAM`. After a page reload: import the zip, paste the helper and pick the PNGs again.
    - **Calibration rule:** the first ~6 frames after the camera starts become the empty-room reference. If someone was in view, switch to the empty scene and **hold BTN2 for 3 s**.
 7. **Run.** The Serial monitor should show, in this order:
    - `# wifi: joining Velxio-GUEST`. Velxio's log says "Connecting to Espressif"; that is Velxio's SSID rewrite and is normal.
@@ -115,15 +115,15 @@ The free plan runs ESP32 boards for **1 hour per run**. A simulation idle for 2 
 ### Demo beats with this target (same backend/web flow as the E84)
 | Beat | Velxio action | Board result (tested on the host, §5) |
 |---|---|---|
-| setup | web director: load **hero**; keep `empty.png` for ≥ 3 s, then **capture baseline** (confirmed clean) | BOOKED_HELD yellow, `no_show_suspected` → demo email |
+| setup | web director: **Szene: Aufnahme**, load **hero**; keep the **Empty** scene for ≥ 3 s, then **capture baseline** (confirmed clean) | BOOKED_HELD yellow, `no_show_suspected` → demo email |
 | no-show → lend | wait ~36 s (grace + vacancy at ×20); web borrower: borrow | OFFERED purple → LENT red |
-| someone inside | Camera → `person.png` (or the webcam with a person) | presence person |
-| 1. Sound Key | web booker "I'm here" plays the chime: hold the phone next to the laptop mic (Mic on). Or set the director clock to ×1 first, as in the E84 choreography | `key_ok` → RETURN_NOTICE + "booking holder has arrived" on the card; replaying the same chime → "SCHON BENUTZT / ALREADY USED" |
-| 2. umbrella | web borrower "I've left", then Camera → `umbrella.png` | DESK_CHECK coral, window desk |
-| | Camera → `person.png` briefly, then `empty.png` | `desk_resolved` by diff → OWNER_READY red |
+| someone inside | helper panel: **Person** | presence person |
+| 1. Sound Key | set the director clock to ×1; in PowerShell `$t = (Invoke-RestMethod http://127.0.0.1:8000/api/demo/tokens).tokens.owner; Invoke-WebRequest http://127.0.0.1:8000/api/soundkey/Z.2.11b/chime.wav -Headers @{Authorization="Bearer $t"} -OutFile "$env:TEMP\chime.wav"`; pick `%TEMP%\chime.wav` in the helper panel and click **Feed chime** at once (valid about 30–60 s; digital: the simulator has no air path, say so) | `key_ok` → RETURN_NOTICE + "booking holder has arrived" on the card; replaying the same chime → "SCHON BENUTZT / ALREADY USED" |
+| 2. umbrella | web borrower "I've left", then helper panel: **Umbrella** | DESK_CHECK coral, window desk |
+| | helper panel: **Person** for ~5 s, then **Empty** | `desk_resolved` by diff → OWNER_READY red |
 | 3. left early | as on the E84 (×20, empty room, email, release) | early_leave → email → release → FREE green |
 
-If the acoustic path fails (browser echo cancellation or noise suppression can damage the tones), use the director panel's **inject the browser-decoded chime code** (`inject_key`). It is labelled as injected. Say so.
+If the chime path fails, use the director panel's **inject the browser-decoded chime code** (`inject_key`). It is labelled as injected (`source: injected_observation`), and the board still runs its HMAC check. Say so. Do not rely on Velxio's own Mic button with a real microphone: its pump reads the 16 kHz browser buffer at 64 kHz (§5), and the board decodes nothing.
 
 **LED code:** off = green / grey (short flash every 2 s while checking); on = yellow / red; 0.5 Hz = purple; 1 Hz = amber; fast blink = coral.
 
@@ -175,11 +175,16 @@ If the acoustic path fails (browser echo cancellation or noise suppression can d
   3. **SUCCESS: 0 errors, 0 warnings, a 1.04 MB firmware image.** PubSubClient, Adafruit ILI9341/GFX/BusIO, ESP_I2S, esp32-camera, FreeRTOS and all our C files compiled and linked.
 - **Not run yet:** the 4th compile (with a real topic prefix, for the live run) was refused with "Anonymous compile limit reached (3). Please sign in to keep building." **Sign in to Velxio (free account) before the live run.** Each change to `hx_config.h` (prefix) costs one compile, so build the zip with `--topic-prefix` once and keep it.
 
-**Not verified yet (needs the live Velxio run):**
-- Wi-Fi + MQTT at runtime, the camera task, the PDM mic task, the door card drawing, button timing.
-- Whether Velxio's emulated OV2640 supports `PIXFORMAT_GRAYSCALE`. Velxio's own examples use JPEG; auto mode falls back to JPEG.
+**Live run on Velxio (Sat 28 Nov 10:48–11:30, real output in `hardware_checks/runs/velxio-live-2026-11-28.md`):**
+- **Ran:** Wi-Fi (`10.13.37.42`) and MQTT to `broker.hivemq.com`, bind over MQTT, state frames at 0.98/s, the camera task (GRAYSCALE QQVGA, 0.6–5 fps on the synthetic scenes, typically ~4), presence person/none, the ILI9341 door card (PRUEFE, BELEGT, TISCH PRUEFEN), the whole hero story (yellow → no-show → purple → LENT → person → key_ok → RETURN_NOTICE → umbrella → DESK_CHECK window → `desk_resolved by diff` → OWNER_READY → early leave → release → FREE; its key_ok came from the labelled `inject_key`, `source: injected_observation`), the restore after a page reload (LENT restored, `desk_baseline_lost`), and, in a second run, the Sound Key through the board's own decoder from a digitally fed chime: `key_ok` with `source: camera_live_optical`, then 5 × `replay`, then `cooldown`.
+- **Velxio mic bug (found live):** the emulated PDM pump calls the browser's 16 kHz ring buffer 64,000 times per second without the rate argument, so a real microphone reaches the board 4× too fast with ~75 % gaps (0 decodes). `tools/velxio_page_helpers.js` feeds the WAV into the pump at one 16 kHz sample per call instead.
+- **No webcam on the demo laptop:** the same helper offers the synthetic scenes as the camera.
+
+**Still not verified:**
+- Button timing (BTN1/BTN2 were not clicked in the live run), the LED code.
+- A real webcam scene (only the synthetic scenes ran). GRAYSCALE QQVGA delivered frames, so the JPEG fallback did not run.
 - The RGB565 byte order of `jpg2rgb565`. It is auto-detected from image smoothness, and a wrong guess only lowers contrast.
-- Whether Velxio's PDM emulation delivers clean 16-bit PCM in real time, and whether the browser mic path (echo cancellation, noise suppression) keeps the 1–2.6 kHz tones. The decoder tolerates ±2 % speed, AGC steps, 10 dB SNR and a 3.4 kHz band-limit (T25).
+- A real air path (speaker → microphone) into the simulated board: Velxio's mic pump bug blocks it today (see above).
 - Emulator CPU headroom for JPEG decode + vision at ~5 fps + Goertzel at 16 kHz + MQTT. On real silicon this is small; under QEMU it is unknown.
 - `HX_USE_TFLM` (§6) is not compiled anywhere.
 
