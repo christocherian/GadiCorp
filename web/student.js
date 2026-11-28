@@ -122,6 +122,7 @@ function render() {
     : b.scene === "recorded_scene" ? "Camera: prepared pictures" : b.source ? "Camera: live" : "";
 
   const leon = S.who === "leon";
+  $("who-chip").textContent = leon ? "L" : "M";
   $("who-leon").setAttribute("aria-selected", String(leon));
   $("who-mira").setAttribute("aria-selected", String(!leon));
   $("leon-card").hidden = !leon;
@@ -237,25 +238,31 @@ function renderSlots() {
     const hit = busy.find((e) => toMin(e.start) < end && toMin(e.end) > start);
     const li = document.createElement("li");
     li.className = "slot";
+    const what = document.createElement("span");
+    what.className = "what";
     const t = document.createElement("span");
     t.className = "t";
-    t.textContent = `${fmt(start)}–${fmt(end)}`;
+    t.textContent = `${fmt(start)} – ${fmt(end)}`;
+    const where = document.createElement("span");
+    where.className = "where";
     const right = document.createElement("span");
     if (end <= now) li.classList.add("past");
     if (hit) {
       li.classList.add(mineIds.has(hit.id) ? "mine" : "busy");
-      right.textContent = mineIds.has(hit.id) ? "Your booking" : "Booked";
+      where.textContent = mineIds.has(hit.id) ? `Your booking · Z.2.11b · ${hit.start}–${hit.end}` : "Booked · Z.2.11b";
     } else if (end <= now) {
-      right.textContent = "";
+      where.textContent = "";
     } else if (S.who === "leon") {
+      where.textContent = "Free · tap Book";
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "secondary"; btn.textContent = "Book";
       btn.onclick = () => book(Math.max(start, now), end);
       right.append(btn);
     } else {
-      right.textContent = "Free";
+      where.textContent = "Free";
     }
-    li.append(t, right);
+    what.append(t, where);
+    li.append(what, right);
     ol.append(li);
   }
 }
@@ -282,8 +289,19 @@ async function refresh() {
 }
 
 async function main() {
-  $("who-leon").onclick = () => { S.who = "leon"; miraSig = ""; render(); };
-  $("who-mira").onclick = () => { S.who = "mira"; miraSig = ""; render(); };
+  const closeMenu = () => { $("menu").hidden = true; $("btn-menu").setAttribute("aria-expanded", "false"); };
+  $("btn-menu").onclick = () => { const open = $("menu").hidden; $("menu").hidden = !open; $("btn-menu").setAttribute("aria-expanded", String(open)); };
+  $("who-leon").onclick = () => { S.who = "leon"; miraSig = ""; closeMenu(); render(); };
+  $("who-mira").onclick = () => { S.who = "mira"; miraSig = ""; closeMenu(); render(); };
+  for (const tab of document.querySelectorAll(".tabs [data-tab]")) {
+    tab.onclick = () => {
+      for (const t of document.querySelectorAll(".tabs [data-tab]")) t.setAttribute("aria-selected", String(t === tab));
+      for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab.dataset.tab;
+    };
+  }
+  const d = new Date();
+  $("cal-dow").textContent = d.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
+  $("cal-dnum").textContent = String(d.getDate());
   $("btn-here").onclick = imHere;
   $("btn-here-tap").onclick = () => ask("owner_arrived", "owner", {}, "leon-note", "Checked in by tap (no sound, so no proof that you are at the door).");
   await api.loadDemoTokens();

@@ -3,53 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>AAU Rooms</title>
-  <link rel="stylesheet" href="./student.css?v=2">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#c24b4b">
+  <title>Campus Rooms</title>
+  <link rel="stylesheet" href="./student.css?v=3">
 </head>
 <body>
+  <div class="strip" aria-hidden="true"></div>
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true">▣</span> AAU Rooms</div>
-    <div class="who" role="tablist" aria-label="Who is using the app">
-      <button type="button" role="tab" id="who-leon" aria-selected="true">Leon · has a booking</button>
-      <button type="button" role="tab" id="who-mira" aria-selected="false">Mira · needs a room</button>
-    </div>
+    <button type="button" class="round" id="btn-menu" aria-label="Switch student" aria-expanded="false">☰</button>
+    <div class="title">Campus Rooms<small>room booking</small></div>
+    <span class="round who-chip" id="who-chip" aria-hidden="true">L</span>
   </header>
+  <div class="menu" id="menu" hidden>
+    <p class="menu-head">Use the app as</p>
+    <div class="who" role="tablist" aria-label="Who is using the app">
+      <button type="button" role="tab" id="who-leon" aria-selected="true"><b>Leon</b><span>has a booking</span></button>
+      <button type="button" role="tab" id="who-mira" aria-selected="false"><b>Mira</b><span>needs a room</span></button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-room" aria-selected="true" data-tab="room">Room</button>
+    <button type="button" role="tab" id="tab-cal" aria-selected="false" data-tab="cal">Calendar</button>
+  </nav>
 
   <main>
-    <section class="card room" aria-labelledby="room-name">
-      <div class="room-head">
-        <div>
-          <h1 id="room-name">Z.2.11b</h1>
-          <p class="muted">Groupwork room · 15 seats · Library, 2nd floor</p>
+    <div data-pane="room">
+      <section class="card room" aria-labelledby="room-name">
+        <div class="room-head">
+          <div>
+            <h1 id="room-name">Z.2.11b</h1>
+            <p class="muted">Groupwork room · 15 seats · Library, 2nd floor</p>
+          </div>
+          <span class="status" id="room-status" data-color="grey">…</span>
         </div>
-        <span class="status" id="room-status" data-color="grey">…</span>
-      </div>
-      <p class="room-line" id="room-line">Connecting to the door…</p>
-    </section>
+        <p class="room-line" id="room-line">Connecting to the door…</p>
+      </section>
 
-    <!-- Leon -->
-    <section class="card" id="leon-card" aria-labelledby="leon-title">
-      <h2 id="leon-title">My booking</h2>
-      <div id="my-booking"><p class="muted">No booking yet. Pick a free time below.</p></div>
-      <div class="actions" id="leon-actions" hidden>
-        <button type="button" class="primary big" id="btn-here">🔊 I'm here</button>
-        <button type="button" class="link" id="btn-here-tap">I'm here, but I can't play sound</button>
-      </div>
-      <p class="note" id="leon-note" aria-live="polite"></p>
-    </section>
+      <section class="card" id="leon-card" aria-labelledby="leon-title">
+        <h2 id="leon-title">My booking</h2>
+        <div id="my-booking"><p class="muted">No booking yet. Open the calendar and tap a free slot.</p></div>
+        <div class="actions" id="leon-actions" hidden>
+          <button type="button" class="primary big" id="btn-here">🔊 I'm here</button>
+          <button type="button" class="link" id="btn-here-tap">I'm here, but I can't play sound</button>
+        </div>
+        <p class="note" id="leon-note" aria-live="polite"></p>
+      </section>
 
-    <!-- Mira -->
-    <section class="card" id="mira-card" aria-labelledby="mira-title" hidden>
-      <h2 id="mira-title">Borrow this room</h2>
-      <div id="mira-body"><p class="muted">This room is not free to borrow right now.</p></div>
-      <p class="note" id="mira-note" aria-live="polite"></p>
-    </section>
+      <section class="card" id="mira-card" aria-labelledby="mira-title" hidden>
+        <h2 id="mira-title">Borrow this room</h2>
+        <div id="mira-body"><p class="muted">This room is not free to borrow right now.</p></div>
+        <p class="note" id="mira-note" aria-live="polite"></p>
+      </section>
+    </div>
 
-    <section class="card" aria-labelledby="cal-title" id="cal-card">
-      <h2 id="cal-title">Today</h2>
-      <ol class="slots" id="slots"></ol>
-    </section>
+    <div data-pane="cal" hidden>
+      <section class="cal" aria-labelledby="cal-title">
+        <div class="day"><span class="dow" id="cal-dow">TODAY</span><span class="dnum" id="cal-dnum">–</span></div>
+        <div class="day-body">
+          <h2 id="cal-title" class="muted">Z.2.11b · today</h2>
+          <ol class="slots" id="slots"></ol>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">
@@ -57,6 +73,6 @@
     <span id="camera-kind"></span>
   </footer>
   <audio id="chime" preload="none"></audio>
-  <script type="module" src="./student.js?v=2"></script>
+  <script type="module" src="./student.js?v=3"></script>
 </body>
 </html>
