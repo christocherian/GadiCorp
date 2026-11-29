@@ -420,7 +420,7 @@ def test_retry_answered_stale_id_is_refused_without_moving_the_counter(fast_clie
 # ---------------------------------------------------------------- demo endpoints
 def test_hero_scenario_sends_sync_policy(client, bridge):
     bind(client, bridge, state="CHECKING")
-    r = client.post("/api/demo/scenario", json={"name": "hero", "token": TOK["director"]})
+    r = client.post("/api/demo/scenario", json={"name": "hero", "policy_time": "14:00", "token": TOK["director"]})
     assert r.status_code == 202 and r.json()["status"] == "pending" and r.json()["fixtures_reset"] is True
     f = bridge.down()
     assert f["action"] == "sync_policy" and f["role"] == "director" and f["boot"] == BOOT_A

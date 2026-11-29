@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#c24b4b">
   <title>Campus Rooms</title>
-  <link rel="stylesheet" href="./student.css?v=3">
+  <link rel="stylesheet" href="./student.css?v=4">
 </head>
 <body>
   <div class="strip" aria-hidden="true"></div>
@@ -20,6 +20,21 @@
     <div class="who" role="tablist" aria-label="Who is using the app">
       <button type="button" role="tab" id="who-leon" aria-selected="true"><b>Leon</b><span>has a booking</span></button>
       <button type="button" role="tab" id="who-mira" aria-selected="false"><b>Mira</b><span>needs a room</span></button>
+    </div>
+    <p class="menu-head">Presenter</p>
+    <div class="presenter">
+      <button type="button" class="secondary" id="p-start">▶ Start live demo (room free now)</button>
+      <button type="button" class="secondary" id="p-baseline">✓ Desk is clean: take the reference</button>
+      <div class="row">
+        <button type="button" class="secondary" id="p-live">Camera: live webcam</button>
+        <button type="button" class="secondary" id="p-rec">Camera: prepared pictures</button>
+      </div>
+      <div class="row">
+        <button type="button" class="secondary" id="p-x1">Clock ×1</button>
+        <button type="button" class="secondary" id="p-x20">Clock ×20</button>
+        <button type="button" class="secondary" id="p-voice" aria-pressed="true">🔊 Door voice: on</button>
+      </div>
+      <p class="note" id="p-note" aria-live="polite"></p>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -38,6 +53,10 @@
           <span class="status" id="room-status" data-color="grey">…</span>
         </div>
         <p class="room-line" id="room-line">Connecting to the door…</p>
+        <ul class="live" aria-live="polite">
+          <li id="live-presence">Camera: …</li>
+          <li id="live-desk">Desks: …</li>
+        </ul>
       </section>
 
       <section class="card" id="leon-card" aria-labelledby="leon-title">
@@ -73,6 +92,6 @@
     <span id="camera-kind"></span>
   </footer>
   <audio id="chime" preload="none"></audio>
-  <script type="module" src="./student.js?v=3"></script>
+  <script type="module" src="./student.js?v=4"></script>
 </body>
 </html>

@@ -233,7 +233,7 @@ def make_client(**overrides):
 def hero_synced(client, bridge: FakeBridge, boot: str = BOOT_A, seq: int = 100, rev: int = 20,
                 state: str = "BOOKED_HELD", policy_time: str = "14:00", **frame_kw) -> dict:
     """POST the hero scenario, ack the sync_policy, send a v1.2 state frame. Returns the sync frame."""
-    r = client.post("/api/demo/scenario", json={"name": "hero", "token": TOK["director"]})
+    r = client.post("/api/demo/scenario", json={"name": "hero", "policy_time": "14:00", "token": TOK["director"]})
     assert r.status_code == 202, r.text
     f = bridge.down()
     assert f["action"] == "sync_policy", f

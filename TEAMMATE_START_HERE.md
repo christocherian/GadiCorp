@@ -9,8 +9,8 @@
 The demo board is a **simulated XIAO ESP32-S3 in Velxio**. There was no Infineon Live Lab slot before the deadline. It ran end to end on Sat 28 Nov.
 
 **Read these two first:**
-1. `pitch/PITCH_VELXIO.md`: the 3-minute stage script, with the pre-flight checklist, every click and every line.
-2. The top of `MORNING_REPORT.md`: what works, what doesn't, and why.
+1. `docs/PRESENTATION.md`: the 5-minute presentation, with the pre-flight checklist, every click and every line.
+2. `README.md`: what the project is, what runs where, and what is simulated.
 
 Submission deadline: **Sun 29 Nov 10:00**.
 
@@ -33,31 +33,36 @@ $P = .\.venv\Scripts\python bridge\serial_bridge.py --new-topic-prefix
 ```
 The last line writes `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Your private topic name is baked into it. Don't post it anywhere, and don't commit it (git ignores that folder).
 
-## Every time you demo (about 8 minutes; the full checklist is in `pitch/PITCH_VELXIO.md`)
+## Every time you demo (about 8 minutes; the full checklist is in `docs/PRESENTATION.md`)
 1. Start the laptop side. Two windows open: "HANDOVER backend" and "HANDOVER bridge".
    ```powershell
    powershell -ExecutionPolicy Bypass -File esp32_velxio\tools\start_demo_stack.ps1
    ```
 2. In Chrome, open https://velxio.dev/editor/:
    1. Import the zip (the folder icon above the file list).
-   2. Press F12 → Console and paste all of `esp32_velxio\tools\velxio_page_helpers.js`. If Chrome warns you, type `allow pasting`, press Enter and paste again.
-   3. In the small black panel, pick `esp32_velxio\demo_images\empty.png`, `person.png` and `umbrella.png`.
-   4. Press **Compile** (about 2–3 min the first time), then **Run**, and turn the board's **Camera** and **Mic** buttons on.
-   5. Click **Open the HANDOVER app (linked)**.
-3. In the app tab, open the gear (director panel):
-   1. Press **Scene: recorded**.
-   2. Load scenario **hero**.
-   3. **Capture baseline**.
-   4. Wait for purple.
-   5. Set the policy clock to ×1.
-4. **Check:** the bridge window prints `HB …` lines about once a second, and the app shows **VELXIO SIM** and **REC SCENE HEURISTIC**.
+   2. Press F12 → Console and paste all of `esp32_velxio\tools\velxio_webcam_helpers.js`. If Chrome warns you, type `allow pasting`, press Enter and paste again. Click **Allow** when Chrome asks for the camera.
+   3. In the small black panel, pick the backup pictures `esp32_velxio\demo_images\empty.png`, `person.png` and `umbrella.png`.
+   4. Press **Compile** (about 2–3 min the first time), then **Run**, and turn the board's **Camera** and **Mic** buttons on. Keep the camera view **empty** for the first seconds.
+   5. Click **Open the STUDENT app (linked)**.
+3. In the student app, open **☰ → Presenter**:
+   1. **Start live demo**: the room is free now.
+   2. With the desks empty and clean: **Desk is clean**.
+   3. **Camera: live webcam**, or **prepared pictures** if you use the backup pictures.
+   4. Check that **Door voice** says "on". Turn the laptop volume up.
+4. **Check:** the bridge window prints `HB …` lines about once a second. The app's footer says "Door: XIAO ESP32-S3 in the Velxio simulator", and "Camera: someone is in the room" changes when you sit down.
 
-Practise the 3 minutes at least twice with a timer, and do one run at home tonight.
+Practise the 5 minutes at least twice with a timer, and do one run at home tonight.
 
-## Simple student app (for the "real student" demo)
-`http://127.0.0.1:8000/student.html` is a plain university booking app: room status, **My booking** with one big **I'm here** button, **Borrow 10/20/30 min**, **I've left the room**, the desk warning, and today's calendar with **Book** buttons. A switch at the top changes between **Leon** (has a booking) and **Mira** (needs a room). Open it with the webcam helper's **Open the STUDENT app (linked)** button, so "I'm here" reaches the board. Checked live Sun 00:47–00:50: book view, offered, borrow, Sound Key check-in, wrap-up warning on Mira's phone, desk check, handed back.
+## The student app
+`http://127.0.0.1:8000/student.html` is a plain campus booking app with two tabs, **Room** and **Calendar**. ☰ switches between **Leon** (has a booking) and **Mira** (needs a room), and holds the Presenter buttons.
+- **Room** shows the door status, what the camera sees and the desk status, all live.
+- **The door voice:** when the board sends a message ("Please check the window desk before you go", "The booking holder has arrived…"), the laptop speaker says it.
 
-The director tools are still in the old app (`/`, gear icon): load scenario, capture baseline, clock ×20, Scene: recorded. You need it once during the pre-flight.
+**Checked live Sun 00:47–01:12:**
+- **Walk-in:** someone sits → OCCUPIED → leaves the umbrella → CHECK DESK + the spoken warning → takes it → FREE + "No change detected".
+- **Booking story:** Book in the calendar → offered → Borrow → I'm here (Sound Key decoded on the board) → wrap-up warning → desk check → handed back.
+
+The old operator app (`/`, gear icon) still has the extra director tools: inject a chime, the demo inbox, the staff view.
 
 **Demo booking length:** your new real-time schedule makes the demo booking 15 minutes long. That's too short for the "left early → release → green" ending; it worked with the old 14:00–15:00 booking. Make it about 1 hour, or end the demo at "handed back".
 
@@ -89,4 +94,4 @@ Use `esp32_velxio\tools\velxio_webcam_helpers.js` **instead of** `velxio_page_he
 ## Rules
 - Never commit `.env`, any `sk_room_key.h`, or the `velxio_bundle` folder.
 - The public MQTT broker carries **demo data only**. Close both windows after the demo.
-- Be honest on stage: say "a simulated ESP32-S3 in Velxio" and "prepared room pictures". The "Banned phrases" list at the end of `pitch/PITCH_VELXIO.md` says what never to claim.
+- Be honest on stage: say "a simulated ESP32-S3 in Velxio" and "prepared room pictures". The "Banned phrases" list at the end of `docs/PRESENTATION.md` says what never to claim.

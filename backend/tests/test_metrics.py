@@ -106,7 +106,7 @@ def test_metrics_endpoint_follows_board_frames_and_hero_ack_resets(client, bridg
     s = client.get("/api/metrics").json()
     assert s["desk_checks_resolved"] == 1 and s["conflicts"] == 0
     # a new hero run starts counting from zero once the board acks the sync_policy
-    client.post("/api/demo/scenario", json={"name": "hero", "token": TOK["director"]})
+    client.post("/api/demo/scenario", json={"name": "hero", "policy_time": "14:00", "token": TOK["director"]})
     sp = bridge.down()
     assert client.get("/api/metrics").json()["reclaimed_min"] == 20  # not before the ack
     bridge.frame(ack_frame(BOOT_A, sp["id"], 30, 10))

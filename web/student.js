@@ -93,7 +93,42 @@ const KEY_TEXT = {
   invalid: "The door could not check that sound. Use the tap below.",
   crc: "The door heard it badly. Try again, closer to the door.",
 };
+// ---------------------------------------------------------------- door voice
+// The board decides what the door says (an `audio` event with a clip name); the laptop speaker says it,
+// with an on-device system voice (no online speech service).
+const CLIP_TEXT = {
+  lent: "This room is now lent out.",
+  refused: "Sorry, that is not possible right now.",
+  return_notice: "The booking holder has arrived. Please wrap up within five minutes.",
+  key_handback: "The booking holder has arrived. Please wrap up within five minutes.",
+  check_desk_window: "Moment! Please check the window desk before you go.",
+  check_desk_center: "Moment! Please check the middle desk before you go.",
+  take_belongings: "Please take your belongings with you.",
+  desk_clear: "No change detected in the checked zones. Thank you.",
+  owner_ready: "The room is handed back to the booking holder.",
+  status_free: "This room is free.",
+  status_in_use: "This room is in use.",
+  status_lent: "This room is lent out.",
+  key_welcome: "Welcome. You are checked in.",
+  key_rejected: "Sorry, that code was not accepted.",
+};
+let voiceOn = true;
+let voice = null;
+function pickVoice() {
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  voice = vs.find((v) => v.localService && /^en/i.test(v.lang)) || vs.find((v) => v.localService) || null;
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text) {
+  if (!voiceOn || !window.speechSynthesis || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
 function onEvt(e) {
+  if (e && e.type === "audio" && e.clip) say(CLIP_TEXT[e.clip]);
   if (!e || !S.waitKey) return;
   if (e.type === "key_ok") {
     S.waitKey = null; clearTimeout(S.timer);
@@ -113,6 +148,13 @@ function render() {
   st.dataset.color = color;
   st.textContent = `${c.icon} ${c.en}`;
   $("room-line").textContent = roomLine(b);
+  $("live-presence").textContent = b.presence === "person" ? "Camera: someone is in the room"
+    : b.presence === "none" ? "Camera: nobody in the room" : "Camera: no clear picture yet";
+  const desk = b.desk || {};
+  const zone = { window: "window desk", center: "middle desk", door: "door desk" }[desk.zone] || "a desk";
+  $("live-desk").textContent = desk.status === "changed" ? `Desks: something changed on the ${zone}`
+    : desk.status === "no_baseline" ? "Desks: no clean reference yet (Presenter → Desk is clean)"
+    : desk.status === "resolved" ? "Desks: checked again, clear" : "Desks: clear";
 
   // footer: say what is simulated
   const link = S.link.board_link;
@@ -299,6 +341,41 @@ async function main() {
       for (const p of document.querySelectorAll("[data-pane]")) p.hidden = p.dataset.pane !== tab.dataset.tab;
     };
   }
+  // presenter controls (director token): set the demo up without the expert app
+  const pnote = (t, tone = "") => setNote("p-note", t, tone);
+  $("p-start").onclick = async () => {
+    const d0 = new Date();
+    const now = `${String(d0.getHours()).padStart(2, "0")}:${String(d0.getMinutes()).padStart(2, "0")}`;
+    pnote("Starting a fresh demo day…");
+    for (let i = 0; i < 2; i++) {
+      try {
+        await api.runScenario("hero", { reset: true, policy_time: now, clock_scale: 1 });
+        pnote(`Fresh demo day at ${now}: the room is free now. Keep the desks empty, then "Desk is clean".`, "ok");
+        await refresh();
+        return;
+      } catch (e) { pnote(`Retrying (${e.message || e})…`); await new Promise((r) => setTimeout(r, 2500)); }
+    }
+    pnote("Could not start the demo. Is the board running and connected?", "err");
+  };
+  $("p-baseline").onclick = () => ask("capture_baseline", "director", { confirmed_clean: true }, "p-note", "Clean desk reference taken.");
+  const camLabel = async (scene, text) => {
+    try { await api.postJson("/api/demo/source_mode", { source: "camera_live_optical", scene, token: api.tokens.director || "" }); pnote(text, "ok"); }
+    catch (e) { pnote(`Could not set the camera label (${e.message || e}).`, "err"); }
+  };
+  $("p-live").onclick = () => camLabel("live_webcam", "Camera labelled: live webcam.");
+  $("p-rec").onclick = () => camLabel("recorded_scene", "Camera labelled: prepared pictures.");
+  const clock = async (scale) => {
+    try { await api.setClock(S.board.policy_time || "12:00", scale); pnote(`Clock ×${scale}.`, "ok"); }
+    catch (e) { pnote(`Could not set the clock (${e.message || e}).`, "err"); }
+  };
+  $("p-x1").onclick = () => clock(1);
+  $("p-x20").onclick = () => clock(20);
+  $("p-voice").onclick = () => {
+    voiceOn = !voiceOn;
+    $("p-voice").setAttribute("aria-pressed", String(voiceOn));
+    $("p-voice").textContent = voiceOn ? "🔊 Door voice: on" : "🔇 Door voice: off";
+    if (voiceOn) say("Door voice on.");
+  };
   const d = new Date();
   $("cal-dow").textContent = d.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
   $("cal-dnum").textContent = String(d.getDate());
