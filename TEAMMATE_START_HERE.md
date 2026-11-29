@@ -67,7 +67,7 @@ Practise the 5 minutes at least twice with a timer, and do one run at home tonig
 - **Scenario 2, no-show:** book → skip the grace → Free to borrow → Mira borrows → Leon arrives late → Mira: "wrap up within 5:00" → she leaves → "Handed back to you".
 - **Scenarios 3 and 5** (walk-in → In use; a forgotten item → spoken desk warning) were checked at 01:05–01:12 with the same board logic.
 
-**Demo booking length:** your new real-time schedule makes the demo booking 15 minutes long. That's too short for the "left early → release → green" ending; it worked with the old 14:00–15:00 booking. Make it about 1 hour, or end the demo at "handed back".
+**Demo booking length:** Fresh demo day now makes Leon's booking 45 minutes long (it was 15, which left only ~3 minutes after the grace skip).
 
 ## Live webcam version (your laptop's built-in webcam)
 Use `esp32_velxio\tools\velxio_webcam_helpers.js` **instead of** `velxio_page_helpers.js`. Paste only one helper per page.

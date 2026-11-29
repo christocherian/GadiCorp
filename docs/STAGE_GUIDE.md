@@ -28,7 +28,7 @@
 6. **Velxio stops a free run after about 1 hour.** Press Run again less than an hour before you present.
 
 ## 2 minutes before you go on
-**Presenter → Fresh demo day.** It creates Leon's booking **now, for 15 real minutes**, so don't press it earlier. Leon's phone shows **"Your room is ready"** (amber).
+**Presenter → Fresh demo day.** It creates Leon's booking **now, for 45 real minutes**, so don't press it earlier. Leon's phone shows **"Your room is ready"** (amber).
 - Check that the presenter header shows a door state, not DISCONNECTED, and that the log updates.
 
 ## The 5 minutes
@@ -36,8 +36,8 @@
 |---|---|---|
 | 0:00–0:35 | **Problem (01).** "Every afternoon in our library, group rooms show *booked* but are empty: the booker is late or never comes. Students who need a room walk past it. Today the system can only wait, or cancel and take the room away from the booker. And the last person out often forgets something on the desk." | nothing; look at the judges |
 | 0:35–1:05 | **Idea (02).** "HANDOVER is a door that *lends* unused time instead of cancelling it. The booker checks in with a one-time sound from their phone, the door hands the room back politely, and it reminds you of what you left." | point at the door card |
-| 1:05–1:30 | "Leon booked this room from now. He's late." | Leon's phone shows "Your room is ready". Presenter: **Skip the 10-min grace** ("we fast-forward the 10-minute grace period"). |
-| 1:30–1:55 | "Nobody came, so the door offers the time. Mira needs a room: one tap." | Mira's phone, **Free to borrow** (violet): **Borrow 15 min**. The operator **sits in front of the webcam**: In use. |
+| 1:05–1:30 | "Leon booked this room from now. He's late." | Leon's phone shows "Your room is ready". Presenter: **Skip the 10-min grace** ("we fast-forward the 10-minute grace period"; it takes about a minute, so keep talking). |
+| 1:30–1:55 | "Nobody came, so the door offers the time. Mira needs a room: one tap." | Mira's phone, **Free to borrow** (violet): **Borrow 15 min**. Only when her phone says **"Yours for now"** does the operator **sit in front of the webcam** (someone walking in before that closes the offer): In use. |
 | 1:55–2:30 | "Leon arrives. He doesn't knock: his phone plays a one-time sound, and the door checks it itself." | Leon's phone: **I'm here**. Leon: "You're in / checked in". Mira's phone: orange **"wrap up within 5:00"**. The voice says "The booking holder has arrived…" |
 | 2:30–3:05 | "Mira packs up and leaves, but she forgets her bottle." | Mira: **I've left the room**. The operator **puts the item on the left desk and walks out of view**: **CHECK DESK**, and the voice says "Moment! Please check the window desk before you go." |
 | 3:05–3:25 | "She comes back, takes it. The room goes back to Leon." | The operator steps in, takes the item, leaves: "No change detected…", Leon's phone **Handed back to you**. |
@@ -55,7 +55,7 @@ The **1-minute board recording** is a separate deliverable. Record the same stor
 | No CHECK DESK after leaving the item | you were still in view, or no reference: step fully out of view and wait 5 s | "The door only checks once the room is empty." |
 | Webcam picture bad | Velxio panel: **Picture: empty / person / umbrella**; Presenter: **Camera = prepared pictures** | "We switch to prepared room pictures; same board logic." |
 | Velxio dead | play the 1-minute recording | "This is our recorded run on the same board." |
-| The booking ran out (15 min) | Presenter: **Fresh demo day** again | — |
+| The booking ran out (45 min) | Presenter: **Fresh demo day** again | — |
 
 ## Q&A, short answers
 - **"Is it encrypted?"** "No. It's authenticated: a one-time code signed with a room key. A recording doesn't help, because each code works once and expires within a minute. You saw it check."

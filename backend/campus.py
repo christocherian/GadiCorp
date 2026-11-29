@@ -454,7 +454,7 @@ class Campus:
 
         # The interactive demo should be immediately testable on the laptop running the
         # backend. Keep explicit policy_time overrides for deterministic judge scenarios,
-        # but otherwise start the hero booking at the current local minute for 15 minutes.
+        # but otherwise start the hero booking at the current local minute for 45 minutes (room for the grace skip and the whole story).
         realtime_start = None
         if policy_time is None:
             now = datetime.now().astimezone()
@@ -493,13 +493,13 @@ class Campus:
             hero_booking = {
                 "id": 7,
                 "start": realtime_start,
-                "end": min_to_hhmm(start_min + 15),
+                "end": min_to_hhmm(start_min + 45),
                 "lend_ok": True,
             }
             hero_next_booking = {
                 "id": 8,
-                "start": min_to_hhmm(start_min + 15),
-                "end": min_to_hhmm(start_min + 30),
+                "start": min_to_hhmm(start_min + 45),
+                "end": min_to_hhmm(start_min + 60),
             }
         self.store.reset(hero_booking, hero_next_booking)
         self.mail.reset()

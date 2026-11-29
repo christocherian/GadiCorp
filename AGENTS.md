@@ -60,5 +60,5 @@ Velxio tab (board firmware, C)  --MQTT, public broker, private topic-->  bridge/
   - the booking story in the student app: offered → borrow → "I'm here" (Sound Key decoded on the board) → wrap-up warning → desk check → handed back;
   - booking from the calendar.
 - **Not tested:** a real webcam (Christo's laptop has none). Do one rehearsal on the presenter's laptop.
-- **The teammate's real-time hero booking** lasts 15 minutes, which is too short for the "left early → release → green" ending. The student app's "Start live demo" starts at the current time with the fixed 14:00 hero booking, so the room is free for the walk-in.
+- **The real-time hero booking** (Fresh demo day) lasts 45 minutes since Sun 29 Nov ~08:50; 15 left only ~3 minutes after the grace skip. The student app's "Start live demo" starts at the current time with the fixed 14:00 hero booking, so the room is free for the walk-in.
 - **Removed on Sun 01:15 as junk:** planning notes, AI conversations, the E84 firmware and Live Lab kit, the Python host simulator and the E84 pitch. All of it is in git history; tag `tested-velxio-sat28` = the last version before the cleanup and the teammate's calendar commits.

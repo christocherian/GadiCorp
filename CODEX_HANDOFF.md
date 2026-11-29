@@ -131,7 +131,7 @@ web/ (student.html, presenter.html, index.html)  <--HTTP + SSE-->  backend/ (Pyt
 - **The chime path:** the phone window posts the chime to its opener (the presenter); the presenter relays it to its opener (the Velxio tab, `https://velxio.dev`). So **open the presenter from the Velxio helper, and the phones from the presenter.** Otherwise "I'm here" isn't heard (fallback: operator app → "Door heard the last chime", labelled INJECTED).
 - **A backend restart resets the in-memory demo** (bookings, tokens). Reload the phone and presenter pages after it.
 - **The hero scenario:**
-  - Without `policy_time` it starts a 15-minute booking at the current time (the teammate's real-time mode).
+  - Without `policy_time` it starts a 45-minute booking at the current time (the teammate's real-time mode).
   - The presenter's "Fresh demo day" passes `policy_time = now`, so the fixed 14:00 hero booking is in the future and the room is free.
   - The backend tests pin `policy_time: "14:00"`.
 - **Rule R11:**
