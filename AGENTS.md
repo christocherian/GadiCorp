@@ -30,7 +30,14 @@ Velxio tab (board firmware, C)  --MQTT, public broker, private topic-->  bridge/
   - The teammate also pushes: fetch and rebase before pushing, and don't revert his work.
 - **Tests:** after every change, run the list in `README.md`. All were green on Sun 29 Nov ~01:15.
 
-## State (Sun 29 Nov ~01:15)
+## State (Sun 29 Nov ~01:50)
+- **Apps:**
+  - `web/student.html` = one student's phone (`?as=leon` / `?as=mira`).
+  - `web/presenter.html` = the presenter's control screen: setup, five scenarios, door voice, and the chime relay to Velxio. Open it from the webcam helper.
+- **Board fix:** a release from the booker's app sends `fresh: true`, so it is allowed after a re-check-in (R11 still blocks old email links). It is in `ho_core.c` and `backend/protocol.py`.
+- **Checked live:** scenarios 1, 2 and 4 through the phones, 01:33–01:47.
+
+## Earlier state (Sun 29 Nov ~01:15)
 - **Checked live on Velxio:**
   - the walk-in: someone sits → OCCUPIED → leaves an umbrella → CHECK DESK + spoken "check the window desk" → taken → FREE + "no change detected";
   - the booking story in the student app: offered → borrow → "I'm here" (Sound Key decoded on the board) → wrap-up warning → desk check → handed back;

@@ -1249,9 +1249,12 @@ static const char *a_borrower_left(ho_core *h, const hj_doc *d, int role, result
     return NULL;
 }
 static const char *a_release(ho_core *h, const hj_doc *d, int role, result_t *res) {
-    (void)d; (void)role; (void)res;
+    bool fresh = hj_is_true(d, hj_get(d, 0, "fresh"));
+    (void)role; (void)res;
     if (h->lease.set || h->state == HO_LENT || h->state == HO_RETURN_NOTICE) return "already_lent"; /* R10 */
-    if (!ho_booking_active(h) || h->reclaimed) return "busy"; /* R11 [I6] */
+    /* R11 guards an OLD email link after the booker came back; a release the booker sends from the app
+     * right now (params.fresh = true) is a new decision and is allowed. */
+    if (!ho_booking_active(h) || (h->reclaimed && !fresh)) return "busy"; /* R11 [I6] */
     if (h->state != HO_BOOKED_HELD && h->state != HO_OFFERED && h->state != HO_OWNER_READY) return "busy";
     if (h->local_hold) return "local_hold";
     h->released = true;

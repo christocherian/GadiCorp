@@ -206,12 +206,12 @@
     H.app = window.open(`${H.appUrl}?view=booker&velxio=1`, "handover-app");
     status.textContent = H.app ? "app opened: its chimes now go into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
   };
-  // the simple student app (web/student.html), linked the same way
+  // the presenter screen (web/presenter.html): it opens the students' phones and relays their chime here
   const student = document.createElement("button");
-  student.type = "button"; student.textContent = "Open the STUDENT app (linked)";
+  student.type = "button"; student.textContent = "Open the PRESENTER screen (linked)";
   student.onclick = () => {
-    H.app = window.open(`${H.appUrl}student.html?velxio=1`, "handover-student");
-    status.textContent = H.app ? "student app opened: its check-in sound goes into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
+    H.app = window.open(`${H.appUrl}presenter.html`, "handover-presenter");
+    status.textContent = H.app ? "presenter opened: open the phones from there; their check-in sound goes into the board mic" : "pop-up blocked: allow pop-ups for velxio.dev";
   };
   const wav = document.createElement("input");
   wav.type = "file"; wav.accept = "audio/wav";

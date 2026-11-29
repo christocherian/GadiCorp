@@ -21,7 +21,7 @@ A door assistant on the room's board that:
 | Microphone input | the app's chime, handed digitally to the simulated microphone | Velxio has no air path |
 | Board ↔ laptop | Wi-Fi + MQTT over a public broker (demo data only) → `bridge/` | |
 | Bookings, chimes, emails, apps | `backend/` (Python, on the laptop) + `web/` | no cloud services, no LLM; emails go to a demo inbox |
-| Door voice | the laptop speaker | the board sends which message to say; the app speaks it with an offline system voice |
+| Door voice | the laptop speaker | the board sends which message to say; the presenter screen speaks it with an offline system voice |
 
 ## Board capabilities used
 **Camera** (presence and desk zones), **microphone** (Sound Key), **screen** (door card with colour, pattern and DE/EN words), **buttons** (BTN1 "still here", BTN2 "desk checked"), **LED** (colour code), **Wi-Fi/MQTT** (link to the campus app).
@@ -30,7 +30,8 @@ A door assistant on the room's board that:
 `TEAMMATE_START_HERE.md` has the one-time setup (about 10 min) and the demo steps (about 8 min). The presentation script is `docs/PRESENTATION.md`. The record of a full live run on Velxio is `docs/velxio-live-run-2026-11-28.md`.
 
 **Apps** (served by the backend at `http://127.0.0.1:8000`):
-- `/student.html`: the simple student app (Room, Calendar, Book, I'm here, Borrow, I've left, and a presenter menu).
+- `/student.html`: the student's phone app (live room status, book, check in with the Sound Key, borrow, leave). `?as=mira` = a second student.
+- `/presenter.html`: the presenter's control screen (setup, the five demo scenarios, the door voice). Open it from the Velxio helper so the phones' check-in sound reaches the board.
 - `/`: the full operator app (staff view, demo inbox, director tools).
 
 ## Repository

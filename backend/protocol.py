@@ -255,6 +255,7 @@ _V = {
     "epoch_s": _int(EPOCH_MIN, EPOCH_MAX),
     "restore": _restore,
     "confirmed_clean": _true,
+    "fresh": _bool,
     "outcome": _enum({"owner_takes_over", "borrower_extends"}),
     "source": _enum(SOURCES),  # v1.0.2: the board refuses non-native paths with bad_params
     "scene": _enum({"live_webcam", "recorded_scene", "na"}),
@@ -288,7 +289,7 @@ ACTIONS: dict[str, dict] = {
     "owner_arrived": _spec({"owner"}),
     "owner_on_way": _spec({"owner"}),
     "borrower_left": _spec({"borrower"}, required={"session"}),
-    "release": _spec({"owner"}),
+    "release": _spec({"owner"}, optional={"fresh"}),  # fresh: sent by the booker's app now, not an old email link
     "capture_baseline": _spec({"director", "staff"}, required={"confirmed_clean"}),  # §12.7 director/staff
     "resolve_desk": _spec(ALL_ROLES),  # = BTN2 "desk checked" in DESK_CHECK / the phone's "desk checked"
     "resolve_handover": _spec({"owner", "director"}, required={"outcome"}),

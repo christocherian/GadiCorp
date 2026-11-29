@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HANDOVER · Presenter</title>
+  <style>
+    :root { --bg:#0b0d12; --panel:#151821; --panel2:#1c2030; --line:#262b3b; --ink:#eef1f7; --muted:#98a1b5; --accent:#e5534b; }
+    * { box-sizing: border-box; } [hidden] { display:none !important; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid var(--line); }
+    h1 { margin:0; font-size:1.15rem; } h1 small { color:var(--muted); font-weight:500; }
+    .door { display:flex; gap:10px; align-items:center; }
+    .chip { padding:6px 12px; border-radius:999px; font-weight:800; background:#374151; }
+    .chip[data-c="green"]{background:#16a34a}.chip[data-c="red"]{background:#dc2626}.chip[data-c="yellow"]{background:#d97706}
+    .chip[data-c="purple"]{background:#6d28d9}.chip[data-c="coral"]{background:#ea580c}.chip[data-c="amber"]{background:#b45309}
+    main { display:grid; grid-template-columns: minmax(0,2fr) minmax(260px,1fr); gap:16px; padding:16px 20px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+    h2 { margin:0 0 8px; font-size:1rem; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:12px; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+    button { border:1px solid #3a4054; background:var(--panel2); color:var(--ink); border-radius:10px; padding:8px 12px; font:inherit; font-weight:600; cursor:pointer; }
+    button.go { background:var(--accent); border-color:var(--accent); color:#fff; }
+    button:focus-visible { outline:3px solid #fde68a; outline-offset:2px; }
+    ol { margin:6px 0 0; padding-left:20px; } li { margin:3px 0; }
+    .who { font-weight:700; color:#fca5a5; }
+    .muted { color:var(--muted); }
+    #log { list-style:none; margin:0; padding:0; max-height:62vh; overflow:auto; font:12px/1.5 ui-monospace, Consolas, monospace; }
+    #log li { padding:3px 0; border-bottom:1px solid #1f2432; }
+    #note { min-height:1.3em; font-weight:700; color:#86efac; } #note[data-tone="err"] { color:#fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HANDOVER · Presenter <small>(control screen, not the student app)</small></h1>
+    <div class="door"><span class="muted">Door now:</span> <span class="chip" id="door" data-c="grey">…</span> <span class="muted" id="door-sub"></span></div>
+  </header>
+  <main>
+    <div style="display:grid; gap:16px">
+      <section>
+        <h2>1 · Setup (before the judges look)</h2>
+        <div class="row">
+          <button class="go" id="s-fresh">Fresh demo day (room free now)</button>
+          <button id="s-clean">Desks are empty and clean: take the reference</button>
+        </div>
+        <div class="row">
+          <button id="s-live">Camera = live webcam</button>
+          <button id="s-rec">Camera = prepared pictures</button>
+          <button id="s-voice" aria-pressed="true">🔊 Door voice: on</button>
+        </div>
+        <div class="row">
+          <button id="s-leon">Open Leon's phone</button>
+          <button id="s-mira">Open Mira's phone</button>
+        </div>
+        <p id="note" aria-live="polite"></p>
+      </section>
+
+      <div class="grid">
+        <section>
+          <h2>Scenario 1 · Booked and on time</h2>
+          <ol>
+            <li><span class="who">Leon:</span> Book now · 30 min (or tap a green slot).</li>
+            <li><span class="who">Leon:</span> taps <b>I'm here</b>: the door hears the one-time sound and checks it.</li>
+            <li>He sits in front of the webcam: "You're in".</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Scenario 2 · Booked, nobody comes, someone borrows</h2>
+          <ol>
+            <li><span class="who">Leon:</span> Book now · 30 min, but don't check in.</li>
+            <li><button id="x-grace">Skip the 10-min grace</button> (clock ×20 until "Free to borrow", then back to ×1)</li>
+            <li><span class="who">Mira:</span> Borrow 15 min; she sits down.</li>
+            <li>Leon arrives late: <b>I'm here</b>. Mira's phone: "wrap up within …".</li>
+            <li><span class="who">Mira:</span> I've left the room → it's handed back to Leon.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Scenario 3 · Free room, anyone can use it</h2>
+          <ol>
+            <li>The room is <b>Available now</b> (green).</li>
+            <li>Someone walks in and sits: <b>In use</b>.</li>
+            <li>Or a student books it on the spot: <span class="who">Leon:</span> Book now.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Scenario 4 · Checked in, leaves early</h2>
+          <ol>
+            <li>After scenario 1, Leon gets up and leaves (webcam empty).</li>
+            <li><span class="who">Leon:</span> <b>I'm leaving early · release the room</b> → green.</li>
+            <li>Forgot to release? <button id="x-early">Skip 10 min</button> and the door notices and asks him to release.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Scenario 5 · Someone forgets something</h2>
+          <ol>
+            <li>Someone sits; puts a bottle, wallet or umbrella on the left (window) desk.</li>
+            <li>They leave: the door says <i>"Moment! Please check the window desk before you go."</i></li>
+            <li>They come back and take it: "No change detected …" → free.</li>
+          </ol>
+          <p class="muted">The board never names the object: it knows the desk zone changed.</p>
+        </section>
+      </div>
+    </div>
+
+    <section>
+      <h2>What the door decided (live)</h2>
+      <ul id="log"></ul>
+    </section>
+  </main>
+  <script type="module" src="./presenter.js?v=3"></script>
+</body>
+</html>

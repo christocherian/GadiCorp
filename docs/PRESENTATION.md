@@ -9,13 +9,14 @@ The judges score six parts, 5 points each (see the rubric). Every block below na
    2. Paste `velxio_webcam_helpers.js` and click **Allow** for the camera.
    3. Pick the 3 backup pictures.
    4. Compile, Run, Camera on, Mic on.
-   5. Click **Open the STUDENT app (linked)**.
-3. Student app, ☰ → Presenter:
-   1. **Start live demo**.
-   2. With the desks empty and clean: **Desk is clean**.
-   3. **Camera: live webcam**.
+   5. Click **Open the PRESENTER screen (linked)**.
+3. Presenter screen:
+   1. **Fresh demo day**.
+   2. With the desks empty and clean: **take the reference**.
+   3. **Camera = live webcam**.
    4. Check that **Door voice** says "on".
-4. **Screen layout:** Velxio door card on the left, the student app on the right. Laptop volume up.
+   5. **Open Leon's phone**, **Open Mira's phone**.
+4. **Screen layout:** Velxio door card, Leon's phone and Mira's phone side by side. Keep the presenter screen on your own screen. Laptop volume up.
 5. **Camera:** fixed and still. The desks fill the bottom band of the preview, and the person sits above it.
 
 ## The 5 minutes
@@ -24,7 +25,7 @@ The judges score six parts, 5 points each (see the rubric). Every block below na
 | 0:00–0:40 | **The problem.** "At the library a group room shows *booked*, but it's empty: the booker is late or never comes. Students walk past an empty room. Booking systems can only cancel, and then the booker loses the room. And the last person out often leaves something on the desk." | 01 Problem |
 | 0:40–1:10 | **The idea.** "HANDOVER is a door that *lends* the unused time instead of cancelling, checks the booker in with a one-time sound from their phone, hands the room back politely, and calls you back to your desk." | 02 Idea |
 | 1:10–2:10 | **The 1-minute video** (recorded before): the booking story on the board. Nobody comes, the room is offered, Mira borrows it, Leon taps "I'm here", the door asks Mira to wrap up, she leaves, it's handed back. | 04 Working scenario |
-| 2:10–3:30 | **Live, with the webcam.** (1) The student app: the room is FREE. (2) A teammate sits in front of the webcam: the door and the app turn **OCCUPIED**. (3) They get up and leave an umbrella on the left desk: the door shows **CHECK DESK** and the laptop says "Moment! Please check the window desk before you go." (4) They come back and take it: FREE again, "No change detected". (5) Leon books a slot in the calendar and taps **I'm here**: the board decodes the sound and checks him in. | 03 Ease of use, 04 |
+| 2:10–3:30 | **Live, the scenarios** (step lists on the presenter screen). **1 · On time:** Leon taps *Book now*, then *I'm here*: the board decodes the sound, "You're in". **4 · Leaves early:** he gets up, taps *I'm leaving early*: green, *Available now*. **2 · No-show:** Leon books, presenter *Skip the 10-min grace*: violet *Free to borrow* on Mira's phone; she borrows and sits; Leon arrives late, *I'm here*: Mira's phone "wrap up within 5:00"; she leaves: "Handed back to you". **5 · Forgotten item** (if time): someone leaves an umbrella on the left desk: the door says "Moment! Please check the window desk". | 03 Ease of use, 04 |
 | 3:30–4:20 | **The board.** "The board does the work: its camera watches the zones, its microphone decodes the Sound Key and checks the code, its screen shows the door card, its buttons confirm, and Wi-Fi talks to the campus app. The board decides every colour; the phones and the server can only ask." | 05 Capabilities, 06 On-board logic |
 | 4:20–5:00 | **Honest close.** "The board is a simulated XIAO ESP32-S3 in Velxio, running our real firmware. The camera is our laptop webcam, and the phone's sound reaches the simulated microphone digitally. The server runs on this laptop, and there are no cloud services. The code is in our git repository." Then thank them. | required statement |
 

@@ -43,26 +43,29 @@ The last line writes `esp32_velxio\velxio_bundle\handover_xiao_velxio.zip`. Your
    2. Press F12 → Console and paste all of `esp32_velxio\tools\velxio_webcam_helpers.js`. If Chrome warns you, type `allow pasting`, press Enter and paste again. Click **Allow** when Chrome asks for the camera.
    3. In the small black panel, pick the backup pictures `esp32_velxio\demo_images\empty.png`, `person.png` and `umbrella.png`.
    4. Press **Compile** (about 2–3 min the first time), then **Run**, and turn the board's **Camera** and **Mic** buttons on. Keep the camera view **empty** for the first seconds.
-   5. Click **Open the STUDENT app (linked)**.
-3. In the student app, open **☰ → Presenter**:
-   1. **Start live demo**: the room is free now.
-   2. With the desks empty and clean: **Desk is clean**.
-   3. **Camera: live webcam**, or **prepared pictures** if you use the backup pictures.
+   5. Click **Open the PRESENTER screen (linked)**.
+3. On the **presenter screen** (your control screen, not the student app):
+   1. **Fresh demo day**: the room is free now.
+   2. With the desks empty and clean: **take the reference**.
+   3. **Camera = live webcam**, or **prepared pictures** if you use the backup pictures.
    4. Check that **Door voice** says "on". Turn the laptop volume up.
-4. **Check:** the bridge window prints `HB …` lines about once a second. The app's footer says "Door: XIAO ESP32-S3 in the Velxio simulator", and "Camera: someone is in the room" changes when you sit down.
+   5. **Open Leon's phone** and **Open Mira's phone**: two phone-sized windows, one per student.
+4. **Check:** the bridge window prints `HB …` lines about once a second. The phones' footer says "Door: XIAO ESP32-S3 in the Velxio simulator", and "someone inside" appears when you sit down.
+
+**Screen layout:** Velxio's door screen, Leon's phone and Mira's phone side by side. Keep the presenter screen on your own laptop screen.
 
 Practise the 5 minutes at least twice with a timer, and do one run at home tonight.
 
-## The student app
-`http://127.0.0.1:8000/student.html` is a plain campus booking app with two tabs, **Room** and **Calendar**. ☰ switches between **Leon** (has a booking) and **Mira** (needs a room), and holds the Presenter buttons.
-- **Room** shows the door status, what the camera sees and the desk status, all live.
-- **The door voice:** when the board sends a message ("Please check the window desk before you go", "The booking holder has arrived…"), the laptop speaker says it.
+## The apps
+- **`student.html` = a student's phone.** No settings, no switches: just the live room (green = available, amber = reserved, violet = free to borrow, red = in use, orange = wrap up / check the desk), my booking, today's slots and other rooms. One window per student: `?as=leon` (has a booking) and `?as=mira` (another student).
+- **`presenter.html` = your control screen.** It holds the setup buttons, the five scenarios step by step, two "skip the 10-minute wait" buttons, a live log of what the board decided, and the **door voice**: it speaks the board's messages out loud.
+- **`/` = the old operator app.** It has the extra tools: inject a chime, the demo inbox, the staff view.
 
-**Checked live Sun 00:47–01:12:**
-- **Walk-in:** someone sits → OCCUPIED → leaves the umbrella → CHECK DESK + the spoken warning → takes it → FREE + "No change detected".
-- **Booking story:** Book in the calendar → offered → Borrow → I'm here (Sound Key decoded on the board) → wrap-up warning → desk check → handed back.
-
-The old operator app (`/`, gear icon) still has the extra director tools: inject a chime, the demo inbox, the staff view.
+**Checked live on Velxio, Sun 01:33–01:47:**
+- **Scenario 1, on time:** book now → I'm here (Sound Key decoded and verified on the board) → "You're in".
+- **Scenario 4, leaves early:** he leaves → "I'm leaving early · release" → Available now.
+- **Scenario 2, no-show:** book → skip the grace → Free to borrow → Mira borrows → Leon arrives late → Mira: "wrap up within 5:00" → she leaves → "Handed back to you".
+- **Scenarios 3 and 5** (walk-in → In use; a forgotten item → spoken desk warning) were checked at 01:05–01:12 with the same board logic.
 
 **Demo booking length:** your new real-time schedule makes the demo booking 15 minutes long. That's too short for the "left early → release → green" ending; it worked with the old 14:00–15:00 booking. Make it about 1 hour, or end the demo at "handed back".
 
