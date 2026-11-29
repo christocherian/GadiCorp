@@ -43,6 +43,7 @@ A door assistant on the room's board that:
 | `web/` | the student app and the operator app |
 | `soundkey/` | the Sound Key codec (Python + C) with test vectors |
 | `docs/` | message contract (`CONTRACTS.md`), presentation script, live-run record |
+| `presentation/` | the 3 problem slides (PowerPoint with the videos built in, PDF copy) and the 1-minute board recording |
 
 ## Tests
 ```powershell

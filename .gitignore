@@ -60,3 +60,6 @@ Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+# raw screen recording and source clips (the clips are inside the PowerPoint)
+presentation/recording/
+video/
