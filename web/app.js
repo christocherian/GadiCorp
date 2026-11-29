@@ -1,16 +1,16 @@
-// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.8 (bump it in index.html, app.js and
+// HANDOVER PWA (CONTRACTS v1.2). Module URLs carry ?v=1.2.10 (bump it in index.html, app.js and
 // model.js together) because the backend serves static files without Cache-Control.
 // The board is the only authority: this page asks, shows
 // "Requesting…" until the board's ack, and never fabricates an ack. No mock mode except the
 // explicit dev flag ?devmock=1, which sends nothing and shows a red "MOCK, not the board" banner.
 
-import { ApiError, HandoverApi } from "./api.js?v=1.2.9";
-import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.9";
+import { ApiError, HandoverApi } from "./api.js?v=1.2.10";
+import { COLORS, DESK_ZONES, I18N, KEY_RESULTS, PATTERN_NAMES, REASONS } from "./i18n.js?v=1.2.10";
 import {
   LOAN_STATES, colorOf, countdownOf, deskAlertActive, fill, formatSec, hhmmToMin, keyResultId,
   minToHhmm, normalizeRoom, pickSignpost, presenceText, secondsToNextWindow, sublineOf,
-} from "./model.js?v=1.2.9";
-import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.9";
+} from "./model.js?v=1.2.10";
+import { decodeWavBlob, play as playChime, toCode32 } from "./soundkey.js?v=1.2.10";
 
 const params = new URLSearchParams(location.search);
 const ROOM = params.get("room") || "Z.2.11b";
@@ -486,6 +486,10 @@ async function playAndAwait(chime) {
 
 async function imHere() {
   if (MOCK) { showFeedback(false, "MOCK", t("mockBanner")); return; }
+  if (VELXIO_LINK && (!window.opener || window.opener.closed)) {
+    finishKey("unavailable", "This phone is not linked to the Velxio board. Open it from the Presenter screen.");
+    return;
+  }
   setKey("fetching", { resultId: null, detail: "" });
   let chime;
   try {
@@ -1090,7 +1094,7 @@ function renderCalendar() {
   if (!list) return;
   list.replaceChildren();
   const live = S.rooms.find((r) => r.room === ROOM);
-  const status = S.board.claimed && S.board.booking ? "OCCUPIED"
+  const status = colorOf(S.board).color === "red" ? "OCCUPIED"
     : (live && live.booking_status ? live.booking_status : (S.board.booking ? "BOOKED" : "CHECKING"));
   $("calendar-current-status").textContent = `${t("calendarCurrentStatus")}: ${bookingStatusText(status)}`;
   if (!S.calendar.bookings.length) {
@@ -1112,9 +1116,20 @@ function renderCalendar() {
     }));
   });
   const create = $("calendar-create");
-  if (create) create.disabled = Boolean(S.pending) || S.calendar.busy;
+  const selectedStart = hhmmToMin($("calendar-start").value);
+  const selectedEnd = hhmmToMin($("calendar-end").value);
+  const policyNow = hhmmToMin(S.board.policy_time);
+  const overlaps = S.calendar.bookings.some((b) => b.status !== "cancelled" && b.status !== "released"
+    && hhmmToMin(b.start) < selectedEnd && hhmmToMin(b.end) > selectedStart);
+  const occupied = overlaps || (selectedStart <= policyNow && selectedEnd > policyNow
+    && (S.board.claimed || S.board.local_hold || S.board.lease
+      || ["CHECKING", "DESK_CHECK", "RETURN_NOTICE", "HANDOVER_CHECK", "OWNER_READY"].includes(S.board.state)));
+  if (create) {
+    create.disabled = Boolean(S.pending) || S.calendar.busy || boardStale() || occupied;
+    create.title = occupied ? t("calendarUnavailable") : boardStale() ? t("calendarDoorUnavailable") : "";
+  }
   const msg = $("calendar-message");
-  if (msg) msg.textContent = S.calendar.message || "";
+  if (msg) msg.textContent = boardStale() ? t("calendarDoorUnavailable") : occupied ? t("calendarUnavailable") : S.calendar.message || "";
 }
 
 async function deleteBooking(bookingId, label) {
@@ -1220,9 +1235,10 @@ function bindControls() {
   $("btn-on-way").addEventListener("click", () => dispatch("owner_on_way", "owner", {}));
   $("btn-release").addEventListener("click", () => dispatch("release", "owner", {}));
   $("calendar-create").addEventListener("click", async () => {
-    if (S.pending || S.calendar.busy) return;
+    if (S.pending || S.calendar.busy || $("calendar-create").disabled) return;
     const start = $("calendar-start").value;
     const end = $("calendar-end").value;
+    S.calendar.busy = true;
     S.calendar.message = t("pendingMsg");
     renderCalendar();
     try {
@@ -1232,9 +1248,12 @@ function bindControls() {
       await refreshCalendar();
     } catch (err) {
       S.calendar.message = `${t("requestError")}: ${err.message || err}`;
+    } finally {
+      S.calendar.busy = false;
       renderCalendar();
     }
   });
+  for (const id of ["calendar-start", "calendar-end"]) $(id).addEventListener("input", () => { S.calendar.message = ""; renderCalendar(); });
   $("calendar-go-booker").addEventListener("click", () => selectView("booker", true));
   $("btn-take-over").addEventListener("click", () => dispatch("resolve_handover", "owner", { outcome: "owner_takes_over" }));
   $("btn-extend").addEventListener("click", () => dispatch("resolve_handover", "owner", { outcome: "borrower_extends" }));

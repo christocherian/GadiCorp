@@ -35,7 +35,7 @@
 <body>
   <header>
     <h1>HANDOVER · Presenter <small>(control screen, not the student app)</small></h1>
-    <div class="door"><span class="muted">Door now:</span> <span class="chip" id="door" data-c="grey">…</span> <span class="muted" id="door-sub"></span></div>
+    <div class="door"><span class="muted">Real local time:</span> <strong id="wall-clock">…</strong> <span class="muted">Door policy time:</span> <strong id="policy-clock">…</strong> <span class="chip" id="door" data-c="grey">…</span> <span class="muted" id="door-sub"></span></div>
   </header>
   <main>
     <div style="display:grid; gap:16px">
@@ -61,7 +61,7 @@
         <section>
           <h2>Scenario 1 · Booked and on time</h2>
           <ol>
-            <li><span class="who">Leon:</span> Book now · 30 min (or tap a green slot).</li>
+            <li><span class="who">Leon:</span> use the booking from Fresh demo day; if no booking is active, Book now · 30 min (or tap a green slot).</li>
             <li><span class="who">Leon:</span> taps <b>I'm here</b>: the door hears the one-time sound and checks it.</li>
             <li>He sits in front of the webcam: "You're in".</li>
           </ol>
@@ -69,7 +69,7 @@
         <section>
           <h2>Scenario 2 · Booked, nobody comes, someone borrows</h2>
           <ol>
-            <li><span class="who">Leon:</span> Book now · 30 min, but don't check in.</li>
+            <li><span class="who">Leon:</span> use a fresh booking, but don't check in.</li>
             <li><button id="x-grace">Skip the 10-min grace</button> (clock ×20 until "Free to borrow", then back to ×1)</li>
             <li><span class="who">Mira:</span> Borrow 15 min; she sits down.</li>
             <li>Leon arrives late: <b>I'm here</b>. Mira's phone: "wrap up within …".</li>
@@ -88,7 +88,7 @@
           <h2>Scenario 4 · Checked in, leaves early</h2>
           <ol>
             <li>After scenario 1, Leon gets up and leaves (webcam empty).</li>
-            <li><span class="who">Leon:</span> <b>I'm leaving early · release the room</b> → green.</li>
+            <li><span class="who">Leon:</span> <b>I'm leaving early · release the room</b> → green when clear (yellow if another booking starts within 15 min).</li>
             <li>Forgot to release? <button id="x-early">Skip 10 min</button> and the door notices and asks him to release.</li>
           </ol>
         </section>
@@ -109,6 +109,6 @@
       <ul id="log"></ul>
     </section>
   </main>
-  <script type="module" src="./presenter.js?v=3"></script>
+  <script type="module" src="./presenter.js?v=4"></script>
 </body>
 </html>

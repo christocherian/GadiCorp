@@ -6,10 +6,15 @@ import { HandoverApi } from "./api.js";
 const ROOM = "Z.2.11b";
 const api = new HandoverApi("");
 const $ = (id) => document.getElementById(id);
-const S = { board: {} };
+const S = { board: {}, lastStateAt: 0 };
 const WORD = { green: "FREE", yellow: "RESERVED", red: "IN USE", purple: "FREE TO BORROW", coral: "CHECK DESK", amber: "PLEASE RESOLVE", grey: "CHECKING" };
 
 const note = (t, tone = "") => { $("note").textContent = t; $("note").dataset.tone = tone; };
+const wallClockText = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function renderClocks(policyTime = "—", scale = 1) {
+  $("wall-clock").textContent = wallClockText();
+  $("policy-clock").textContent = `${policyTime} ×${scale} (demo)`;
+}
 function log(text) {
   const li = document.createElement("li");
   li.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
@@ -55,17 +60,20 @@ window.addEventListener("message", (e) => {
 
 // ---------------------------------------------------------------- live door
 function onState(f) {
+  if (!f || f.fixture || f.room !== ROOM) return;
   const prev = S.board.state;
   S.board = f;
+  S.lastStateAt = Date.now();
   $("door").dataset.c = f.color || "grey";
   $("door").textContent = WORD[f.color] || f.state || "…";
   $("door-sub").textContent = `${f.state || ""} · ${f.presence || "?"} · desks ${(f.desk && f.desk.status) || "?"} · ${f.policy_time || ""} ×${f.clock_scale || 1}`;
+  renderClocks(f.policy_time || "—", f.clock_scale || 1);
   if (prev && prev !== f.state) log(`state ${prev} → ${f.state}`);
 }
 const EVT_TEXT = { key_ok: "Sound Key verified", key_bad: "Sound Key refused", desk_changed: "a desk changed", desk_resolved: "desk checked again",
   early_leave_suspected: "booker seems to have left early", no_show_suspected: "booker has not arrived", claimed: "booking claimed" };
 function onEvt(e) {
-  if (!e || !e.type) return;
+  if (!e || !e.type || e.fixture || (e.room && e.room !== ROOM)) return;
   if (e.type === "audio") { log(`door says: ${CLIP_TEXT[e.clip] || e.clip}`); say(CLIP_TEXT[e.clip]); return; }
   log(`${EVT_TEXT[e.type] || e.type}${e.reason ? ` (${e.reason})` : ""}${e.zone ? ` · ${e.zone}` : ""}${e.source === "injected_observation" ? " · INJECTED" : ""}`);
 }
@@ -80,24 +88,39 @@ async function action(name, p, ok) {
       if (q.status === "refused" || q.status === "failed") { note(`The door said no (${q.reason || q.status}).`, "err"); return false; }
       await new Promise((res) => setTimeout(res, 300));
     }
+    note("No answer from the door. Check the Velxio connection.", "err");
   } catch (e) { note(`Failed: ${e.message || e}`, "err"); }
   return false;
 }
 const setClock = (scale) => api.setClock(S.board.policy_time || "12:00", scale);
 async function fastUntil(test, label, limitS = 90) {
   note(`Fast-forward ×20: ${label}…`);
-  await setClock(20);
-  const t0 = Date.now();
-  while (Date.now() - t0 < limitS * 1000) {
-    if (test()) break;
-    await new Promise((r) => setTimeout(r, 400));
+  try {
+    await setClock(20);
+    const t0 = Date.now();
+    while (Date.now() - t0 < limitS * 1000) {
+      if (Date.now() - S.lastStateAt > 5000) throw new Error("The door is disconnected");
+      if (test()) break;
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    note(test() ? `Done: ${label}. Clock back to ×1.` : `Stopped after ${limitS} s. Clock back to ×1.`, test() ? "" : "err");
+  } catch (e) {
+    note(`Stopped: ${e.message || e}`, "err");
+  } finally {
+    try { await setClock(1); } catch { note("Could not restore ×1. Check the door connection before continuing.", "err"); }
   }
-  await setClock(1);
-  note(test() ? `Done: ${label}. Clock back to ×1.` : `Stopped after ${limitS} s. Clock back to ×1.`, test() ? "" : "err");
 }
 let sawEarly = false;
 
 async function main() {
+  renderClocks();
+  setInterval(() => {
+    renderClocks(S.board.policy_time || "—", S.board.clock_scale || 1);
+    if (Date.now() - S.lastStateAt > 5000) {
+      $("door").dataset.c = "grey";
+      $("door").textContent = "DISCONNECTED";
+    }
+  }, 1000);
   await api.loadDemoTokens();
   api.on("state", onState);
   api.on("evt", (e) => { if (e && e.type === "early_leave_suspected") sawEarly = true; onEvt(e); });
@@ -108,7 +131,10 @@ async function main() {
     const d = new Date();
     const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     for (let i = 0; i < 2; i++) {
-      try { await api.runScenario("hero", { reset: true, policy_time: now, clock_scale: 1 }); note(`Fresh demo day at ${now}: the room is free now. Empty the view, then take the desk reference.`); log("fresh demo day"); return; }
+      // Omit policy_time so the backend creates the hero booking from the real
+      // local minute. Passing a fixed time here makes the demo drift from the
+      // booking calendar and is unsafe for a live presentation.
+      try { await api.runScenario("hero", { reset: true }); note(`Fresh demo day at ${now}: Leon's booking starts now. Empty the view, then take the desk reference. Use this booking for check-in or the no-show scenario.`); log("fresh demo day"); return; }
       catch (e) { note(`Retrying (${e.message || e})…`); await new Promise((r) => setTimeout(r, 2500)); }
     }
     note("Could not start: is the board running and connected?", "err");

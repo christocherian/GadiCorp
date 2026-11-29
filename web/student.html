@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0f1115">
   <title>Campus Rooms</title>
-  <link rel="stylesheet" href="./student.css?v=5">
+  <link rel="stylesheet" href="./student.css?v=7">
 </head>
 <body>
   <div class="phone">
@@ -22,7 +22,7 @@
       <!-- the live room -->
       <section class="hero" id="hero" data-tone="grey" aria-labelledby="hero-room">
         <div class="hero-top">
-          <span class="live"><i></i> Live from the door</span>
+          <span class="live"><i></i> <span id="door-live">Connecting to the door</span></span>
           <span class="room-id" id="hero-room">Z.2.11b</span>
         </div>
         <h1 class="hero-status" id="hero-status">Connecting…</h1>
@@ -69,6 +69,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
   <audio id="chime" preload="none"></audio>
-  <script type="module" src="./student.js?v=6"></script>
+  <script type="module" src="./student.js?v=7"></script>
 </body>
 </html>

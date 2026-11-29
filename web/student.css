@@ -5,6 +5,8 @@
   --green-a: #22c55e; --green-b: #047857;
   --red-a: #f05252; --red-b: #9b1c1c;
   --amber-a: #f6b73c; --amber-b: #b45309;
+  --yellow-a: #facc15; --yellow-b: #a16207;
+  --coral-a: #fb7185; --coral-b: #be123c;
   --violet-a: #8b7cf6; --violet-b: #4338ca;
   --orange-a: #fb8a3c; --orange-b: #c2410c;
   --grey-a: #6b7280; --grey-b: #374151;
@@ -37,8 +39,9 @@ main { display: grid; gap: 14px; }
 .hero[data-tone="green"] { --a: var(--green-a); --b: var(--green-b); }
 .hero[data-tone="red"] { --a: var(--red-a); --b: var(--red-b); }
 .hero[data-tone="amber"] { --a: var(--amber-a); --b: var(--amber-b); color: #1f1300; }
-.hero[data-tone="violet"] { --a: var(--violet-a); --b: var(--violet-b); }
-.hero[data-tone="orange"] { --a: var(--orange-a); --b: var(--orange-b); }
+.hero[data-tone="yellow"] { --a: var(--yellow-a); --b: var(--yellow-b); color: #1f1300; }
+.hero[data-tone="purple"] { --a: var(--violet-a); --b: var(--violet-b); }
+.hero[data-tone="coral"] { --a: var(--coral-a); --b: var(--coral-b); }
 .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; font-weight: 600; opacity: .95; }
 .live { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.18); padding: 4px 10px; border-radius: 999px; }
 .live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.6s infinite; }

@@ -92,7 +92,7 @@
   }]);
 
   // ---------------------------------------------------------------- PDM pump feed (same as velxio_page_helpers.js)
-  function velxioMicPump() {
+  function velxioSimulator() {
     const root = document.getElementById("root");
     const rk = root && Object.keys(root).find((k) => k.startsWith("__reactContainer"));
     const stack = rk ? [root[rk]] : [];
@@ -113,16 +113,37 @@
       const f = stack.pop();
       for (let h = f.memoizedState, i = 0; h && i < 80; h = h.next, i++) {
         const sim = find(h.memoizedState, 0);
-        const soc = sim && sim.bridge && sim.bridge.inner && sim.bridge.inner.remoteSoc;
-        if (soc) return soc;
+        if (sim && sim.bridge && sim.bridge.inner && sim.bridge.inner.remoteSoc) return sim;
       }
       if (f.child) stack.push(f.child);
       if (f.sibling) stack.push(f.sibling);
     }
     return null;
   }
+  // The simulator gateway can close while the firmware is still running. Without
+  // reconnecting, MQTT/DNS fails forever and every app keeps its last door colour.
+  H.reconnectNetwork = () => {
+    const sim = velxioSimulator();
+    const net = sim && sim.bridge && sim.bridge.inner && sim.bridge.inner.netBridge;
+    if (net && !net.connected && (!net.socket || net.socket.readyState === WebSocket.CLOSED)) net.connect();
+    // If this helper was loaded after Camera was enabled, that existing stream
+    // still contains the old webcam. Substitute only the chosen prepared input;
+    // the native camera driver and the board's vision code still process it.
+    const bridge = sim && sim.bridge && (sim.bridge.inner || sim.bridge);
+    if (bridge && H.cameraBridge !== bridge) {
+      H.cameraBridge = bridge;
+      const send = bridge.sendCameraFrame.bind(bridge);
+      bridge.sendCameraFrame = (bytes, w, h) => {
+        const frame = H.pictureFrames && H.pictureFrames[H.scene];
+        if (H.mode === "pictures" && frame) send(frame, 320, 240);
+        else send(bytes, w, h);
+      };
+    }
+  };
+  setInterval(H.reconnectNetwork, 3000);
   H.feedChime = () => {
-    const soc = velxioMicPump();
+    const sim = velxioSimulator();
+    const soc = sim && sim.bridge && sim.bridge.inner && sim.bridge.inner.remoteSoc;
     const mp = soc && soc.micPump;
     if (!mp) return "no mic pump: press Run and switch the board's Mic button ON first";
     if (!H.chime) return "no chime yet";
@@ -191,11 +212,17 @@
   scenes.type = "file"; scenes.multiple = true; scenes.accept = "image/png";
   scenes.setAttribute("aria-label", "backup pictures (empty, person, umbrella)");
   scenes.onchange = async () => {
+    H.pictureFrames ||= {};
     for (const f of scenes.files) {
       const im = new Image();
       im.src = URL.createObjectURL(f);
       await im.decode();
       H.imgs[f.name.replace(/\.png$/i, "")] = im;
+      const c = document.createElement("canvas");
+      c.width = 320; c.height = 240;
+      c.getContext("2d").drawImage(im, 0, 0, 320, 240);
+      const jpeg = await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", 0.8));
+      H.pictureFrames[f.name.replace(/\.png$/i, "")] = new Uint8Array(await jpeg.arrayBuffer());
     }
     status.textContent = `backup pictures loaded: ${Object.keys(H.imgs).join(", ")}`;
   };

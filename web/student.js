@@ -4,13 +4,14 @@
 // answer. The check-in chime is also handed to the opener window (the presenter screen relays it to the
 // simulated board in Velxio, which has no air path).
 import { HandoverApi } from "./api.js";
+import { colorOf, deskAlertActive } from "./model.js?v=1.2.10";
 
 const ROOM = "Z.2.11b";
 const params = new URLSearchParams(location.search);
 const ME = params.get("as") === "mira" ? { id: "mira", name: "Mira", owner: false } : { id: "leon", name: "Leon", owner: true };
 const api = new HandoverApi("");
 const $ = (id) => document.getElementById(id);
-const S = { board: {}, link: {}, bookings: [], mine: [], rooms: [], waitKey: null, keyTimer: null };
+const S = { board: {}, link: {}, bookings: [], mine: [], rooms: [], waitKey: null, keyTimer: null, lastStateAt: 0, pending: false };
 
 // ---------------------------------------------------------------- borrow handle (random per window, like app.js)
 const SESSION_RE = /^s-[A-Za-z0-9_-]{16}$/;
@@ -24,11 +25,18 @@ const SESSION = (() => {
   return s;
 })();
 
-// ---------------------------------------------------------------- time ("HH:MM" on the door's clock)
+// ---------------------------------------------------------------- time
 const toMin = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number); return h * 60 + m; };
 const fmt = (m) => { const x = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`; };
-const nowMin = () => (S.board.policy_time ? toMin(S.board.policy_time) : new Date().getHours() * 60 + new Date().getMinutes());
+// Calendar/bookings use the real local wall clock. Board decisions still use the
+// board policy clock, which may be accelerated during a demo.
+const wallNowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const nowMin = () => (S.board.policy_time ? toMin(S.board.policy_time) : wallNowMin());
 const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
+
+const stale = () => !S.lastStateAt || Date.now() - S.lastStateAt > 5000;
+const protectedNow = () => Boolean(S.board.claimed || S.board.local_hold || S.board.lease)
+  || ["CHECKING", "DESK_CHECK", "HANDOVER_CHECK", "RETURN_NOTICE", "OWNER_READY"].includes(S.board.state);
 
 // ---------------------------------------------------------------- helpers
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -50,12 +58,14 @@ function myBooking() {
 
 // The board's ack decides: poll the request until acked / refused.
 async function ask(action, role, p, okText) {
+  if (S.pending || stale()) return;
+  S.pending = true; render();
   note("Asking the door…");
   try {
     const r = await api.sendAction(ROOM, action, role, p);
     for (let i = 0; i < 40; i++) {
       const q = await api.getJson(`/api/requests/${encodeURIComponent(r.request_id)}`);
-      if (q.status === "acked") { note(okText, "ok"); return true; }
+      if (q.status === "acked") { await refresh(); note(okText, "ok"); return true; }
       if (q.status === "refused" || q.status === "failed") {
         note(q.reason === "busy" ? "The door says not yet: the room is not empty or a desk still needs a check." : `The door said no (${q.reason || q.status}).`, "err");
         return false;
@@ -64,23 +74,33 @@ async function ask(action, role, p, okText) {
     }
     note("No answer from the door yet.", "err");
   } catch (e) { note(`Could not reach the door (${e.message || e}).`, "err"); }
+  finally { S.pending = false; render(); }
   return false;
 }
 
 // ---------------------------------------------------------------- actions
 async function bookNow(start = nowMin(), len = 30) {
+  if (S.pending || stale() || (start <= nowMin() && protectedNow())) return;
+  S.pending = true; render();
   note("Booking…");
   try {
     await api.createBooking(ROOM, fmt(start), fmt(start + len));
     note(`Booked ${fmt(start)}–${fmt(start + len)}. Check in at the door with "I'm here".`, "ok");
     await refresh();
   } catch (e) { note(`Could not book (${e.message || e}).`, "err"); }
+  finally { S.pending = false; render(); }
 }
 
 async function imHere(btn) {
+  if (S.pending || S.waitKey || stale()) return;
+  if (!window.opener || window.opener.closed) {
+    note("This phone is not linked to the Velxio board. Open it from the Presenter screen.", "err");
+    return;
+  }
+  S.waitKey = Date.now(); render();
   note("Getting your one-time check-in sound…");
   let chime;
-  try { chime = await api.fetchChime(ROOM, "owner"); } catch (e) { note(`No check-in sound (${e.message || e}).`, "err"); return; }
+  try { chime = await api.fetchChime(ROOM, "owner"); } catch (e) { S.waitKey = null; render(); note(`No check-in sound (${e.message || e}).`, "err"); return; }
   if (window.opener && !window.opener.closed) {
     try {
       const wav = await chime.blob.arrayBuffer();
@@ -89,14 +109,14 @@ async function imHere(btn) {
     } catch { /* opener gone */ }
   }
   const audio = $("chime");
+  if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
   audio.src = URL.createObjectURL(chime.blob);
   if (btn) btn.classList.add("playing");
   note("Playing your check-in sound… hold the phone near the door.");
-  S.waitKey = Date.now();
   try { await audio.play(); } catch { /* autoplay blocked; the door still gets the linked copy */ }
   setTimeout(() => btn && btn.classList.remove("playing"), 2600);
   clearTimeout(S.keyTimer);
-  S.keyTimer = setTimeout(() => { if (S.waitKey) { S.waitKey = null; note("The door didn't hear it. Try again, or check in without sound.", "err"); } }, 9000);
+  S.keyTimer = setTimeout(() => { if (S.waitKey) { S.waitKey = null; render(); note("The door didn't hear it. Try again, or check in without sound.", "err"); } }, 9000);
 }
 
 const KEY_TEXT = {
@@ -107,13 +127,15 @@ const KEY_TEXT = {
   crc: "The door heard it badly. Try again, closer to the door.",
 };
 function onEvt(e) {
-  if (!e) return;
+  if (!e || e.fixture || (e.room && e.room !== ROOM)) return;
   if (S.waitKey && e.type === "key_ok") {
     S.waitKey = null; clearTimeout(S.keyTimer);
     note("Checked in. The room is yours.", "ok");
     toast("✓ Checked in. Welcome!");
+    refresh();
   } else if (S.waitKey && e.type === "key_bad") {
     S.waitKey = null; clearTimeout(S.keyTimer);
+    render();
     note(KEY_TEXT[e.reason] || `The door said: ${e.reason}.`, "err");
   } else if (!ME.owner && e.type === "return_notice") {
     toast("The booking holder has arrived. Please wrap up within 5 minutes.");
@@ -126,6 +148,8 @@ function onEvt(e) {
 
 // ---------------------------------------------------------------- what the student sees
 function heroView(b) {
+  if (stale()) return { status: "Room status unavailable", sub: "The door is disconnected. Waiting for a fresh update." };
+  if (deskAlertActive(b)) return { status: "Check the desk", sub: `Please check the ${({ window: "window", center: "middle", door: "door" })[(b.desk || {}).zone] || "changed"} desk before you go` };
   const mine = myBooking();
   const isMineNow = mine && b.booking && b.booking.id === mine.id;
   const lease = b.lease && b.lease.session === SESSION;
@@ -138,6 +162,7 @@ function heroView(b) {
       return { tone: "red", status: "In use", sub: "Someone is in the room without a booking" };
     case "BOOKED_HELD":
       if (b.claimed) return { tone: "red", status: isMineNow ? "You're in" : "In use", sub: `Booked ${bk.start}–${bk.end} · checked in` };
+      if (b.presence === "person" || b.local_hold) return { status: "In use", sub: `Reserved ${bk.start}–${bk.end} · ${isMineNow ? "check in at the door" : "unavailable"}` };
       return { tone: "amber", status: isMineNow ? "Your room is ready" : "Reserved", sub: `${bk.start}–${bk.end} · ${isMineNow ? "check in at the door" : "waiting for the booker"}` };
     case "OFFERED":
       return { tone: "violet", status: "Free to borrow", sub: `The booker hasn't arrived. Borrow it until they come.` };
@@ -208,7 +233,8 @@ let actionSig = "";
 function render() {
   const b = S.board || {};
   const v = heroView(b);
-  $("hero").dataset.tone = v.tone;
+  $("hero").dataset.tone = stale() ? "grey" : colorOf(b).color;
+  $("door-live").textContent = stale() ? "Door disconnected" : "Live from the door";
   $("hero-status").textContent = v.status;
   $("hero-sub").textContent = v.sub;
   $("meta-cam").textContent = b.presence === "person" ? "● someone inside" : b.presence === "none" ? "○ nobody inside" : "◌ camera checking";
@@ -217,8 +243,9 @@ function render() {
 
   // rebuild the buttons only when the situation changes (a rebuild under a finger swallows the tap)
   const mine = myBooking();
-  const sig = JSON.stringify([b.state, b.claimed, b.booking && b.booking.id, b.lease && b.lease.session, mine && mine.id, mine && toMin(mine.start) <= nowMin()]);
+  const sig = JSON.stringify([b.state, b.claimed, b.local_hold, b.booking && b.booking.id, b.lease && b.lease.session, mine && mine.id, mine && toMin(mine.start) <= nowMin(), stale(), S.pending, Boolean(S.waitKey)]);
   if (sig !== actionSig) { actionSig = sig; $("hero-actions").replaceChildren(...heroActions(b)); }
+  for (const button of $("hero-actions").querySelectorAll("button")) button.disabled = stale() || S.pending || Boolean(S.waitKey);
   const alert = $("hero-actions").querySelector(".alert");
   if (alert) alert.textContent = `Please wrap up within ${mmss(b.notice_remaining_s || 0)}.`;
 
@@ -246,10 +273,12 @@ function renderTicket(b, mine) {
 
 let slotSig = "";
 function renderSlots(mine) {
-  const now = nowMin();
+  const now = wallNowMin();
   const first = Math.floor(now / 30) * 30;
   const busy = active(S.bookings);
-  const sig = JSON.stringify([first, busy.map((e) => [e.id, e.start, e.end]), mine && mine.id]);
+  const blocked = stale() || S.pending;
+  const occupied = protectedNow();
+  const sig = JSON.stringify([first, busy.map((e) => [e.id, e.start, e.end]), mine && mine.id, blocked, occupied, nowMin()]);
   if (sig === slotSig) return;
   slotSig = sig;
   const box = $("slots");
@@ -258,25 +287,29 @@ function renderSlots(mine) {
     const start = first + i * 30, end = start + 30;
     const hit = busy.find((e) => toMin(e.start) < end && toMin(e.end) > start);
     const isMine = hit && mine && active(S.mine).some((m) => m.id === hit.id);
-    const s = el("button", `slot ${hit ? (isMine ? "mine" : "busy") : "free"}`);
+    const unavailable = !hit && (blocked || (start <= nowMin() && end > nowMin() && occupied));
+    const s = el("button", `slot ${hit ? (isMine ? "mine" : "busy") : unavailable ? "busy" : "free"}`);
     s.type = "button";
     s.setAttribute("role", "listitem");
-    s.append(document.createTextNode(fmt(start)), el("small", "", hit ? (isMine ? "yours" : "booked") : "free"));
-    if (!hit && ME.owner && !(mine && toMin(mine.start) <= now)) { s.onclick = () => bookNow(Math.max(start, now), end - Math.max(start, now)); s.title = "Book this slot"; }
+    s.append(document.createTextNode(fmt(start)), el("small", "", hit ? (isMine ? "yours" : "booked") : unavailable ? "unavailable" : "free"));
+    if (!hit && !unavailable && ME.owner) { s.onclick = () => bookNow(Math.max(start, now), end - Math.max(start, now)); s.title = "Book this slot"; }
     else s.disabled = true;
     box.append(s);
   }
 }
 
+let roomsSig = "";
 function renderRooms() {
   const ul = $("rooms");
   const others = S.rooms.filter((r) => (r.room || r.id) !== ROOM).slice(0, 4);
-  if (ul.childElementCount === others.length) return;
+  const sig = JSON.stringify(others);
+  if (roomsSig === sig) return;
+  roomsSig = sig;
   ul.replaceChildren(...others.map((r) => {
     const li = el("li");
     const left = el("span");
     left.append(el("b", "", r.room || r.id), el("span", "muted", r.label || r.distance || ""));
-    const color = (r.state && r.state.color) || r.color || "grey";
+    const color = r.link && r.link.stale ? "grey" : colorOf(r.state || r).color;
     const cls = color === "green" ? "free" : color === "yellow" ? "soon" : color === "red" ? "busy" : "";
     li.append(left, el("span", `dot ${cls}`, cls === "free" ? "available" : cls === "soon" ? "soon" : cls === "busy" ? "in use" : "unknown"));
     return li;
@@ -284,8 +317,16 @@ function renderRooms() {
 }
 
 // ---------------------------------------------------------------- data
+function onState(f, ageMs = 0) {
+  if (!f || f.fixture || f.room !== ROOM) return;
+  if (f.boot === S.board.boot && Number.isFinite(f.seq) && Number.isFinite(S.board.seq) && f.seq < S.board.seq) return;
+  S.board = f;
+  S.lastStateAt = Date.now() - ageMs;
+  render();
+}
+
 async function refresh() {
-  try { const r = await api.fetchRoom(ROOM); if (r.state) S.board = r.state; S.link = r.link || {}; } catch { /* SSE keeps it fresh */ }
+  try { const r = await api.fetchRoom(ROOM); if (r.state) onState(r.state, r.link?.stale ? 6000 : r.link?.state_age_ms || 0); S.link = r.link || {}; } catch { /* SSE keeps it fresh */ }
   try { S.bookings = (await api.fetchBookings(ROOM)).bookings || []; } catch { /* keep */ }
   if (ME.owner) { try { S.mine = (await api.fetchMyBookings()).bookings || []; } catch { /* keep */ } }
   try { const rs = await api.fetchRooms(); if (Array.isArray(rs)) S.rooms = rs; } catch { /* keep */ }
@@ -298,12 +339,13 @@ async function main() {
   $("today-date").textContent = new Date().toLocaleDateString("en", { weekday: "long", day: "numeric", month: "short" });
   document.title = `Campus Rooms · ${ME.name}`;
   await api.loadDemoTokens();
-  api.on("state", (f) => { S.board = f; render(); });
+  api.on("state", onState);
   api.on("evt", onEvt);
   api.on("bookings", () => refresh());
   api.on("bridge", (m) => { if (m && typeof m.link === "string") S.link = { ...S.link, board_link: m.link }; render(); });
   api.connectSse();
   await refresh();
+  setInterval(render, 1000);
   setInterval(refresh, 10000);
 }
 main();

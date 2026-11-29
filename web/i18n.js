@@ -147,6 +147,8 @@ export const I18N = {
     calendarBooked: "GEBUCHT",
     calendarUnclaimed: "NICHT ABGEHOLT",
     calendarOccupied: "BELEGT",
+    calendarUnavailable: "Nicht verfügbar: Diese Zeit ist gebucht oder der Raum ist noch nicht bereit.",
+    calendarDoorUnavailable: "Raumstatus nicht verfügbar. Auf eine aktuelle Meldung der Tür warten.",
     calendarChecking: "PRÜFE",
 
     // Booker
@@ -392,6 +394,8 @@ export const I18N = {
     calendarBooked: "BOOKED",
     calendarUnclaimed: "UNCLAIMED",
     calendarOccupied: "OCCUPIED",
+    calendarUnavailable: "Unavailable: this time is already booked or the room is not ready.",
+    calendarDoorUnavailable: "Room status unavailable. Waiting for a fresh update from the door.",
     calendarChecking: "CHECKING",
 
     bookerHeading: "My booking",

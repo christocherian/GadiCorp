@@ -8,7 +8,7 @@
   <title>HANDOVER · Z.2.11b</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-   <link rel="stylesheet" href="./styles.css?v=1.2.9">
+   <link rel="stylesheet" href="./styles.css?v=1.2.10">
 </head>
 <body>
   <a href="#main-heading" class="skip-link" data-i18n="skipToMain">Zum Hauptinhalt springen</a>
@@ -198,8 +198,8 @@
             <article class="card">
               <h3 data-i18n="calendarBookHeading">Book this room</h3>
               <div class="action-row">
-                <label><span data-i18n="calendarStart">Start</span> <input id="calendar-start" type="time" value="14:00" step="60"></label>
-                <label><span data-i18n="calendarEnd">End</span> <input id="calendar-end" type="time" value="15:00" step="60"></label>
+                <label><span data-i18n="calendarStart">Start</span> <input id="calendar-start" type="time" step="60"></label>
+                <label><span data-i18n="calendarEnd">End</span> <input id="calendar-end" type="time" step="60"></label>
                 <button type="button" id="calendar-create" class="btn-primary" data-i18n="calendarBookButton">Book room</button>
               </div>
               <p class="hint-text" id="calendar-message" role="status"></p>
@@ -518,6 +518,6 @@
     </form>
   </dialog>
 
-   <script type="module" src="./app.js?v=1.2.9"></script>
+   <script type="module" src="./app.js?v=1.2.10"></script>
 </body>
 </html>
