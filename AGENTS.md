@@ -7,6 +7,23 @@ The team is **non-technical**:
 - Run the commands yourself.
 - Test before you say something works.
 
+## The hackathon (rules that matter)
+- **Event:** AAU AI Hackathon Klagenfurt, Infineon challenge 01 "Smart Campus Room Assistant".
+- **Deadline:** Sun 29 Nov 2026, 10:00 CET.
+- **Deliverables:** a 5-minute presentation, a board recording (a 1-minute video of the demo), and access to this git repo.
+- **Judging:** 6 parts × 5 points = 30, averaged over 3 judges. A tie is decided by the Interaction score.
+  - Creativity: 01 Problem (specific users, well-argued need), 02 Idea (unexpected approach).
+  - Interaction: 03 Ease of use (intuitive, clear feedback, handles mistakes), 04 Working scenario (runs end to end on the board).
+  - Board: 05 Capabilities (several working together, each with a clear role), 06 On-board logic (the board senses and decides itself).
+- **Velxio = same scale.** XIAO ESP32-S3 Velxio teams are scored on the same scale as E84 teams. Simulated signals, cloud services and LLM APIs are allowed, but the presentation must say what is simulated and what runs externally. "We score what you demonstrate."
+- **No E84 Live Lab slot was available, so the Velxio demo is the product.** Christo is ill; his teammate presents. Both are non-technical: do the work and explain it simply.
+- **The five demo scenarios** are on `web/presenter.html`:
+  1. booked, arrives on time;
+  2. no-show → someone borrows → late booker → hand-back;
+  3. free room → walk-in or book;
+  4. checked in, leaves early → release;
+  5. forgotten item → spoken desk warning.
+
 ## How it runs
 ```
 Velxio tab (board firmware, C)  --MQTT, public broker, private topic-->  bridge/  --WebSocket-->  backend/ (port 8000)  -->  web/
